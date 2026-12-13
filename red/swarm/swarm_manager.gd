@@ -64,6 +64,16 @@ func _physics_process(delta: float) -> void:
 
 # --- Spawning -----------------------------------------------------------------
 
+## The match's starting army, following the commander. Returns how many were made.
+func spawn_starting_army() -> int:
+	var made := 0
+	for slot in mini(config.starting_units.size(), config.form_slots.size()):
+		for i in config.starting_units[slot]:
+			var offset := Vector2.from_angle(randf() * TAU) * randf_range(8.0, 30.0)
+			if spawn_unit(config.form_slots[slot], commander.global_position + offset) != null:
+				made += 1
+	return made
+
 ## Returns null if the unit cap is reached. follow = false: the unit starts idle in the field.
 func spawn_unit(stats: UnitStats, at: Vector2, follow: bool = true) -> Unit:
 	if units.size() >= config.max_units:

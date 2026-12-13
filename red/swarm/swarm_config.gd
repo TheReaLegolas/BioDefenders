@@ -8,6 +8,8 @@ extends Resource
 @export var unlock_all_forms: bool = false
 ## Hard cap on living units, for performance on school computers.
 @export var max_units: int = 100
+## The army the match starts with: how many of each form slot (same order as form_slots).
+@export var starting_units: PackedInt32Array = PackedInt32Array()
 
 @export_group("Follow")
 ## How far behind the commander the swarm's center sits.

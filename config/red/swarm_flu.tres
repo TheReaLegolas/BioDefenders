@@ -10,3 +10,4 @@ script = ExtResource("1_script")
 form_slots = Array[ExtResource("2_ext")]([ExtResource("3_ext"), ExtResource("4_ext")])
 max_units = 100
 unlock_all_forms = false
+starting_units = PackedInt32Array(12, 0)

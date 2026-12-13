@@ -23,6 +23,9 @@ static func run(t: Node) -> void:
 	var throat := route.regions[1]
 
 	t.check(GameState.in_match, "match started")
+	t.check(swarm.units.size() == 12, "the match starts with an army of 12 viruses")
+	for u in swarm.units.duplicate():
+		swarm.consume_unit(u) # the checks below count units themselves
 	t.check(route.regions.size() == 3 and route.front_index == 0, "3 regions, front is the nose")
 	t.check(not route.gates[0].is_open, "gate to the throat starts closed")
 	var in_nose := 0

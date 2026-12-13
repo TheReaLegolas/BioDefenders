@@ -20,6 +20,9 @@ static func run(t: Node) -> void:
 	var encapsulated := swarm.config.form_slots[1]
 
 	t.check(route.regions.size() == 4, "4 regions: mouth, stomach, small and large intestine")
+	t.check(swarm.units.size() == 20, "the match starts with 20 bacteria")
+	for u in swarm.units.duplicate():
+		swarm.consume_unit(u)
 	t.check(flagellated.throw_range_multiplier > 1.0, "flagellated bacteria are thrown farther")
 	var good := 0
 	for u in director.units:

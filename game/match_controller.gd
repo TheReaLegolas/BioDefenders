@@ -42,6 +42,7 @@ func _ready() -> void:
 
 func _start() -> void:
 	GameState.start_match(route.route_id, GameState.vaccinated)
+	swarm.spawn_starting_army()
 	EventBus.front_changed.emit(route.front_region().region_id)
 
 
