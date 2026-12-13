@@ -62,7 +62,7 @@ func _limit_camera() -> void:
 	var bounds := route.regions[0].get_rect()
 	for region in route.regions:
 		bounds = bounds.merge(region.get_rect())
-	bounds = bounds.grow(32.0)
+	# Exactly the map: never show past its edge.
 	camera.limit_left = int(bounds.position.x)
 	camera.limit_top = int(bounds.position.y)
 	camera.limit_right = int(bounds.end.x)

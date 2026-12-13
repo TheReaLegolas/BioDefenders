@@ -23,4 +23,16 @@ func _process(delta: float) -> void:
 	if _shake > 0.1:
 		jitter = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * _shake
 		_shake = lerpf(_shake, 0.0, 1.0 - exp(-8.0 * delta))
-	offset = _lean + jitter
+	offset = _clamp_to_limits(_lean) + jitter
+
+
+## Godot adds `offset` after applying the camera limits, so the lean could show past the map
+## edge. Keep the leaned view inside the limits.
+func _clamp_to_limits(lean: Vector2) -> Vector2:
+	var half := get_viewport_rect().size * 0.5 / zoom
+	var low := Vector2(limit_left, limit_top) + half
+	var high := Vector2(limit_right, limit_bottom) - half
+	if low.x > high.x or low.y > high.y:
+		return lean
+	var center := global_position.clamp(low, high)
+	return lean.clamp(low - center, high - center)
