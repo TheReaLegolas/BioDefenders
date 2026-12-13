@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/test/training_target.gd" id="1_target"]
+[ext_resource type="Script" path="res://core/combatant.gd" id="2_combatant"]
+[ext_resource type="Resource" path="res://config/test/training_target.tres" id="3_stats"]
+
+[node name="TrainingTarget" type="Node2D"]
+script = ExtResource("1_target")
+
+[node name="Combatant" type="Node" parent="."]
+script = ExtResource("2_combatant")
+stats = ExtResource("3_stats")
+team = 1

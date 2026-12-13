@@ -1,0 +1,31 @@
+class_name UnitStats
+extends Resource
+## SHARED CONTRACT #5 - balance numbers live in .tres files under config/, never in code.
+## One UnitStats file per form (e.g. config/red/forms/virus_normal.tres).
+
+@export var display_name: String = "Unit"
+## Contract #2 tag: the specific form, e.g. &"normal", &"mutant", &"macrophage".
+@export var form: StringName = &"normal"
+## Contract #2 tag.
+@export var microbe_type: UnitTags.MicrobeType = UnitTags.MicrobeType.VIRUS
+
+@export_group("Health")
+@export var max_hp: float = 10.0
+## Damage types this unit ignores completely (e.g. viruses: &"antibiotic").
+@export var immunities: Array[StringName] = []
+## Damage multipliers by type, e.g. {&"phagocytosis": 0.5} for an encapsulated bacterium.
+@export var resistances: Dictionary[StringName, float] = {}
+
+@export_group("Movement")
+@export var move_speed: float = 100.0
+
+@export_group("Attack")
+@export var attack_damage: float = 1.0
+@export var attack_interval: float = 0.5
+## Reach measured from this unit's center to the target's edge.
+@export var attack_range: float = 6.0
+
+@export_group("Placeholder look")
+## Body radius in pixels (also used for attack reach).
+@export var radius: float = 4.0
+@export var color: Color = Color.WHITE

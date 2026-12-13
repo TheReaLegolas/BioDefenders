@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://maps/test/test_map.tscn" id="1_map"]
+[ext_resource type="Resource" path="res://config/test/swarm_stress.tres" id="2_config"]
+
+[node name="StressTest" instance=ExtResource("1_map")]
+start_counts = Array[int]([150, 100, 50])
+
+[node name="Swarm" parent="." index="3"]
+config = ExtResource("2_config")

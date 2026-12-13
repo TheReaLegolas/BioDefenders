@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+display_name = "Latent virus"
+form = &"latent"
+microbe_type = 0
+max_hp = 6.0
+immunities = Array[StringName]([&"antibiotic"])
+move_speed = 110.0
+attack_damage = 1.0
+attack_interval = 0.5
+attack_range = 6.0
+radius = 3.5
+color = Color(0.45, 0.75, 0.4, 1)
