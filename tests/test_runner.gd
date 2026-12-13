@@ -17,6 +17,7 @@ const SUITES := 6
 
 func _ready() -> void:
 	DataLogger.save_enabled = false
+	Sfx.enabled = false # no sound in tests (and no playback left alive at exit)
 	GameState.participant_code = "T-1"
 	_test_damage_contract()
 	_test_tags()

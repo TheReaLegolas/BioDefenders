@@ -60,3 +60,10 @@ func play(sound: StringName) -> void:
 	_next = (_next + 1) % _players.size()
 	p.stream = _streams[sound]
 	p.play()
+
+
+func _exit_tree() -> void:
+	for p in _players:
+		p.stop()
+		p.stream = null
+	_streams.clear()
