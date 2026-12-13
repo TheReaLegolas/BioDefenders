@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Body cell"
+form = &"epithelial"
+microbe_type = 4
+max_hp = 20.0
+immunities = Array[StringName]([&"physical", &"phagocytosis", &"antibody", &"killer_t", &"antibiotic", &"acid", &"fever"])
+move_speed = 0.0
+radius = 7.0
+color = Color(0.98, 0.62, 0.62, 1)

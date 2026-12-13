@@ -4,6 +4,8 @@ extends Resource
 
 ## Forms selectable with keys 1-4, in order.
 @export var form_slots: Array[UnitStats] = []
+## Test maps only: every form is unlocked from the start.
+@export var unlock_all_forms: bool = false
 ## Hard cap on living units, for performance on school computers.
 @export var max_units: int = 100
 

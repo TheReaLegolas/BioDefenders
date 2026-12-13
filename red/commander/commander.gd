@@ -17,22 +17,49 @@ var team: UnitTags.Team:
 	get:
 		return combatant.team
 
+var is_dead: bool = false
+
 var _melee_cooldown := 0.0
 var _swing_time := 0.0
+var _zone_drift := Vector2.ZERO
+var _zone_slow := 1.0
 
 @onready var combatant: Combatant = $Combatant
 
 const SWING_DURATION := 0.12
 
 
-func _ready() -> void:
-	combatant.died.connect(_on_died)
+## Hazard zones (mucus) call this every physics frame while the commander is inside.
+func apply_zone(drift: Vector2, slow: float) -> void:
+	_zone_drift += drift
+	_zone_slow = minf(_zone_slow, slow)
+
+
+func teleport(point: Vector2) -> void:
+	global_position = point
+	velocity = Vector2.ZERO
+	var camera := get_node_or_null("Camera") as Camera2D
+	if camera:
+		camera.reset_smoothing()
+
+
+func set_dead(value: bool) -> void:
+	is_dead = value
+	visible = not value
+	set_physics_process(not value)
+	$Whistle.set_physics_process(not value)
+	if value:
+		EventBus.commander_died.emit(self)
+	else:
+		combatant.revive()
 
 
 func _physics_process(delta: float) -> void:
 	var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = move * stats.move_speed
+	velocity = move * stats.move_speed * GameState.red_speed_multiplier * _zone_slow + _zone_drift
 	move_and_slide()
+	_zone_drift = Vector2.ZERO
+	_zone_slow = 1.0
 
 	var mouse := get_global_mouse_position()
 	if mouse.distance_squared_to(global_position) > 1.0:
@@ -44,7 +71,7 @@ func _physics_process(delta: float) -> void:
 	for i in 4:
 		if Input.is_action_just_pressed("select_form_%d" % (i + 1)):
 			swarm.select_slot(i)
-	if Input.is_action_just_pressed("throw"):
+	if Input.is_action_just_pressed("throw") and get_viewport().gui_get_hovered_control() == null:
 		swarm.throw_selected(mouse)
 
 	_melee_cooldown = maxf(_melee_cooldown - delta, 0.0)
@@ -71,11 +98,6 @@ func melee() -> int:
 		Damage.apply(enemy, DamageInfo.create(stats.melee_damage, DamageType.PHYSICAL, self))
 		hits += 1
 	return hits
-
-
-func _on_died(_info: DamageInfo) -> void:
-	# Respawn rules come later (design doc 8.5); for now just announce it.
-	EventBus.commander_died.emit(self)
 
 
 func _draw() -> void:

@@ -12,9 +12,12 @@ var _checks := 0
 
 
 func _ready() -> void:
+	DataLogger.save_enabled = false
+	GameState.participant_code = "T-1"
 	_test_damage_contract()
 	_test_tags()
 	await _test_swarm()
+	await RouteTests.run(self)
 	print("\n%d checks, %d failed" % [_checks, _failures.size()])
 	for f in _failures:
 		print("  FAIL: ", f)
@@ -52,10 +55,10 @@ func _test_damage_contract() -> void:
 		"physical damage applies")
 
 	var mutant := _make_combatant(VIRUS_MUTANT, UnitTags.Team.RED)
-	var matched := Damage.apply(virus, DamageInfo.antibody(1.0, &"normal"))
-	var mismatched := Damage.apply(mutant, DamageInfo.antibody(1.0, &"normal"))
-	check(matched == 1.0, "antibody against 'normal' hits normal fully")
-	check(mismatched < matched, "antibody against 'normal' barely hits mutant (%.2f)" % mismatched)
+	var matched := Damage.apply(virus, DamageInfo.antibody(1.0, &"flu_a"))
+	var mismatched := Damage.apply(mutant, DamageInfo.antibody(1.0, &"flu_a"))
+	check(matched == 1.0, "antibody against flu_a hits the normal virus fully")
+	check(mismatched < matched, "antibody against flu_a barely hits the mutant (%.2f)" % mismatched)
 
 	var resist := VIRUS_NORMAL.duplicate() as UnitStats
 	resist.resistances = {DamageType.PHAGOCYTOSIS: 0.5}

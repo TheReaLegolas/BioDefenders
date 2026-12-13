@@ -3,8 +3,8 @@ extends CharacterBody2D
 ## One swarm unit (a virus, bacterium...). Pikmin-style states:
 ##   FOLLOW    - in the swarm, walking to its formation slot behind the commander
 ##   THROWN    - flying in an arc to the landing point (no collisions while airborne)
-##   IDLE      - landed / free in the field, looking for a target
-##   ATTACKING - walking to and hitting a target
+##   IDLE      - landed / free in the field, looking for something to do
+##   ATTACKING - walking to a target: an enemy to hit, or (viruses) a healthy cell to enter
 ##   RETURNING - whistled back, running to the commander
 ## Units collide with walls only, never with each other (keeps hundreds of units cheap).
 
@@ -12,6 +12,8 @@ signal state_changed(unit: Unit, old_state: State, new_state: State)
 signal died(unit: Unit)
 
 enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING }
+
+const PATH_CHECK_INTERVAL := 0.25
 
 var state: State = State.FOLLOW
 var swarm: SwarmManager
@@ -36,6 +38,11 @@ var _flight_duration := 0.4
 var _flight_arc := 30.0
 var _search_cooldown := 0.0
 var _attack_cooldown := 0.0
+var _path_cooldown := 0.0
+var _waypoint := Vector2.INF
+## Set each physics frame by hazard zones (mucus): extra push and slow-down.
+var _zone_drift := Vector2.ZERO
+var _zone_slow := 1.0
 
 
 ## Call after instantiate(), before add_child().
@@ -51,13 +58,20 @@ func _ready() -> void:
 		combatant = $Combatant
 	combatant.died.connect(_on_died)
 	_search_cooldown = randf() * swarm.config.target_search_interval
+	_path_cooldown = randf() * PATH_CHECK_INTERVAL
 	slot_target = global_position
+
+
+## Hazard zones call this every physics frame while the unit is inside.
+func apply_zone(drift: Vector2, slow: float) -> void:
+	_zone_drift += drift
+	_zone_slow = minf(_zone_slow, slow)
 
 
 func _physics_process(delta: float) -> void:
 	match state:
 		State.FOLLOW:
-			_update_follow()
+			_update_follow(delta)
 		State.THROWN:
 			_update_flight(delta)
 		State.IDLE:
@@ -65,7 +79,9 @@ func _physics_process(delta: float) -> void:
 		State.ATTACKING:
 			_update_attack(delta)
 		State.RETURNING:
-			_update_returning()
+			_update_returning(delta)
+	_zone_drift = Vector2.ZERO
+	_zone_slow = 1.0
 
 
 # --- Commands from the SwarmManager -------------------------------------------
@@ -91,14 +107,26 @@ func rejoin() -> void:
 	_set_state(State.FOLLOW)
 
 
+## Instantly move (retreat). Keeps the state unless it was airborne or busy.
+func teleport(point: Vector2) -> void:
+	if state == State.THROWN:
+		height = 0.0
+		collision_mask = PhysicsLayers.WORLD
+	global_position = point
+	_waypoint = Vector2.INF
+	if state != State.FOLLOW:
+		_set_state(State.IDLE)
+	queue_redraw()
+
+
 # --- States -------------------------------------------------------------------
 
-func _update_follow() -> void:
+func _update_follow(delta: float) -> void:
 	var config := swarm.config
 	var speed := stats.move_speed
 	if global_position.distance_to(slot_target) > config.catch_up_distance:
 		speed *= config.catch_up_multiplier
-	_steer_to(slot_target, speed, true)
+	_steer_to(_path_to(slot_target, delta), speed, true)
 
 
 func _update_flight(delta: float) -> void:
@@ -119,6 +147,7 @@ func _land() -> void:
 
 
 func _update_idle(delta: float) -> void:
+	_drift_only()
 	_search_cooldown -= delta
 	if _search_cooldown <= 0.0:
 		_search_cooldown = swarm.config.target_search_interval
@@ -133,7 +162,7 @@ func _update_idle(delta: float) -> void:
 
 
 func _update_attack(delta: float) -> void:
-	if target == null or not is_instance_valid(target) or not target.is_alive:
+	if not _target_still_valid():
 		_set_state(State.IDLE)
 		return
 	var target_pos := target.body.global_position
@@ -144,31 +173,72 @@ func _update_attack(delta: float) -> void:
 	if distance > stats.attack_range + target.stats.radius:
 		_steer_to(target_pos, stats.move_speed, false)
 		return
+	_drift_only()
+	var cell := target.body as HostCell
+	if cell:
+		# A virus entering a host cell: the cell becomes a virus factory, the unit is used up.
+		if cell.infect(stats):
+			swarm.consume_unit(self)
+		else:
+			_set_state(State.IDLE)
+		return
 	_attack_cooldown -= delta
 	if _attack_cooldown <= 0.0:
 		_attack_cooldown = stats.attack_interval
 		Damage.apply(target, DamageInfo.create(stats.attack_damage, DamageType.PHYSICAL, self))
 
 
-func _update_returning() -> void:
+func _update_returning(delta: float) -> void:
 	var commander_pos := swarm.commander.global_position
-	_steer_to(commander_pos, stats.move_speed * swarm.config.catch_up_multiplier, false)
+	var speed := stats.move_speed * swarm.config.catch_up_multiplier
+	_steer_to(_path_to(commander_pos, delta), speed, false)
 	if global_position.distance_to(commander_pos) <= swarm.config.rejoin_radius:
 		_set_state(State.FOLLOW)
 
 
 # --- Helpers ------------------------------------------------------------------
 
+## Direct to `goal` if nothing blocks the way, else to a visible point on the commander's trail.
+func _path_to(goal: Vector2, delta: float) -> Vector2:
+	_path_cooldown -= delta
+	if _path_cooldown <= 0.0:
+		_path_cooldown = PATH_CHECK_INTERVAL
+		_waypoint = swarm.find_waypoint(global_position, goal)
+	if _waypoint == Vector2.INF or global_position.distance_to(_waypoint) < 6.0:
+		return goal
+	return _waypoint
+
+
+func _speed_factor() -> float:
+	return GameState.red_speed_multiplier * _zone_slow
+
+
 func _steer_to(point: Vector2, speed: float, arrive: bool) -> void:
 	var offset := point - global_position
 	var distance := offset.length()
-	if distance < 1.5:
-		velocity = Vector2.ZERO
-		return
-	if arrive:
-		speed *= clampf(distance / 20.0, 0.15, 1.0) # slow down near the slot
-	velocity = offset / distance * speed
-	move_and_slide()
+	var move := Vector2.ZERO
+	if distance >= 1.5:
+		if arrive:
+			speed *= clampf(distance / 20.0, 0.15, 1.0) # slow down near the slot
+		move = offset / distance * speed * _speed_factor()
+	velocity = move + _zone_drift
+	if velocity.length_squared() > 0.01:
+		move_and_slide()
+
+
+func _drift_only() -> void:
+	if _zone_drift != Vector2.ZERO:
+		velocity = _zone_drift
+		move_and_slide()
+
+
+func _target_still_valid() -> bool:
+	if target == null or not is_instance_valid(target) or not target.is_alive:
+		return false
+	var cell := target.body as HostCell
+	if cell:
+		return cell.can_be_infected()
+	return UnitTags.are_hostile(team, target.team)
 
 
 func _find_target() -> Combatant:
@@ -179,6 +249,16 @@ func _find_target() -> Combatant:
 		if d < best_distance:
 			best = candidate
 			best_distance = d
+	if stats.microbe_type == UnitTags.MicrobeType.VIRUS:
+		# Viruses can only multiply inside host cells (design doc 8.2).
+		for node in get_tree().get_nodes_in_group(HostCell.GROUP):
+			var cell := node as HostCell
+			if not cell.can_be_infected():
+				continue
+			var d := global_position.distance_to(cell.global_position)
+			if d < best_distance and swarm.can_reach(global_position, cell.global_position):
+				best = cell.combatant
+				best_distance = d
 	return best
 
 
@@ -208,6 +288,7 @@ func _set_state(new_state: State) -> void:
 	state = new_state
 	if new_state != State.ATTACKING:
 		target = null
+	_waypoint = Vector2.INF
 	queue_redraw()
 	state_changed.emit(self, old, new_state)
 

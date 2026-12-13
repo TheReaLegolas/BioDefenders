@@ -8,6 +8,10 @@ signal counts_changed
 signal selected_slot_changed(slot: int)
 
 const GOLDEN_ANGLE := 2.39996323
+const GROUP := &"red_swarm"
+## Commander trail used to path followers around walls.
+const TRAIL_SPACING := 14.0
+const TRAIL_LENGTH := 80
 
 @export var config: SwarmConfig
 @export var unit_scene: PackedScene
@@ -17,30 +21,48 @@ const GOLDEN_ANGLE := 2.39996323
 
 var units: Array[Unit] = []
 var selected_slot: int = 0
+## Forms that can be thrown / produced right now (some unlock during a match).
+var unlocked_forms: Array[StringName] = []
+## Lower = faster virus production (mutation upgrade).
+var production_interval_multiplier: float = 1.0
+## Every form thrown, counted (for logging and the immune system's antibody choice).
+var throws_by_form: Dictionary[StringName, int] = {}
 
 var _followers: Array[Unit] = []
 var _followers_dirty := true
 var _facing := Vector2.DOWN
 var _throw_cooldown := 0.0
+var _trail: PackedVector2Array = []
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	if unlocked_forms.is_empty():
+		for stats in config.form_slots:
+			if stats.unlocked_at_start or config.unlock_all_forms:
+				unlocked_forms.append(stats.form)
 
 
 func _physics_process(delta: float) -> void:
 	_throw_cooldown = maxf(_throw_cooldown - delta, 0.0)
 	if commander.velocity.length_squared() > 1.0:
 		_facing = commander.velocity.normalized()
+	_update_trail()
 	_update_formation()
 
 
 # --- Spawning -----------------------------------------------------------------
 
-## Returns null if the unit cap is reached.
-func spawn_unit(stats: UnitStats, at: Vector2) -> Unit:
+## Returns null if the unit cap is reached. follow = false: the unit starts idle in the field.
+func spawn_unit(stats: UnitStats, at: Vector2, follow: bool = true) -> Unit:
 	if units.size() >= config.max_units:
 		return null
 	var unit: Unit = unit_scene.instantiate()
 	unit.setup(stats, commander.team, self)
 	unit.position = at
 	unit_parent.add_child(unit)
+	if not follow:
+		unit.state = Unit.State.IDLE
 	units.append(unit)
 	unit.state_changed.connect(_on_unit_state_changed)
 	unit.died.connect(_on_unit_died)
@@ -48,6 +70,76 @@ func spawn_unit(stats: UnitStats, at: Vector2) -> Unit:
 	EventBus.unit_spawned.emit(unit)
 	counts_changed.emit()
 	return unit
+
+
+## The unit was used up (e.g. a virus entered a cell). Not a death.
+func consume_unit(unit: Unit) -> void:
+	units.erase(unit)
+	_followers_dirty = true
+	unit.queue_free()
+	counts_changed.emit()
+
+
+func is_unlocked(stats: UnitStats) -> bool:
+	return unlocked_forms.has(stats.form)
+
+
+func unlock_form(form: StringName) -> void:
+	if not unlocked_forms.has(form):
+		unlocked_forms.append(form)
+		EventBus.form_unlocked.emit(form)
+		counts_changed.emit()
+
+
+## Moves every unit (and the commander) inside `from_rect`s to around `point`.
+func teleport_army(point: Vector2, only_if: Callable = Callable()) -> void:
+	var i := 0
+	for unit in units:
+		if only_if.is_valid() and not only_if.call(unit.global_position):
+			continue
+		var r := slot_spacing_radius(i)
+		unit.teleport(point + Vector2.from_angle(i * GOLDEN_ANGLE) * r)
+		i += 1
+	_trail.clear()
+	_followers_dirty = true
+	counts_changed.emit()
+
+
+func slot_spacing_radius(i: int) -> float:
+	return config.slot_spacing * sqrt(i + 0.5) + 8.0
+
+
+# --- Pathing helpers ---------------------------------------------------------
+
+func _space() -> PhysicsDirectSpaceState2D:
+	return commander.get_world_2d().direct_space_state
+
+
+## True if nothing that blocks walking is between a and b.
+func can_reach(a: Vector2, b: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(a, b, PhysicsLayers.WORLD)
+	return _space().intersect_ray(query).is_empty()
+
+
+## Where a unit at `from` should walk to reach `goal`: the goal itself if it is in sight,
+## otherwise the newest point of the commander's trail that is in sight.
+func find_waypoint(from: Vector2, goal: Vector2) -> Vector2:
+	if can_reach(from, goal):
+		return Vector2.INF
+	var i := _trail.size() - 1
+	while i >= 0:
+		if can_reach(from, _trail[i]):
+			return _trail[i]
+		i -= 3
+	return Vector2.INF
+
+
+func _update_trail() -> void:
+	var p := commander.global_position
+	if _trail.is_empty() or _trail[_trail.size() - 1].distance_to(p) >= TRAIL_SPACING:
+		_trail.append(p)
+		if _trail.size() > TRAIL_LENGTH:
+			_trail.remove_at(0)
 
 
 # --- Form selection -----------------------------------------------------------
@@ -85,7 +177,7 @@ func throw_selected(wanted: Vector2) -> Unit:
 	if _throw_cooldown > 0.0:
 		return null
 	var stats := selected_stats()
-	if stats == null:
+	if stats == null or not is_unlocked(stats):
 		return null
 	var origin := commander.global_position
 	var best: Unit = null
@@ -106,6 +198,7 @@ func throw_selected(wanted: Vector2) -> Unit:
 	var duration := lerpf(config.throw_min_flight_time, config.throw_flight_time, fraction)
 	best.throw_to(origin, point, duration, config.throw_arc_height)
 	_throw_cooldown = config.throw_cooldown
+	throws_by_form[stats.form] = throws_by_form.get(stats.form, 0) + 1
 	EventBus.unit_thrown.emit(best, stats.form)
 	return best
 

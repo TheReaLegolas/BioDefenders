@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ImmuneStats" format=3]
+
+[ext_resource type="Script" path="res://blue/immune_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Killer T cell"
+form = &"killer_t"
+microbe_type = 3
+max_hp = 25.0
+immunities = Array[StringName]([&"antibody", &"antibiotic", &"killer_t"])
+move_speed = 60.0
+attack_damage = 10.0
+attack_interval = 1.0
+attack_range = 2.0
+radius = 6.0
+color = Color(0.3, 0.35, 0.85, 1)
+behavior = 1
+damage_type = &"killer_t"
+aggro_radius = 220.0

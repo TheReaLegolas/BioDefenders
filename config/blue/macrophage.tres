@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ImmuneStats" format=3]
+
+[ext_resource type="Script" path="res://blue/immune_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Macrophage"
+form = &"macrophage"
+microbe_type = 3
+max_hp = 40.0
+immunities = Array[StringName]([&"antibody", &"antibiotic", &"killer_t"])
+move_speed = 38.0
+attack_damage = 8.0
+attack_interval = 1.4
+attack_range = 2.0
+radius = 9.0
+color = Color(0.35, 0.55, 0.95, 1)
+behavior = 0
+damage_type = &"phagocytosis"
+aggro_radius = 120.0
+patrol_radius = 90.0

@@ -8,6 +8,11 @@ extends Resource
 @export var form: StringName = &"normal"
 ## Contract #2 tag.
 @export var microbe_type: UnitTags.MicrobeType = UnitTags.MicrobeType.VIRUS
+## What antibodies recognize. Forms that look the same to the immune system share an antigen.
+## Empty = same as `form`. (A mutant has a changed antigen; that is why antibodies miss it.)
+@export var antigen: StringName = &""
+## Red forms: available from the start of a match (otherwise unlocked with mutation points).
+@export var unlocked_at_start: bool = true
 
 @export_group("Health")
 @export var max_hp: float = 10.0
@@ -29,3 +34,8 @@ extends Resource
 ## Body radius in pixels (also used for attack reach).
 @export var radius: float = 4.0
 @export var color: Color = Color.WHITE
+
+
+## The antigen antibodies match against (falls back to the form).
+func get_antigen() -> StringName:
+	return antigen if antigen != &"" else form

@@ -1,0 +1,123 @@
+class_name RouteTests
+## Integration checks for steps 2-5 on the real droplet route.
+
+const ROUTE := preload("res://maps/droplet/droplet_route.tscn")
+const VIRUS := preload("res://config/red/forms/virus_normal.tres")
+
+
+static func frames(runner: Node, n: int) -> void:
+	for i in n:
+		await runner.get_tree().physics_frame
+
+
+static func run(t: Node) -> void:
+	print("Droplet route")
+	var scene: Node2D = ROUTE.instantiate()
+	t.add_child(scene)
+	await frames(t, 3)
+	var route: Route = scene.get_node("Route")
+	var swarm: SwarmManager = scene.get_node("Swarm")
+	var director: BodyDirector = scene.get_node("Body")
+	var match_controller: MatchController = scene.get_node("Match")
+	var nose := route.regions[0]
+	var throat := route.regions[1]
+
+	t.check(GameState.in_match, "match started")
+	t.check(route.regions.size() == 3 and route.front_index == 0, "3 regions, front is the nose")
+	t.check(not route.gates[0].is_open, "gate to the throat starts closed")
+	var in_nose := 0
+	for u in director.units:
+		if nose.contains(u.global_position):
+			in_nose += 1
+	t.check(in_nose == 1 and director.units.size() == 6, "resident macrophages: 1 in the nose (first enemy alone), 6 in all")
+	t.check(swarm.is_unlocked(VIRUS) and not swarm.is_unlocked(swarm.config.form_slots[1]), "normal virus unlocked, mutant locked")
+
+	# A virus unit next to a healthy cell enters it.
+	var cell: HostCell = nose.cells[0]
+	var unit := swarm.spawn_unit(VIRUS, cell.global_position + Vector2(30, 0), false)
+	var before := swarm.units.size()
+	await frames(t, 40)
+	t.check(cell.is_infected(), "idle virus walked into a healthy cell and infected it")
+	t.check(swarm.units.size() == before - 1 and not is_instance_valid(unit), "the virus was used up entering the cell")
+	t.check(cell.combatant.team == UnitTags.Team.RED, "infected cell is on the red team")
+	t.check(not cell.combatant.can_be_hurt_by(DamageType.PHAGOCYTOSIS), "macrophages can't hurt an infected cell")
+	t.check(cell.combatant.can_be_hurt_by(DamageType.KILLER_T), "killer T cells can")
+
+	# Factory production.
+	cell.state = HostCell.CellState.FACTORY
+	cell._timer = 0.0
+	before = swarm.units.size()
+	await frames(t, 2)
+	t.check(swarm.units.size() == before + 1, "a factory cell releases a new virus")
+
+	# Capture the nose.
+	for i in nose.required_cells():
+		nose.cells[i].infect(VIRUS)
+	route.evaluate()
+	t.check(nose.state == Region.State.CAPTURED and route.front_index == 1, "nose captured at 100% control")
+	t.check(route.gates[0].is_open, "gate to the throat opened")
+	t.check(GameState.mutation_points == match_controller.points_per_capture, "capture gives mutation points")
+
+	# Mutation shop.
+	var shop: MutationShop = scene.get_node("Shop")
+	t.check(shop.buy(shop.upgrades[0]) and swarm.is_unlocked(swarm.config.form_slots[1]), "mutation points unlock the mutant")
+
+	# Killer T destroys a factory.
+	var victim: HostCell = nose.cells[1]
+	var killer := director._spawn(director.config.killer_t, nose)
+	killer.global_position = victim.global_position + Vector2(10, 0)
+	var destroyed := [false]
+	EventBus.factory_destroyed.connect(func(c: Node, _type: StringName) -> void:
+		if c == victim:
+			destroyed[0] = true)
+	await frames(t, 150)
+	t.check(destroyed[0] and victim.state == HostCell.CellState.DEAD, "killer T cell destroyed an infected cell")
+	killer.queue_free()
+
+	# Foothold in the throat, then lose it: retreat to the nose.
+	for i in 3:
+		throat.cells[i].infect(VIRUS)
+	route.evaluate()
+	t.check(throat.state == Region.State.CONTESTED, "foothold makes the throat contested")
+	var far_unit := swarm.spawn_unit(VIRUS, throat.rally_point() + Vector2(100, 0), false)
+	for i in 3:
+		throat.cells[i].heal()
+	for i in nose.cells.size():
+		if not nose.cells[i].is_infected() and nose.cells[i].state != HostCell.CellState.DEAD:
+			nose.cells[i].infect(VIRUS) # keep the nose safely held
+	route.evaluate()
+	t.check(match_controller.retreats == 1, "losing the throat foothold triggers a retreat")
+	t.check(nose.contains(far_unit.global_position), "units in the throat retreated into the nose")
+
+	# Cough throws pathogens out.
+	for i in 10:
+		swarm.spawn_unit(VIRUS, nose.rally_point(), false)
+	in_nose = 0
+	for u in swarm.units:
+		if nose.contains(u.global_position):
+			in_nose += 1
+	var ejected := director.cough(nose)
+	t.check(ejected > 0 and ejected < in_nose, "cough ejects part of the units (%d of %d)" % [ejected, in_nose])
+
+	# Antibodies target the most common antigen.
+	t.check(director.most_common_antigen() == &"flu_a", "antibodies are made against the antigen met most")
+
+	# Lose the nose: pushed out of the body = game over.
+	var ended := [&""]
+	EventBus.match_ended.connect(func(result: StringName, _r: StringName) -> void: ended[0] = result, CONNECT_ONE_SHOT)
+	for c in nose.cells:
+		c.heal()
+	route.evaluate()
+	t.check(ended[0] == &"loss" and not GameState.in_match, "losing the entry region ends the match")
+	t.get_tree().paused = false
+
+	# Data logging.
+	var last: Dictionary = DataLogger.data.matches.back()
+	t.check(last.participant_code == "T-1" and last.result == "loss", "match was logged with code and result")
+	t.check(last.retreats == 1 and (last.regions_captured as Array).has("nose"), "log has retreats and captured regions")
+	var csv := DataLogger.export_csv()
+	t.check(csv.begins_with("participant_code,") and csv.contains("T-1"), "CSV export has a header and the match")
+	t.check(DataLogger.export_json().contains("\"matches\""), "JSON export works")
+
+	scene.queue_free()
+	await frames(t, 2)

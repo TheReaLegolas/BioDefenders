@@ -23,11 +23,16 @@ const GROUP := &"combatants"
 	set = set_team
 
 var hp: float = 0.0
+## Type of the last damage taken (used for defeat lines and logging).
+var last_damage_type: StringName = &""
 var is_alive: bool = true
 
 var form: StringName:
 	get:
 		return stats.form if stats else &""
+var antigen: StringName:
+	get:
+		return stats.get_antigen() if stats else &""
 var microbe_type: UnitTags.MicrobeType:
 	get:
 		return stats.microbe_type if stats else UnitTags.MicrobeType.HOST_CELL
@@ -72,6 +77,18 @@ func set_team(value: UnitTags.Team) -> void:
 		team_changed.emit(old, value)
 
 
+## Would damage of this type do anything to us? (AI uses it to skip pointless targets.)
+func can_be_hurt_by(type: StringName) -> bool:
+	return is_alive and not stats.immunities.has(type) and float(stats.resistances.get(type, 1.0)) > 0.0
+
+
+## Swap stats (e.g. a healthy cell becoming an infected one). Keeps the hp ratio.
+func set_stats(new_stats: UnitStats) -> void:
+	var ratio := hp / stats.max_hp if stats and stats.max_hp > 0.0 else 1.0
+	stats = new_stats
+	hp = new_stats.max_hp * ratio
+
+
 ## Use Damage.apply() from gameplay code; this is where the rules are.
 func take_damage(info: DamageInfo) -> float:
 	if not is_alive or info.amount <= 0.0:
@@ -81,13 +98,14 @@ func take_damage(info: DamageInfo) -> float:
 		return 0.0
 
 	var amount := info.amount * float(stats.resistances.get(info.type, 1.0))
-	if info.type == DamageType.ANTIBODY and info.target_form != form:
+	if info.type == DamageType.ANTIBODY and info.target_form != antigen:
 		amount *= info.mismatch_multiplier
 	if amount <= 0.0:
 		damage_ignored.emit(info)
 		return 0.0
 
 	hp = maxf(hp - amount, 0.0)
+	last_damage_type = info.type
 	damaged.emit(info, amount)
 	if hp <= 0.0:
 		is_alive = false

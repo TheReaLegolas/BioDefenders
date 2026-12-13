@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="4_commander"]
 [ext_resource type="PackedScene" path="res://maps/test/training_target.tscn" id="5_target"]
 [ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="6_swarm"]
-[ext_resource type="Resource" path="res://config/red/swarm_flu.tres" id="7_config"]
+[ext_resource type="Resource" path="res://config/test/swarm_test.tres" id="7_config"]
 [ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="8_unit"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="9_hud"]
 

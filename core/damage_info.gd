@@ -9,9 +9,9 @@ var source: Node = null
 ## Team of the attacker at the moment of the attack (-1 = no team, e.g. fever).
 var source_team: int = -1
 
-## ANTIBODY only: the form this antibody was made against.
-## Full damage if the target's form matches, otherwise amount * mismatch_multiplier.
-## (Antibodies are specific: e.g. antibodies made against &"normal" barely touch &"mutant".)
+## ANTIBODY only: the antigen this antibody was made against (see UnitStats.antigen).
+## Full damage if the target's antigen matches, otherwise amount * mismatch_multiplier.
+## (Antibodies are specific: antibodies made against &"normal" barely touch &"mutant".)
 var target_form: StringName = &""
 var mismatch_multiplier: float = 0.2
 
@@ -28,7 +28,7 @@ static func create(p_amount: float, p_type: StringName, p_source: Node = null) -
 
 
 ## Convenience for antibody attacks.
-static func antibody(p_amount: float, against_form: StringName, p_source: Node = null) -> DamageInfo:
+static func antibody(p_amount: float, against_antigen: StringName, p_source: Node = null) -> DamageInfo:
 	var info := create(p_amount, DamageType.ANTIBODY, p_source)
-	info.target_form = against_form
+	info.target_form = against_antigen
 	return info

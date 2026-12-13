@@ -1,0 +1,60 @@
+{
+	"_review": "DRAFT: every text here must be checked by the biology teacher before testing (design doc 12). Keep them short.",
+	"cards": {
+		"virus": {"title": "Virus", "text": "Can't reproduce on its own. It has to get inside a host cell and use it as a factory."},
+		"infected_cell": {"title": "Infected cell", "text": "A virus took over this cell. Now it builds new viruses instead of doing its job."},
+		"macrophage": {"title": "Macrophage", "text": "A big eater. It swallows pathogens whole: that's called phagocytosis."},
+		"neutrophil": {"title": "Neutrophil", "text": "The first to rush from the blood to an infection. Fast, but it doesn't live long."},
+		"mucus": {"title": "Mucus and cilia", "text": "Sticky mucus traps pathogens, and tiny hairs called cilia sweep it out of the airways."},
+		"cough": {"title": "Cough", "text": "A reflex that blasts pathogens out of the airways... and into the air, toward the next person."},
+		"fever": {"title": "Fever", "text": "The body heats up. Many pathogens multiply more slowly when it's hot."},
+		"adaptive": {"title": "Adaptive immunity", "text": "After a few days the body builds defenses made for exactly this enemy."},
+		"killer_t": {"title": "Killer T cell", "text": "Finds infected cells and destroys them, factory and all."},
+		"b_cell": {"title": "B cell", "text": "Makes antibodies. Each antibody fits one shape, like a key fits one lock."},
+		"helper_t": {"title": "Helper T cell", "text": "Doesn't fight. It coordinates and boosts the immune cells around it."},
+		"mutant": {"title": "Mutant virus", "text": "A small change in its surface shape. Antibodies made for the old shape don't fit it."},
+		"vaccine": {"title": "Vaccinated", "text": "Ali's body already knows this virus's shape. Antibodies are ready from day one."}
+	},
+	"news": {
+		"start_droplet": "Someone sneezed near Ali on the bus. A droplet lands in Ali's nose.",
+		"vaccinated": "Ali got a flu shot this year.",
+		"day": "Day {day}.",
+		"fever_started": "Ali's temperature: 38.5°C.",
+		"fever_ended": "Ali's fever is down. For now.",
+		"cough": "Ali is coughing.",
+		"adaptive": "Ali's body is learning to recognize you.",
+		"retreat": "Ali feels a little better.",
+		"captured_nose": "Ali's nose is stuffy.",
+		"captured_throat": "Ali's throat is sore.",
+		"captured_lungs": "Ali is in bed with the flu.",
+		"antibiotic_virus": "Doctor prescribed Ali antibiotics... but you're a virus. Nothing happens."
+	},
+	"radio": {
+		"macrophage": "Macrophage incoming!",
+		"neutrophil": "Neutrophils rushing in!",
+		"killer_t": "Killer T cells! Guard the factories!",
+		"b_cell": "Antibodies! Try another form!",
+		"helper_t": "Helper T cell: they're getting organized!",
+		"captured": "Region captured!",
+		"fever": "Fever! We're slowing down!",
+		"mucus": "Mucus! Push through!"
+	},
+	"defeat": {
+		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
+		"phagocytosis": "Macrophages and neutrophils swallowed your army: phagocytosis is the body's first defense.",
+		"antibody": "Antibodies locked onto your viruses: they fit one shape. A changed shape could have slipped past.",
+		"physical": "The body cleared the infection before it could spread.",
+		"cleared": "The body cleared the infection. Ali didn't even notice.",
+		"win": "Ali has the flu."
+	},
+	"report": {
+		"title": "Doctor's report",
+		"won": "Ali got sick: the virus made it all the way to the lungs in {days} days.",
+		"lost": "Ali stayed healthy: the infection was stopped in the {region}.",
+		"adaptive_seen": "By day {day}, killer T cells and antibodies made for this exact virus had arrived. That takes a few days.",
+		"adaptive_not_seen": "It ended before antibodies and T cells were ready: adaptive immunity needs a few days.",
+		"vaccinated_mutant": "Ali was vaccinated, but your mutants had a new shape the antibodies didn't fit. That's why flu shots change every year.",
+		"vaccinated": "Ali was vaccinated, so antibodies were ready from day one.",
+		"prevention_droplet": "Flu spreads in droplets: masks and covering coughs stop it before it starts."
+	}
+}

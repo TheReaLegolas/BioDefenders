@@ -1,12 +1,14 @@
 [gd_resource type="Resource" script_class="UnitStats" format=3]
 
-[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_stats"]
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
 
 [resource]
-script = ExtResource("1_stats")
+script = ExtResource("1_script")
 display_name = "Virus"
 form = &"normal"
 microbe_type = 0
+antigen = &"flu_a"
+unlocked_at_start = true
 max_hp = 6.0
 immunities = Array[StringName]([&"antibiotic"])
 move_speed = 125.0
