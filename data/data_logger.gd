@@ -33,6 +33,11 @@ func _ready() -> void:
 
 # --- Profiles -----------------------------------------------------------------------
 
+## Routes this participant has won (attack wins, defense wins and sepsis all count).
+func wins() -> Array:
+	return (_profile().wins as Array).duplicate()
+
+
 func _profile() -> Dictionary:
 	var code := GameState.participant_code if GameState.participant_code != "" else "unknown"
 	var profiles: Dictionary = data.profiles
@@ -65,7 +70,7 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 		"participant_code": GameState.participant_code,
 		"match_number": GameState.match_number,
 		"started_at": Time.get_datetime_string_from_system(false, true),
-		"mode": "attack",
+		"mode": String(GameState.mode),
 		"route": String(route_id),
 		"difficulty": "vaccinated" if vaccinated else "normal",
 		"result": "unfinished",

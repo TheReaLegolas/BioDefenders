@@ -39,8 +39,22 @@ func _ready() -> void:
 		row.add_child(UiKit.label(text, UiKit.FONT_SMALL, Color.WHITE if available else Color(1, 1, 1, 0.45)))
 		box.add_child(row)
 	box.add_child(HSeparator.new())
+	# Defense mode (design doc 14): unlocked after the first win.
+	var unlocked := not DataLogger.wins().is_empty()
+	box.add_child(UiKit.label("Defense mode: you are the immune system" if unlocked else "Defense mode: win a match to unlock",
+		UiKit.FONT_NORMAL, Color(0.6, 0.8, 1.0) if unlocked else Color(1, 1, 1, 0.45)))
+	for entry: Dictionary in Routes.DEFENSE:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		var b := UiKit.button("Defend", _start_defense.bind(entry))
+		b.disabled = not unlocked
+		b.custom_minimum_size = Vector2(60, 0)
+		row.add_child(b)
+		row.add_child(UiKit.label(entry.name, UiKit.FONT_SMALL, Color.WHITE if unlocked else Color(1, 1, 1, 0.45)))
+		box.add_child(row)
+	box.add_child(HSeparator.new())
 	_vaccinated = CheckBox.new()
-	_vaccinated.text = "Ali got his flu shot this year (flu route, harder)"
+	_vaccinated.text = "Ali got his flu shot this year (flu only: harder to attack, easier to defend)"
 	_vaccinated.button_pressed = GameState.vaccinated
 	_vaccinated.add_theme_font_size_override("font_size", UiKit.FONT_SMALL)
 	_vaccinated.focus_mode = Control.FOCUS_NONE
@@ -57,6 +71,12 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(420, 0)
 	box.add_child(_status)
+
+
+func _start_defense(entry: Dictionary) -> void:
+	GameState.vaccinated = _vaccinated.button_pressed and entry.get("vaccine", false)
+	GameState.mode = &"defense"
+	get_tree().change_scene_to_file(entry.scene)
 
 
 func _start(route: Dictionary) -> void:

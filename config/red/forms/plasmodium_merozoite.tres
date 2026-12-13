@@ -9,6 +9,7 @@ form = &"merozoite"
 microbe_type = 2
 antigen = &"msp1"
 unlocked_at_start = false
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 4.0
 move_speed = 110.0
 attack_damage = 0.8

@@ -9,6 +9,7 @@ form = &"biofilm"
 microbe_type = 1
 antigen = &"salmonella"
 unlocked_at_start = false
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 40.0
 move_speed = 60.0
 attack_damage = 1.2

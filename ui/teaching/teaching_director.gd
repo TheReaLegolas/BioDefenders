@@ -36,7 +36,8 @@ func _ready() -> void:
 
 
 func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
-	_news(Texts.get_text("news.start_" + String(route_id)))
+	if Texts.has("news.start_" + String(route_id)):
+		_news(Texts.get_text("news.start_" + String(route_id)))
 	if vaccinated:
 		_news(Texts.get_text("news.vaccinated"))
 		_card(&"vaccine")
@@ -82,6 +83,8 @@ func _on_cell_burst(cell: Node, _form: StringName) -> void:
 
 
 func _on_antibiotic() -> void:
+	if GameState.mode == &"defense":
+		return # DefenseController writes its own news for the doctor's antibiotics
 	var bacterial: bool = Routes.get_route(GameState.route_id).get("microbe_type", "virus") == "bacteria"
 	_news(Texts.get_text("news.antibiotic_bacteria" if bacterial else "news.antibiotic_virus"))
 	if bacterial:

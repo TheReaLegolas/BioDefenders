@@ -70,10 +70,12 @@ static func run(t: Node) -> void:
 	var killer := director._spawn(director.config.killer_t, nose)
 	killer.global_position = victim.global_position + Vector2(10, 0)
 	var destroyed := [false]
-	EventBus.factory_destroyed.connect(func(c: Node, _type: StringName) -> void:
+	var on_destroyed := func(c: Node, _type: StringName) -> void:
 		if c == victim:
-			destroyed[0] = true)
+			destroyed[0] = true
+	EventBus.factory_destroyed.connect(on_destroyed)
 	await frames(t, 150)
+	EventBus.factory_destroyed.disconnect(on_destroyed)
 	t.check(destroyed[0] and victim.state == HostCell.CellState.DEAD, "killer T cell destroyed an infected cell")
 	killer.queue_free()
 

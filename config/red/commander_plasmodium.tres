@@ -8,6 +8,7 @@ display_name = "Plasmodium commander"
 form = &"commander"
 microbe_type = 2
 antigen = &"csp"
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 60.0
 move_speed = 100.0
 radius = 7.0

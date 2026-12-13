@@ -29,6 +29,8 @@ extends Resource
 @export var attack_interval: float = 0.5
 ## Reach measured from this unit's center to the target's edge.
 @export var attack_range: float = 6.0
+## Damage type of this unit's attacks (immune units in defense mode: phagocytosis, killer_t, antibody).
+@export var attack_damage_type: StringName = &"physical"
 
 @export_group("Pathogen traits")
 ## Throw distance compared to the swarm's normal throw range (flagellated bacteria fly far).

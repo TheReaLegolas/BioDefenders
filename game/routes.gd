@@ -10,6 +10,13 @@ const ALL := [
 ]
 
 
+## Defense mode routes (design doc 14): the same maps, from the immune system's side.
+const DEFENSE := [
+	{"id": &"defense_droplet", "name": "Stop the flu (virus)", "vaccine": true, "scene": "res://maps/defense/droplet_defense.tscn"},
+	{"id": &"defense_food", "name": "Stop salmonella (bacterium)", "vaccine": false, "scene": "res://maps/defense/food_defense.tscn"},
+]
+
+
 static func get_route(id: StringName) -> Dictionary:
 	for route in ALL:
 		if route.id == id:

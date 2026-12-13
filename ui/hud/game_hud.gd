@@ -194,7 +194,8 @@ func _refresh_forms() -> void:
 		var stats: UnitStats = entry.stats
 		var marker := ">" if i == swarm.selected_slot else "  "
 		if not swarm.is_unlocked(stats):
-			lines.append("%s[%d] %s  (locked: Tab)" % [marker, i + 1, stats.display_name])
+			var how := "joins later" if not swarm.is_pathogen else "locked: Tab"
+			lines.append("%s[%d] %s  (%s)" % [marker, i + 1, stats.display_name, how])
 			continue
 		lines.append("%s[%d] %s   swarm %d   field %d   total %d" % [
 			marker, i + 1, stats.display_name, entry.swarm, entry.field, entry.total])
@@ -202,11 +203,24 @@ func _refresh_forms() -> void:
 
 
 func _update_info() -> void:
+	var defense := get_tree().get_first_node_in_group(DefenseController.GROUP) as DefenseController
+	if defense:
+		_update_defense_info(defense)
+		return
 	var fever := "   FEVER" if GameState.red_speed_multiplier < 1.0 else ""
 	var minutes := int(GameState.match_time) / 60
 	var seconds := int(GameState.match_time) % 60
 	_info_label.text = "Day %d%s   %d:%02d\nMutation points: %d  [Tab]\n%d FPS" % [
 		GameState.day, fever, minutes, seconds, GameState.mutation_points, Engine.get_frames_per_second()]
+
+
+func _update_defense_info(defense: DefenseController) -> void:
+	var minutes := int(GameState.match_time) / 60
+	var seconds := int(GameState.match_time) % 60
+	var fever := "FEVER ON" if defense.fever_on else "fever off"
+	var medicine := "working" if defense.antibiotic_active() else "ready"
+	_info_label.text = "Day %d   %d:%02d\nBody energy %d%%   [F] %s\n[E] antibiotic: %s\n%d FPS" % [
+		GameState.day, minutes, seconds, int(defense.body_energy), fever, medicine, Engine.get_frames_per_second()]
 
 
 func _add_news(text: String) -> void:
@@ -277,9 +291,13 @@ func _refresh_tab() -> void:
 	_tab_content.add_child(UiKit.label("Body map", 18, Color(1.0, 0.8, 0.5)))
 	for region in route.regions:
 		var state_text: String = ["held by the body", "fighting", "captured"][region.state]
+		if GameState.mode == &"defense":
+			state_text = ["healthy", "infected", "taken by the infection"][region.state]
 		var front := "  < front" if region.index == route.front_index else ""
 		_tab_content.add_child(UiKit.label("%d. %s: %s (%d%%)%s" % [region.index + 1, region.display_name, state_text, int(region.control), front], UiKit.FONT_SMALL))
 	_tab_content.add_child(HSeparator.new())
+	if shop == null:
+		return
 	_tab_content.add_child(UiKit.label("Mutation points: %d" % GameState.mutation_points, UiKit.FONT_NORMAL, Color(0.85, 0.6, 1.0)))
 	if shop:
 		for upgrade in shop.upgrades:
@@ -323,6 +341,8 @@ func _on_match_ended(result: StringName, reason_id: StringName) -> void:
 	var box := UiKit.centered_dialog(_end_overlay, 460)
 	var won := result == &"win" or result == &"sepsis"
 	var title := "Ali is sick!" if won else "Infection stopped"
+	if GameState.mode == &"defense":
+		title = "Ali is healthy!" if won else "Ali got sick"
 	if result == &"sepsis":
 		title = "Intensive care"
 	box.add_child(UiKit.label(title, 24, Color(0.85, 0.6, 1.0) if won else Color(0.6, 0.8, 1.0)))

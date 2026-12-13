@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "B cell"
+form = &"b_cell"
+microbe_type = 3
+unlocked_at_start = false
+max_hp = 9.0
+immunities = Array[StringName]([&"antibiotic", &"toxin", &"acid"])
+move_speed = 105.0
+attack_damage = 2.0
+attack_interval = 0.4
+attack_range = 40.0
+attack_damage_type = &"antibody"
+radius = 4.0
+color = Color(0.7, 0.55, 0.95, 1)

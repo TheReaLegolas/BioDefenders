@@ -9,6 +9,7 @@ display_name = "Salmonella commander"
 form = &"commander"
 microbe_type = 1
 antigen = &"salmonella"
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 70.0
 resistances = Dictionary[StringName, float]({&"acid": 0.6})
 move_speed = 95.0

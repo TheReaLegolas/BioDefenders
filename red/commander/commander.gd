@@ -58,7 +58,8 @@ func set_dead(value: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	var move := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	velocity = move * stats.move_speed * GameState.red_speed_multiplier * _zone_slow + _zone_drift
+	var fever := GameState.red_speed_multiplier if team == UnitTags.Team.RED else 1.0
+	velocity = move * stats.move_speed * fever * _zone_slow + _zone_drift
 	move_and_slide()
 	_zone_drift = Vector2.ZERO
 	_zone_slow = 1.0
@@ -95,6 +96,10 @@ func use_special() -> bool:
 	if special_cooldown > 0.0 or stats.special == CommanderStats.Special.NONE:
 		return false
 	match stats.special:
+		CommanderStats.Special.GIVE_ANTIBIOTIC:
+			var defense := get_tree().get_first_node_in_group(DefenseController.GROUP) as DefenseController
+			if defense == null or not defense.give_antibiotic():
+				return false
 		CommanderStats.Special.BUILD_BIOFILM:
 			var helpers := swarm.take_followers(stats.special_unit_cost)
 			if helpers.size() < stats.special_unit_cost:

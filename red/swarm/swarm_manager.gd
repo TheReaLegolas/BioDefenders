@@ -8,12 +8,17 @@ signal counts_changed
 signal selected_slot_changed(slot: int)
 
 const GOLDEN_ANGLE := 2.39996323
+## The pathogen's swarm (player or AI). Cells and regions look it up through this group.
 const GROUP := &"red_swarm"
+## The player's immune swarm in defense mode.
+const IMMUNE_GROUP := &"immune_swarm"
 ## Commander trail used to path followers around walls.
 const TRAIL_SPACING := 14.0
 const TRAIL_LENGTH := 80
 
 @export var config: SwarmConfig
+## False for the player's immune swarm in defense mode.
+@export var is_pathogen: bool = true
 @export var unit_scene: PackedScene
 @export var commander: Commander
 ## Units are added here (the Y-sorted entities layer).
@@ -35,12 +40,14 @@ var _throw_cooldown := 0.0
 var _trail: PackedVector2Array = []
 
 
+## Immune swarm (defense mode): the antigen its B cells' antibodies are made against.
+var antibody_antigen: StringName = &""
 ## The route this swarm plays on (null on test maps).
 var route: Route = null
 
 
 func _ready() -> void:
-	add_to_group(GROUP)
+	add_to_group(GROUP if is_pathogen else IMMUNE_GROUP)
 	route = get_tree().get_first_node_in_group(Route.GROUP) as Route
 	# Per-match copies: upgrades change these, never the .tres files.
 	config = config.duplicate()

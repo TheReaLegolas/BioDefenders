@@ -10,6 +10,8 @@ var match_number: int = 0
 var route_id: StringName = &"droplet"
 ## "Ali got his flu shot this year": antibodies ready from the start.
 var vaccinated: bool = false
+## &"attack" (you are the pathogen) or &"defense" (you are the immune system, design doc 14).
+var mode: StringName = &"attack"
 
 # --- Live match values ------------------------------------------------------------
 var in_match: bool = false

@@ -3,6 +3,8 @@ class_name DoctorsReport
 
 
 static func build(result: StringName, route: Route, director: BodyDirector) -> PackedStringArray:
+	if GameState.mode == &"defense":
+		return build_defense(result)
 	var lines: PackedStringArray = []
 	if result == &"sepsis":
 		lines.append(Texts.get_text("report.sepsis"))
@@ -35,4 +37,20 @@ static func build(result: StringName, route: Route, director: BodyDirector) -> P
 		lines.append(Texts.get_text("report.vaccinated"))
 	else:
 		lines.append(Texts.get_text("report.prevention_" + String(GameState.route_id)))
+	return lines
+
+
+static func build_defense(result: StringName) -> PackedStringArray:
+	var lines: PackedStringArray = []
+	if result == &"win":
+		lines.append(Texts.format("report.defense_won", {"days": GameState.day}))
+	else:
+		lines.append(Texts.get_text("report.defense_lost"))
+	var defense: Dictionary = DataLogger.current.get("defense", {})
+	var doses := int(defense.get("antibiotics_used", 0))
+	if int(defense.get("antibiotics_vs_virus", 0)) > 0:
+		lines.append(Texts.get_text("report.defense_antibiotic_misuse"))
+	elif doses > 1:
+		lines.append(Texts.format("report.defense_resistance", {"doses": doses}))
+	lines.append(Texts.get_text("report.defense_adaptive"))
 	return lines

@@ -35,11 +35,11 @@
 		},
 		"killer_t": {
 			"title": "Killer T cell",
-			"text": "Finds infected cells and destroys them, factory and all."
+			"text": "Arrives after a few days. It's the only cell that destroys infected cells, the virus factories."
 		},
 		"b_cell": {
 			"title": "B cell",
-			"text": "Makes antibodies. Each antibody fits one shape, like a key fits one lock."
+			"text": "Fires antibodies that fit one microbe's shape. It takes a few days to make the right ones."
 		},
 		"helper_t": {
 			"title": "Helper T cell",
@@ -140,6 +140,18 @@
 		"blood_flow": {
 			"title": "Blood flow",
 			"text": "Blood carries everything along with it, fast."
+		},
+		"defense": {
+			"title": "Defense mode",
+			"text": "Now you're Ali's immune system. Clear every last microbe before it takes the whole route."
+		},
+		"defense_fever": {
+			"title": "Fever",
+			"text": "A higher temperature slows many microbes down, but it wears the body out. Use it wisely."
+		},
+		"resistance": {
+			"title": "Antibiotic resistance",
+			"text": "Each dose kills the weakest bacteria first. The tough survivors multiply, so the next dose works less."
 		}
 	},
 	"news": {
@@ -176,7 +188,16 @@
 		"captured_blood": "The parasites reached Ali's liver.",
 		"captured_liver": "Liver cells burst open. Ali still feels fine...",
 		"captured_red_blood_cells": "Ali has malaria: high fever, chills and sweating.",
-		"rbc_burst": "Ali has chills and a sudden fever."
+		"rbc_burst": "Ali has chills and a sudden fever.",
+		"defense_start_droplet": "Ali breathed in flu droplets. The infection has started in his nose.",
+		"defense_start_food": "Salmonella made it past Ali's stomach. It's settling in his intestine.",
+		"defense_vaccinated": "Ali had his vaccine: B cells are ready from day one.",
+		"defense_pushed_back": "You pushed the infection out of the {region}.",
+		"defense_entry_cleared": "The infection's starting point is cleared!",
+		"defense_fever_broke": "Ali is exhausted: the fever broke.",
+		"defense_antibiotic": "Doctor prescribed antibiotics. Bacteria everywhere are dying, the good ones too.",
+		"defense_resistance": "More antibiotics... the surviving bacteria are tougher now.",
+		"defense_antibiotic_virus": "Antibiotics given... but this is a virus. Nothing happens."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -193,7 +214,8 @@
 		"face_touch": "Now! Into the mouth!",
 		"wash_warning": "Water incoming! Brace!",
 		"clotting": "The cut is closing! Hurry!",
-		"blood_flow": "Ride the current!"
+		"blood_flow": "Ride the current!",
+		"defense_region_lost": "They took another region!"
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -206,7 +228,9 @@
 		"antibiotic": "Antibiotics wiped out your bacteria. They work on bacteria, not on viruses.",
 		"wash": "Ali washed his hands with soap: that's how most germs on the hands are removed.",
 		"clotting": "The cut clotted shut before you got in: a clot is the body's first barrier.",
-		"sepsis": "Ali was taken to intensive care: sepsis."
+		"sepsis": "Ali was taken to intensive care: sepsis.",
+		"defense_overrun": "The infection reached the end of the route: Ali is sick.",
+		"defense_cleared": "Every microbe is gone. Ali is healthy again!"
 	},
 	"report": {
 		"title": "Doctor's report",
@@ -228,6 +252,11 @@
 		"sepsis": "The bacteria got into Ali's blood. He needed a hospital right away.",
 		"sepsis_real": "Sepsis is a real emergency: an infection in the blood, and the body's reaction to it, can harm organs.",
 		"won_mosquito": "Ali got malaria: the parasite reached his red blood cells in {days} days.",
-		"prevention_mosquito": "Bed nets, repellent and covering up at dusk stop mosquito bites. Travellers can take preventive medicine."
+		"prevention_mosquito": "Bed nets, repellent and covering up at dusk stop mosquito bites. Travellers can take preventive medicine.",
+		"defense_won": "Ali's immune system cleared the infection in {days} days.",
+		"defense_lost": "The infection got through. In real life, rest and a doctor's help give the body time.",
+		"defense_antibiotic_misuse": "Antibiotics were given for a virus. They never help against viruses, and using them for nothing helps resistant bacteria spread.",
+		"defense_resistance": "Antibiotics were given {doses} times: each dose left tougher, more resistant bacteria behind.",
+		"defense_adaptive": "Killer T and B cells only joined after a few days: the adaptive immune system needs time to learn a new microbe."
 	}
 }

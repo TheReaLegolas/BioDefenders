@@ -9,6 +9,7 @@ form = &"normal"
 microbe_type = 1
 antigen = &"staph"
 unlocked_at_start = true
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 8.0
 move_speed = 100.0
 attack_damage = 1.2

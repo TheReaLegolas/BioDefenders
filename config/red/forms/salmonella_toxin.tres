@@ -9,6 +9,7 @@ form = &"toxin"
 microbe_type = 1
 antigen = &"salmonella"
 unlocked_at_start = false
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 6.0
 move_speed = 110.0
 attack_damage = 1.2

@@ -102,7 +102,11 @@ ROUTES = {
 }
 
 
-def generate(key):
+## Defense mode (design doc 14): which routes, and where the infection starts.
+DEFENSE = {"droplet": 0, "food": 2}
+
+
+def generate(key, defense=False):
     cfg = ROUTES[key]
     random.seed(cfg["seed"])
     regions = cfg["regions"]
@@ -129,11 +133,16 @@ def generate(key):
              match=res("Script", "res://game/match_controller.gd"), teaching=res("Script", "res://ui/teaching/teaching_director.gd"),
              tutorial=res("Script", "res://ui/teaching/tutorial_hints.gd"), hud=res("Script", "res://ui/hud/game_hud.gd"),
              vessel=res("Script", "res://maps/droplet/blood_vessel.gd"))
-    if "events" in cfg:
+    if defense:
+        R.update(general=res("Resource", "res://config/defense/general.tres"), immune_cfg=res("Resource", "res://config/defense/swarm_immune.tres"),
+                 pathogen_ai=res("Script", "res://game/pathogen_ai.gd"), defense=res("Script", "res://game/defense_controller.gd"))
+    if "events" in cfg and not defense:
         R["events"] = res("Script", cfg["events"]["script"])
     for name, (t, path) in cfg.get("extra_ext", {}).items():
         R[name] = res(t, path)
     ups = [res("Resource", f"res://config/red/upgrades/{u}.tres") for u in cfg["upgrades"]]
+    global R_ids
+    R_ids = R
     out = ["[gd_scene format=3]", ""] + [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for i, (t, p) in enumerate(ext, 1)] + [""]
 
     def E(k):
@@ -227,8 +236,16 @@ def generate(key):
         for j, ((cx, cy), (w, h)) in enumerate(r.get("acid", [])):
             node(f"{rname}Acid{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("acid"), size=V(w, h), damage_per_second="1.2",
                  card_id=f'&"{r.get("acid_card", "acid")}"')
-    if "events" in cfg:
+    if "events" in cfg and not defense:
         node("Events", "Node2D", "Route", script=E("events"), **cfg["events"]["props"])
+    if defense:
+        _defense_nodes(cfg, regions, DEFENSE[key], node, E, V)
+        path = f"maps/defense/{key}_defense.tscn"
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            f.write("\n".join(out))
+        print(key, "defense ->", path)
+        return
     start = regions[0]["rally"]
     node("Commander", None, "Route", inst=str(R["commander"]), paths=["swarm"], position=V(start[0] - 20, start[1]), swarm='NodePath("../../Swarm")')
     node("Combatant", None, "Route/Commander", stats=E("cstats"))
@@ -250,5 +267,26 @@ def generate(key):
     print(key, "->", cfg["scene"])
 
 
+def _defense_nodes(cfg, regions, start_index, node, E, V):
+    first = regions[start_index]
+    start = (first["x"] + first["rally"][0] + 20, first["rally"][1])
+    node("Commander", None, "Route", inst=str(R_ids["commander"]), paths=["swarm"], position=V(*start), swarm='NodePath("../../Swarm")')
+    node("Combatant", None, "Route/Commander", stats=E("general"), team="1")
+    node("PathogenCommander", None, "Route", inst=str(R_ids["commander"]), paths=["swarm"], position=V(-5000, -5000), swarm='NodePath("../../PathogenSwarm")')
+    node("Combatant", None, "Route/PathogenCommander", stats=E("cstats"))
+    node("Swarm", "Node", ".", paths=["commander", "unit_parent"], script=E("swarm"), config=E("immune_cfg"), unit_scene=E("unit"), is_pathogen="false",
+         commander='NodePath("../Route/Commander")', unit_parent='NodePath("../Route")')
+    node("PathogenSwarm", "Node", ".", paths=["commander", "unit_parent"], script=E("swarm"), config=E("swarm_cfg"), unit_scene=E("unit"),
+         commander='NodePath("../Route/PathogenCommander")', unit_parent='NodePath("../Route")')
+    node("Pathogen", "Node", ".", paths=["route", "swarm"], script=E("pathogen_ai"), route='NodePath("../Route")', swarm='NodePath("../PathogenSwarm")',
+         start_region=str(start_index))
+    node("Defense", "Node", ".", paths=["route", "swarm", "pathogen", "general"], script=E("defense"), route='NodePath("../Route")', swarm='NodePath("../Swarm")',
+         pathogen='NodePath("../Pathogen")', general='NodePath("../Route/Commander")', body=E("body_cfg"), resident_scene=E("immune"))
+    node("Teaching", "Node", ".", paths=["route"], script=E("teaching"), route='NodePath("../Route")')
+    node("HUD", "CanvasLayer", ".", paths=["swarm", "route"], script=E("hud"), swarm='NodePath("../Swarm")', route='NodePath("../Route")')
+
+
 for k in (sys.argv[1:] or ROUTES.keys()):
     generate(k)
+    if k in DEFENSE:
+        generate(k, defense=True)

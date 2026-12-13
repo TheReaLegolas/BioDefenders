@@ -10,6 +10,7 @@ form = &"sporozoite"
 microbe_type = 2
 antigen = &"csp"
 unlocked_at_start = true
+immunities = Array[StringName]([&"killer_t"])
 max_hp = 5.0
 move_speed = 165.0
 attack_damage = 0.8

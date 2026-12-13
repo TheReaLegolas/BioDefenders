@@ -7,12 +7,13 @@ extends CharacterBody2D
 ##   ATTACKING - walking to a target: an enemy to hit, or (viruses) a healthy cell to enter
 ##   RETURNING - whistled back, running to the commander
 ##   SETTLED   - bacteria: settled in a region, dividing in two every few seconds (design doc 8.2)
+##   MARCHING  - AI order (defense mode's pathogen): walking to a point, then IDLE
 ## Units collide with walls only, never with each other (keeps hundreds of units cheap).
 
 signal state_changed(unit: Unit, old_state: State, new_state: State)
 signal died(unit: Unit)
 
-enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING, SETTLED }
+enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING, SETTLED, MARCHING }
 
 const PATH_CHECK_INTERVAL := 0.25
 ## Bacteria can't settle closer than this to good gut bacteria.
@@ -47,6 +48,7 @@ var _waypoint := Vector2.INF
 var _zone_drift := Vector2.ZERO
 var _zone_slow := 1.0
 var _idle_time := 0.0
+var _march_target := Vector2.ZERO
 var _division_timer := 0.0
 var _toxin_timer := 0.0
 
@@ -88,6 +90,8 @@ func _physics_process(delta: float) -> void:
 			_update_returning(delta)
 		State.SETTLED:
 			_update_settled(delta)
+		State.MARCHING:
+			_update_marching(delta)
 	if stats.toxin_damage > 0.0 and (state == State.SETTLED or state == State.ATTACKING):
 		_update_toxin(delta)
 	_zone_drift = Vector2.ZERO
@@ -113,6 +117,24 @@ func recall() -> void:
 		return # a biofilm is stuck where it is
 	if state == State.IDLE or state == State.ATTACKING or state == State.SETTLED:
 		_set_state(State.RETURNING)
+
+
+## AI order: walk to `point`, then look for targets there.
+## Settled bacteria can leave too (they detach and spread), but a biofilm stays.
+func march_to(point: Vector2) -> void:
+	if state == State.THROWN or (state == State.SETTLED and stats.is_structure):
+		return
+	_march_target = point
+	_set_state(State.MARCHING)
+
+
+func _update_marching(delta: float) -> void:
+	if global_position.distance_to(_march_target) < 14.0:
+		_search_cooldown = 0.0
+		_idle_time = 0.0
+		_set_state(State.IDLE)
+		return
+	_steer_to(_path_to(_march_target, delta), stats.move_speed, false)
 
 
 ## Settle here right away (used for biofilms built by the commander).
@@ -243,7 +265,7 @@ func _update_attack(delta: float) -> void:
 		return
 	_drift_only()
 	var cell := target.body as HostCell
-	if cell:
+	if cell and stats.can_infect_cells():
 		# A virus entering a host cell: the cell becomes a virus factory, the unit is used up.
 		if cell.infect(stats):
 			swarm.consume_unit(self)
@@ -253,7 +275,10 @@ func _update_attack(delta: float) -> void:
 	_attack_cooldown -= delta
 	if _attack_cooldown <= 0.0:
 		_attack_cooldown = stats.attack_interval
-		Damage.apply(target, DamageInfo.create(stats.attack_damage, DamageType.PHYSICAL, self))
+		var info := DamageInfo.create(stats.attack_damage, stats.attack_damage_type, self)
+		if stats.attack_damage_type == DamageType.ANTIBODY:
+			info = DamageInfo.antibody(stats.attack_damage, swarm.antibody_antigen, self)
+		Damage.apply(target, info)
 
 
 func _update_returning(delta: float) -> void:
@@ -278,7 +303,9 @@ func _path_to(goal: Vector2, delta: float) -> Vector2:
 
 
 func _speed_factor() -> float:
-	return GameState.red_speed_multiplier * _zone_slow
+	# Fever slows pathogens, not immune cells.
+	var fever := GameState.red_speed_multiplier if team == UnitTags.Team.RED else 1.0
+	return fever * _zone_slow
 
 
 func _steer_to(point: Vector2, speed: float, arrive: bool) -> void:
@@ -304,7 +331,7 @@ func _target_still_valid() -> bool:
 	if target == null or not is_instance_valid(target) or not target.is_alive:
 		return false
 	var cell := target.body as HostCell
-	if cell:
+	if cell and stats.can_infect_cells():
 		return cell.accepts(stats)
 	return UnitTags.are_hostile(team, target.team)
 
@@ -313,6 +340,8 @@ func _find_target() -> Combatant:
 	var best: Combatant = null
 	var best_distance := swarm.config.target_search_radius
 	for candidate in Combatant.find_hostiles(get_tree(), team):
+		if not candidate.can_be_hurt_by(stats.attack_damage_type):
+			continue # e.g. a neutrophil can't harm an infected cell; only killer T can
 		var d := global_position.distance_to(candidate.body.global_position)
 		if d < best_distance:
 			best = candidate

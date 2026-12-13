@@ -13,6 +13,7 @@ extends UnitStats
 enum Special {
 	NONE,          ## No ability (yet) for this microbe
 	BUILD_BIOFILM, ## Bacteria: a few followers merge into a biofilm where the commander stands
+	GIVE_ANTIBIOTIC, ## Defense mode: the doctor gives antibiotics (works on bacteria only)
 }
 @export var special: Special = Special.NONE
 @export var special_cooldown: float = 25.0
