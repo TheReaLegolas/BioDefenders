@@ -1,0 +1,173 @@
+class_name SwarmManager
+extends Node
+## Owns the commander's army: spawning (with the unit cap), formation, throwing, whistle recall
+## and the swarm / field / total counts shown on the HUD.
+## Team comes from the commander, so the same code can drive the immune army in defense mode.
+
+signal counts_changed
+signal selected_slot_changed(slot: int)
+
+const GOLDEN_ANGLE := 2.39996323
+
+@export var config: SwarmConfig
+@export var unit_scene: PackedScene
+@export var commander: Commander
+## Units are added here (the Y-sorted entities layer).
+@export var unit_parent: Node2D
+
+var units: Array[Unit] = []
+var selected_slot: int = 0
+
+var _followers: Array[Unit] = []
+var _followers_dirty := true
+var _facing := Vector2.DOWN
+var _throw_cooldown := 0.0
+
+
+func _physics_process(delta: float) -> void:
+	_throw_cooldown = maxf(_throw_cooldown - delta, 0.0)
+	if commander.velocity.length_squared() > 1.0:
+		_facing = commander.velocity.normalized()
+	_update_formation()
+
+
+# --- Spawning -----------------------------------------------------------------
+
+## Returns null if the unit cap is reached.
+func spawn_unit(stats: UnitStats, at: Vector2) -> Unit:
+	if units.size() >= config.max_units:
+		return null
+	var unit: Unit = unit_scene.instantiate()
+	unit.setup(stats, commander.team, self)
+	unit.position = at
+	unit_parent.add_child(unit)
+	units.append(unit)
+	unit.state_changed.connect(_on_unit_state_changed)
+	unit.died.connect(_on_unit_died)
+	_followers_dirty = true
+	EventBus.unit_spawned.emit(unit)
+	counts_changed.emit()
+	return unit
+
+
+# --- Form selection -----------------------------------------------------------
+
+func select_slot(slot: int) -> void:
+	if slot < 0 or slot >= config.form_slots.size() or slot == selected_slot:
+		return
+	selected_slot = slot
+	selected_slot_changed.emit(slot)
+
+
+func selected_stats() -> UnitStats:
+	if selected_slot < config.form_slots.size():
+		return config.form_slots[selected_slot]
+	return null
+
+
+# --- Throwing -----------------------------------------------------------------
+
+## Where a throw from `origin` aimed at `wanted` would land.
+## Range is clamped; region edges (THROW_BLOCK) stop the throw, low obstacles do not.
+func compute_landing(origin: Vector2, wanted: Vector2) -> Dictionary:
+	var offset := (wanted - origin).limit_length(config.throw_range)
+	var to := origin + offset
+	var query := PhysicsRayQueryParameters2D.create(origin, to, PhysicsLayers.THROW_BLOCK)
+	var hit := commander.get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return {"point": to, "blocked": false}
+	var back := offset.normalized() * 6.0
+	return {"point": (hit.position as Vector2) - back, "blocked": true}
+
+
+## Throws the selected form's follower closest to the commander. Returns the unit, or null.
+func throw_selected(wanted: Vector2) -> Unit:
+	if _throw_cooldown > 0.0:
+		return null
+	var stats := selected_stats()
+	if stats == null:
+		return null
+	var origin := commander.global_position
+	var best: Unit = null
+	var best_distance := INF
+	for unit in _get_followers():
+		if unit.stats.form != stats.form:
+			continue
+		var d := unit.global_position.distance_squared_to(origin)
+		if d < best_distance:
+			best = unit
+			best_distance = d
+	if best == null:
+		return null
+
+	var landing := compute_landing(origin, wanted)
+	var point: Vector2 = landing.point
+	var fraction := origin.distance_to(point) / config.throw_range
+	var duration := lerpf(config.throw_min_flight_time, config.throw_flight_time, fraction)
+	best.throw_to(origin, point, duration, config.throw_arc_height)
+	_throw_cooldown = config.throw_cooldown
+	EventBus.unit_thrown.emit(best, stats.form)
+	return best
+
+
+# --- Whistle ------------------------------------------------------------------
+
+func recall_in_radius(center: Vector2, radius: float) -> void:
+	var radius_sq := radius * radius
+	for unit in units:
+		if unit.global_position.distance_squared_to(center) <= radius_sq:
+			unit.recall()
+
+
+# --- Counts -------------------------------------------------------------------
+
+## One entry per form slot: {stats, swarm, field, total}.
+func get_counts() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for stats in config.form_slots:
+		result.append({"stats": stats, "swarm": 0, "field": 0, "total": 0})
+	for unit in units:
+		for entry in result:
+			if (entry.stats as UnitStats).form == unit.stats.form:
+				entry.total += 1
+				if unit.state == Unit.State.FOLLOW:
+					entry.swarm += 1
+				else:
+					entry.field += 1
+				break
+	return result
+
+
+# --- Internals ----------------------------------------------------------------
+
+func _get_followers() -> Array[Unit]:
+	if _followers_dirty:
+		_followers.clear()
+		for unit in units:
+			if unit.state == Unit.State.FOLLOW:
+				_followers.append(unit)
+		_followers_dirty = false
+	return _followers
+
+
+## Sunflower spiral behind the commander: evenly packed, no unit-vs-unit physics needed.
+func _update_formation() -> void:
+	var center := commander.global_position - _facing * config.follow_distance
+	var i := 0
+	for unit in _get_followers():
+		var r := config.slot_spacing * sqrt(i + 0.5)
+		var angle := i * GOLDEN_ANGLE
+		unit.slot_target = center + Vector2(cos(angle), sin(angle) * 0.8) * r
+		i += 1
+
+
+func _on_unit_state_changed(_unit: Unit, old_state: Unit.State, new_state: Unit.State) -> void:
+	if old_state == Unit.State.FOLLOW or new_state == Unit.State.FOLLOW:
+		_followers_dirty = true
+		counts_changed.emit()
+
+
+func _on_unit_died(unit: Unit) -> void:
+	units.erase(unit)
+	_followers_dirty = true
+	counts_changed.emit()

@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://maps/test/test_map.gd" id="1_map"]
+[ext_resource type="Script" path="res://maps/test/test_floor.gd" id="2_floor"]
+[ext_resource type="Script" path="res://maps/test/wall.gd" id="3_wall"]
+[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="4_commander"]
+[ext_resource type="PackedScene" path="res://maps/test/training_target.tscn" id="5_target"]
+[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="6_swarm"]
+[ext_resource type="Resource" path="res://config/red/swarm_flu.tres" id="7_config"]
+[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="8_unit"]
+[ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="9_hud"]
+
+[node name="TestMap" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="Floor" type="Node2D" parent="."]
+z_index = -10
+script = ExtResource("2_floor")
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="EdgeTop" type="StaticBody2D" parent="Walls"]
+position = Vector2(800, -16)
+script = ExtResource("3_wall")
+size = Vector2(1664, 32)
+blocks_throws = true
+
+[node name="EdgeBottom" type="StaticBody2D" parent="Walls"]
+position = Vector2(800, 976)
+script = ExtResource("3_wall")
+size = Vector2(1664, 32)
+blocks_throws = true
+
+[node name="EdgeLeft" type="StaticBody2D" parent="Walls"]
+position = Vector2(-16, 480)
+script = ExtResource("3_wall")
+size = Vector2(32, 1024)
+blocks_throws = true
+
+[node name="EdgeRight" type="StaticBody2D" parent="Walls"]
+position = Vector2(1616, 480)
+script = ExtResource("3_wall")
+size = Vector2(32, 1024)
+blocks_throws = true
+
+[node name="RegionEdgeUpper" type="StaticBody2D" parent="Walls"]
+position = Vector2(1000, 210)
+script = ExtResource("3_wall")
+size = Vector2(24, 420)
+blocks_throws = true
+
+[node name="RegionEdgeLower" type="StaticBody2D" parent="Walls"]
+position = Vector2(1000, 750)
+script = ExtResource("3_wall")
+size = Vector2(24, 420)
+blocks_throws = true
+
+[node name="Obstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(400, 300)
+script = ExtResource("3_wall")
+size = Vector2(80, 48)
+blocks_throws = false
+
+[node name="Obstacle2" type="StaticBody2D" parent="Walls"]
+position = Vector2(600, 650)
+script = ExtResource("3_wall")
+size = Vector2(64, 64)
+blocks_throws = false
+
+[node name="Obstacle3" type="StaticBody2D" parent="Walls"]
+position = Vector2(250, 720)
+script = ExtResource("3_wall")
+size = Vector2(120, 32)
+blocks_throws = false
+
+[node name="Obstacle4" type="StaticBody2D" parent="Walls"]
+position = Vector2(760, 200)
+script = ExtResource("3_wall")
+size = Vector2(40, 120)
+blocks_throws = false
+
+[node name="Obstacle5" type="StaticBody2D" parent="Walls"]
+position = Vector2(1250, 300)
+script = ExtResource("3_wall")
+size = Vector2(64, 48)
+blocks_throws = false
+
+[node name="Obstacle6" type="StaticBody2D" parent="Walls"]
+position = Vector2(1360, 700)
+script = ExtResource("3_wall")
+size = Vector2(96, 40)
+blocks_throws = false
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Commander" parent="Entities" node_paths=PackedStringArray("swarm") instance=ExtResource("4_commander")]
+position = Vector2(200, 480)
+swarm = NodePath("../../Swarm")
+
+[node name="Target1" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(520, 470)
+
+[node name="Target2" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(720, 380)
+
+[node name="Target3" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(430, 170)
+
+[node name="Target4" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(820, 800)
+
+[node name="Target5" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(1200, 480)
+
+[node name="Target6" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(1420, 300)
+
+[node name="Target7" parent="Entities" instance=ExtResource("5_target")]
+position = Vector2(1330, 820)
+
+[node name="Swarm" type="Node" parent="." node_paths=PackedStringArray("commander", "unit_parent")]
+script = ExtResource("6_swarm")
+config = ExtResource("7_config")
+unit_scene = ExtResource("8_unit")
+commander = NodePath("../Entities/Commander")
+unit_parent = NodePath("../Entities")
+
+[node name="HUD" parent="." node_paths=PackedStringArray("swarm") instance=ExtResource("9_hud")]
+swarm = NodePath("../Swarm")

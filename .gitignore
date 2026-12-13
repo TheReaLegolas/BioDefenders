@@ -1,0 +1,9 @@
+# Godot 4 cache and imports (regenerated on open)
+.godot/
+*.translation
+# Export output
+/build/
+/export/
+export_credentials.cfg
+# macOS
+.DS_Store
