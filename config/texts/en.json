@@ -88,6 +88,30 @@
 		"toxin": {
 			"title": "Toxin",
 			"text": "A poison some bacteria release. It damages the body's cells around them."
+		},
+		"face_touch": {
+			"title": "Touching your face",
+			"text": "People touch their face many times an hour. Germs on the hands get a free ride to the mouth, nose and eyes."
+		},
+		"hand_washing": {
+			"title": "Hand washing",
+			"text": "Soap and water wash most germs off the hands. It's one of the best ways to stop infections."
+		},
+		"norovirus": {
+			"title": "Norovirus",
+			"text": "Causes stomach flu. Just a few virus particles are enough to make someone sick."
+		},
+		"acid_resistant": {
+			"title": "Acid-proof",
+			"text": "Norovirus survives stomach acid well, so it gets through to the intestine."
+		},
+		"clotting": {
+			"title": "Blood clot",
+			"text": "Platelets and fibrin plug a cut within minutes. Once it's sealed, germs can't get in that way."
+		},
+		"staph": {
+			"title": "Staphylococcus",
+			"text": "Round bacteria that grow in grape-like clusters. Many people carry them on their skin harmlessly."
 		}
 	},
 	"news": {
@@ -108,7 +132,18 @@
 		"captured_mouth": "Ali swallowed. Down you go.",
 		"captured_stomach": "You made it through the stomach acid.",
 		"captured_small_intestine": "Ali has stomach cramps.",
-		"captured_large_intestine": "Ali has food poisoning."
+		"captured_large_intestine": "Ali has food poisoning.",
+		"start_hands": "Ali held the bus handrail. You hitched a ride on his hand.",
+		"face_touch": "Ali touched his mouth.",
+		"wash_warning": "Ali is heading to the sink...",
+		"wash": "Ali is washing his hands with soap!",
+		"captured_hand": "Ali bit his nails. You're in.",
+		"captured_small_intestine_hands": "Ali is throwing up: stomach flu.",
+		"start_wound": "Ali scraped his knee on the playground.",
+		"clotting": "The cut on Ali's knee is starting to close.",
+		"captured_skin": "You slipped in before the cut sealed.",
+		"captured_subcutaneous": "Ali's knee is red, warm and swollen.",
+		"captured_lymph_node": "Ali has a skin infection: the lymph node is swollen."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -121,7 +156,10 @@
 		"mucus": "Mucus! Push through!",
 		"good_bacteria": "Good bacteria everywhere! Clear some space!",
 		"antibiotic": "Antibiotics! Hold on!",
-		"acid": "Acid! Move, move!"
+		"acid": "Acid! Move, move!",
+		"face_touch": "Now! Into the mouth!",
+		"wash_warning": "Water incoming! Brace!",
+		"clotting": "The cut is closing! Hurry!"
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -131,7 +169,10 @@
 		"cleared": "The body cleared the infection. Ali didn't even notice.",
 		"win": "Ali has the flu.",
 		"acid": "Stomach acid dissolved your army: the stomach is one of the body's first barriers.",
-		"antibiotic": "Antibiotics wiped out your bacteria. They work on bacteria, not on viruses."
+		"antibiotic": "Antibiotics wiped out your bacteria. They work on bacteria, not on viruses.",
+		"wash": "Ali washed his hands with soap: that's how most germs on the hands are removed.",
+		"clotting": "The cut clotted shut before you got in: a clot is the body's first barrier.",
+		"sepsis": "Ali was taken to intensive care: sepsis."
 	},
 	"report": {
 		"title": "Doctor's report",
@@ -145,6 +186,12 @@
 		"won_food": "Ali got food poisoning: salmonella reached the large intestine in {days} days.",
 		"prevention_food": "Cook food properly and keep it cold: salmonella grows in food left out in the warmth.",
 		"antibiotic_note": "Antibiotics hit every bacterium in the gut, good ones too. Taking them when you don't need them helps resistant bacteria win.",
-		"won_droplet": "Ali got sick: the virus made it all the way to the lungs in {days} days."
+		"won_droplet": "Ali got sick: the virus made it all the way to the lungs in {days} days.",
+		"won_hands": "Ali got stomach flu: norovirus reached his intestine in {days} days.",
+		"prevention_hands": "Wash hands with soap and water, especially before eating. Alcohol gel alone doesn't kill norovirus well.",
+		"won_wound": "Ali got a skin infection: staph reached the lymph node in {days} days.",
+		"prevention_wound": "Clean cuts with water and keep them covered.",
+		"sepsis": "The bacteria got into Ali's blood. He needed a hospital right away.",
+		"sepsis_real": "Sepsis is a real emergency: an infection in the blood, and the body's reaction to it, can harm organs."
 	}
 }

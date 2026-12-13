@@ -32,6 +32,10 @@ func _ready() -> void:
 		var best := DataLogger.best_time(route.id)
 		if best > 0.0:
 			text += "   best %d:%02d" % [int(best) / 60, int(best) % 60]
+		# Secret-route category: only shown once someone has found it.
+		var secret := DataLogger.best_time(route.id, "secret")
+		if secret > 0.0:
+			text += "   secret %d:%02d" % [int(secret) / 60, int(secret) % 60]
 		row.add_child(UiKit.label(text, UiKit.FONT_SMALL, Color.WHITE if available else Color(1, 1, 1, 0.45)))
 		box.add_child(row)
 	box.add_child(HSeparator.new())

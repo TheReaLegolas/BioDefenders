@@ -41,7 +41,13 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 		_card(&"vaccine")
 
 
+## Each route's microbe gets its own card on the first throw.
+const MICROBE_CARDS := {&"hands": &"norovirus", &"wound": &"staph"}
+
+
 func _on_unit_thrown(unit: Node, form: StringName) -> void:
+	if MICROBE_CARDS.has(GameState.route_id):
+		_card(MICROBE_CARDS[GameState.route_id])
 	var c := Combatant.of(unit)
 	if c and c.microbe_type == UnitTags.MicrobeType.BACTERIA:
 		_card(&"bacteria")
@@ -60,6 +66,9 @@ func _on_antibiotic() -> void:
 
 func _on_region_captured(region_id: StringName) -> void:
 	var key := "news.captured_" + String(region_id)
+	var route_key := key + "_" + String(GameState.route_id)
+	if Texts.has(route_key):
+		key = route_key
 	if Texts.has(key):
 		_news(Texts.get_text(key))
 	_radio("captured")

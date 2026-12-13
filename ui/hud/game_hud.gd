@@ -321,8 +321,11 @@ func _on_match_ended(result: StringName, reason_id: StringName) -> void:
 	get_tree().paused = true
 	_end_overlay.visible = true
 	var box := UiKit.centered_dialog(_end_overlay, 460)
-	var won := result == &"win"
-	box.add_child(UiKit.label("Ali is sick!" if won else "Infection stopped", 24, Color(0.85, 0.6, 1.0) if won else Color(0.6, 0.8, 1.0)))
+	var won := result == &"win" or result == &"sepsis"
+	var title := "Ali is sick!" if won else "Infection stopped"
+	if result == &"sepsis":
+		title = "Intensive care"
+	box.add_child(UiKit.label(title, 24, Color(0.85, 0.6, 1.0) if won else Color(0.6, 0.8, 1.0)))
 	var reason := UiKit.label(Texts.get_text("defeat." + String(reason_id), Texts.get_text("defeat.cleared")), UiKit.FONT_NORMAL)
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reason.custom_minimum_size = Vector2(428, 0)

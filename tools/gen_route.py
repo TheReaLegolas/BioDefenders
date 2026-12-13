@@ -48,6 +48,38 @@ ROUTES = {
                  obstacles=[((360, 360), (60, 160)), ((760, 200), (90, 40)), ((900, 560), (90, 40))],
                  spawns=[(500, 24), (900, 696), (1160, 360)], rally=(70, 360)),
         ]),
+    "hands": dict(
+        scene="maps/hands/hands_route.tscn", title="Dirty hands route (norovirus)", seed=23,
+        swarm="res://config/red/swarm_norovirus.tres", body="res://config/blue/body_hands.tres", commander_stats="res://config/red/commander_norovirus.tres",
+        upgrades=["unlock_noro_mutant", "faster_replication"],
+        events=dict(script="res://maps/hands/hand_events.gd", props={}),
+        regions=[
+            dict(id="hand", name="Hand", w=900, mode=2, transit=8, exit=(740, 270, 150, 180), residents=0, outside=True, floor=(0.96, 0.84, 0.74),
+                 obstacles=[((260, 220), (140, 26)), ((260, 500), (140, 26)), ((520, 360), (30, 140))], spawns=[(450, 24)], rally=(110, 360)),
+            dict(id="mouth", name="Mouth", w=700, mode=2, transit=8, exit=(540, 280, 150, 160), residents=1, floor=(0.93, 0.62, 0.64),
+                 obstacles=[((300, 200), (60, 40)), ((330, 520), (80, 40))], spawns=[(350, 24), (350, 696)], rally=(70, 360)),
+            dict(id="stomach", name="Stomach", w=900, mode=2, transit=8, exit=(740, 280, 150, 160), residents=1, floor=(0.95, 0.85, 0.7),
+                 acid=[((300, 200), (300, 260)), ((300, 560), (300, 220)), ((600, 360), (200, 520))], acid_card="acid_resistant",
+                 obstacles=[((150, 360), (40, 100))], spawns=[(450, 24), (450, 696)], rally=(70, 360)),
+            dict(id="small_intestine", name="Small intestine", w=1280, mode=0, cells=24, residents=3, floor=(0.93, 0.75, 0.66),
+                 obstacles=[((320, 180), (40, 120)), ((620, 540), (40, 120)), ((920, 180), (40, 120))],
+                 spawns=[(420, 24), (820, 696), (1250, 360)], rally=(70, 360)),
+        ]),
+    "wound": dict(
+        scene="maps/wound/wound_route.tscn", title="Wound route (staphylococcus)", seed=31,
+        swarm="res://config/red/swarm_staph.tres", body="res://config/blue/body_wound.tres", commander_stats="res://config/red/commander_staph.tres",
+        upgrades=["unlock_toxin", "unlock_biofilm", "faster_division"],
+        events=dict(script="res://maps/wound/wound_events.gd", props={"vessel_rect": "Rect2(600, 0, 44, 720)"}),
+        regions=[
+            dict(id="skin", name="Skin", w=900, mode=2, transit=10, exit=(740, 250, 150, 220), residents=0, good=5, floor=(0.95, 0.8, 0.7),
+                 obstacles=[((300, 230), (90, 30)), ((420, 520), (90, 30))], spawns=[(450, 24), (450, 696), (860, 120)], rally=(110, 360)),
+            dict(id="subcutaneous", name="Under the skin", w=1100, mode=1, colony=18, residents=2, floor=(0.96, 0.86, 0.6),
+                 obstacles=[((300, 200), (70, 70)), ((380, 560), (70, 70)), ((880, 300), (60, 140))],
+                 spawns=[(300, 24), (850, 696), (1060, 120)], rally=(70, 360)),
+            dict(id="lymph_node", name="Lymph node", w=1100, mode=1, colony=24, residents=4, floor=(0.9, 0.82, 0.86),
+                 obstacles=[((400, 260), (90, 90)), ((700, 480), (90, 90))],
+                 spawns=[(300, 24), (550, 696), (1060, 360), (800, 24)], rally=(70, 360)),
+        ]),
 }
 
 
@@ -78,6 +110,8 @@ def generate(key):
              match=res("Script", "res://game/match_controller.gd"), teaching=res("Script", "res://ui/teaching/teaching_director.gd"),
              tutorial=res("Script", "res://ui/teaching/tutorial_hints.gd"), hud=res("Script", "res://ui/hud/game_hud.gd"),
              vessel=res("Script", "res://maps/droplet/blood_vessel.gd"))
+    if "events" in cfg:
+        R["events"] = res("Script", cfg["events"]["script"])
     ups = [res("Resource", f"res://config/red/upgrades/{u}.tres") for u in cfg["upgrades"]]
     out = ["[gd_scene format=3]", ""] + [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for i, (t, p) in enumerate(ext, 1)] + [""]
 
@@ -126,9 +160,10 @@ def generate(key):
         rp = f"Route/Regions/{rname}"
         props = dict(position=V(r["x"], 0), y_sort_enabled="true", script=E("region"), region_id=f'&"{r["id"]}"',
                      display_name=f'"{r["name"]}"', size=V(r["w"], H), rules=E("rules"), is_airway="true" if r.get("airway") else "false",
-                     resident_macrophages=str(r["residents"]), floor_color="Color(%s, %s, %s, 1)" % r["floor"], control_mode=str(r["mode"]))
+                     resident_macrophages=str(r["residents"]), floor_color="Color(%s, %s, %s, 1)" % r["floor"], control_mode=str(r["mode"]),
+                     outside_body="true" if r.get("outside") else "false", good_bacteria=str(r.get("good", 0)))
         if r["mode"] == 1:
-            props.update(required_colony=str(r["colony"]), good_bacteria=str(r.get("good", 0)))
+            props.update(required_colony=str(r["colony"]))
         if r["mode"] == 2:
             ex = r["exit"]
             props.update(required_transit=str(r["transit"]), exit_rect=f"Rect2({ex[0]}, {ex[1]}, {ex[2]}, {ex[3]})")
@@ -164,7 +199,10 @@ def generate(key):
         for j, ((cx, cy), (w, h), (fx, fy)) in enumerate(r.get("mucus", [])):
             node(f"{rname}Mucus{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("mucus"), size=V(w, h), flow=V(fx, fy))
         for j, ((cx, cy), (w, h)) in enumerate(r.get("acid", [])):
-            node(f"{rname}Acid{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("acid"), size=V(w, h), damage_per_second="1.2")
+            node(f"{rname}Acid{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("acid"), size=V(w, h), damage_per_second="1.2",
+                 card_id=f'&"{r.get("acid_card", "acid")}"')
+    if "events" in cfg:
+        node("Events", "Node2D", "Route", script=E("events"), **cfg["events"]["props"])
     start = regions[0]["rally"]
     node("Commander", None, "Route", inst=str(R["commander"]), paths=["swarm"], position=V(start[0] - 20, start[1]), swarm='NodePath("../../Swarm")')
     node("Combatant", None, "Route/Commander", stats=E("cstats"))

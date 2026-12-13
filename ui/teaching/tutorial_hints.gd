@@ -19,11 +19,18 @@ const VIRUS_STEPS: Array[String] = [
 	"Hold right click: whistle your viruses back",
 	"Infect enough cells to take the region. The passage opens when you do.",
 ]
+## Routes whose first region is crossed, not captured (mouth, hand, skin).
+const CROSSING_STEPS: Array[String] = [
+	"WASD: move",
+	"Left click: throw toward the marked exit",
+	"Hold right click: whistle your army back",
+	"Get enough of your army into the marked exit to move on.",
+]
 const BACTERIA_STEPS: Array[String] = [
 	"WASD: move",
 	"Left click: throw bacteria",
 	"Hold right click: whistle your bacteria back",
-	"Get enough bacteria into the marked exit to move on.",
+	"Let bacteria settle and divide here to take the region.",
 ]
 
 var STEPS: Array[String] = VIRUS_STEPS
@@ -34,7 +41,9 @@ var _special_hint_done := false
 func _ready() -> void:
 	_start_pos = commander.global_position
 	var route := get_tree().get_first_node_in_group(Route.GROUP) as Route
-	if route and Routes.get_route(route.route_id).get("microbe_type", "virus") == "bacteria":
+	if route and route.regions[0].control_mode == Region.ControlMode.TRANSIT:
+		STEPS = CROSSING_STEPS
+	elif route and Routes.get_route(route.route_id).get("microbe_type", "virus") == "bacteria":
 		STEPS = BACTERIA_STEPS
 	EventBus.cell_infected.connect(func(_c: Node, _f: StringName) -> void: _infections += 1)
 	EventBus.unit_thrown.connect(func(_u: Node, _f: StringName) -> void: _throws += 1)
@@ -62,7 +71,7 @@ func _process(delta: float) -> void:
 			if commander.global_position.distance_to(_start_pos) > 80.0:
 				_advance()
 		1:
-			if _infections >= 1 or (STEPS == BACTERIA_STEPS and _throws >= 3):
+			if _infections >= 1 or (STEPS != VIRUS_STEPS and _throws >= 3):
 				_advance()
 		2:
 			if Input.is_action_pressed("whistle"):

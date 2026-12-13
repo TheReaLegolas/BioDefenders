@@ -4,6 +4,11 @@ class_name DoctorsReport
 
 static func build(result: StringName, route: Route, director: BodyDirector) -> PackedStringArray:
 	var lines: PackedStringArray = []
+	if result == &"sepsis":
+		lines.append(Texts.get_text("report.sepsis"))
+		lines.append(Texts.get_text("report.sepsis_real"))
+		lines.append(Texts.get_text("report.prevention_" + String(GameState.route_id)))
+		return lines
 	if result == &"win":
 		var key := "report.won_" + String(GameState.route_id)
 		lines.append(Texts.format(key if Texts.has(key) else "report.won", {"days": GameState.day}))

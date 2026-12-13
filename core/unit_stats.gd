@@ -49,6 +49,8 @@ extends Resource
 @export var toxin_interval: float = 1.0
 
 @export_group("Placeholder look")
+## Bacteria: round cocci in clusters (staphylococcus) instead of rods.
+@export var coccus: bool = false
 ## Body radius in pixels (also used for attack reach).
 @export var radius: float = 4.0
 @export var color: Color = Color.WHITE

@@ -378,6 +378,14 @@ func _draw() -> void:
 		# Rod-shaped bacterium (capsule = thick outline, biofilm = slimy blob).
 		if stats.is_structure:
 			draw_circle(center, r * 1.3, Color(stats.color, 0.45))
+		if stats.coccus:
+			# Grape-like cluster (staphyle = bunch of grapes).
+			for offset in [Vector2(-r * 0.5, 0), Vector2(r * 0.5, 0), Vector2(0, -r * 0.6)]:
+				draw_circle(center + offset, r * 0.6, stats.color)
+				draw_arc(center + offset, r * 0.6, 0.0, TAU, 8, stats.color.darkened(0.4), 1.0)
+			if state == State.SETTLED:
+				draw_arc(center, r * 1.6, 0.0, TAU, 14, Color(stats.color, 0.5), 1.0)
+			return
 		var half := Vector2(r * 0.8, 0)
 		draw_line(center - half, center + half, stats.color, r * 1.2)
 		draw_circle(center - half, r * 0.6, stats.color)

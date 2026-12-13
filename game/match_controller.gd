@@ -156,6 +156,11 @@ func _defeat_reason() -> StringName:
 	return best
 
 
+## For route events: end the match now (e.g. the cut clotted shut, or sepsis).
+func end_with(result: StringName, reason: StringName) -> void:
+	_finish(result, reason)
+
+
 func _finish(result: StringName, reason: StringName) -> void:
 	if _ended:
 		return

@@ -31,10 +31,15 @@ enum ControlMode { CELLS, COLONY, TRANSIT }
 @export var required_transit: int = 10
 ## TRANSIT: the exit zone, in region coordinates.
 @export var exit_rect: Rect2 = Rect2()
+## Outside the body (the hand's skin surface): no immune cells come here.
+@export var outside_body: bool = false
 ## Good gut bacteria living here from the start (design doc 9.1).
 @export var good_bacteria: int = 0
 
 var index: int = 0
+## TRANSIT: units at the exit only count while this is true (e.g. the hand: only while Ali
+## touches his face). Route events switch it.
+var exit_open: bool = true
 var state: State = State.ENEMY
 var control: float = 0.0
 ## True once control reached the foothold level while this was the front region.
@@ -113,6 +118,8 @@ func colony_points() -> int:
 func units_at_exit() -> int:
 	var swarm := _swarm()
 	var n := 0
+	if not exit_open:
+		return 0
 	var zone := Rect2(global_position + exit_rect.position, exit_rect.size)
 	if swarm:
 		for unit in swarm.units:
@@ -136,6 +143,12 @@ func update_control() -> float:
 		control = value
 		EventBus.region_control_changed.emit(region_id, control)
 	return control
+
+
+func redraw_floor() -> void:
+	var floor := get_node_or_null("Floor") as Node2D
+	if floor:
+		floor.queue_redraw()
 
 
 func set_state(new_state: State) -> void:
@@ -179,9 +192,10 @@ func _draw_floor(floor: Node2D) -> void:
 		y += 32.0
 	if state == State.CAPTURED:
 		floor.draw_rect(rect, Color(0.55, 0.2, 0.7, 0.10))
-	if control_mode == ControlMode.TRANSIT and exit_rect.size != Vector2.ZERO:
-		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.12))
-		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.5), false, 2.0)
+	if control_mode == ControlMode.TRANSIT and exit_rect.size.x > 0.0 and exit_rect.size.y > 0.0:
+		var alpha := 1.0 if exit_open else 0.35
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.12 * alpha))
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.5 * alpha), false, 2.0)
 		var c := exit_rect.get_center()
 		floor.draw_line(c + Vector2(-12, -10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)
 		floor.draw_line(c + Vector2(-12, 10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)

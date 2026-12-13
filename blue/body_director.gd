@@ -34,6 +34,8 @@ func _ready() -> void:
 		for i in region.good_bacteria:
 			_spawn(config.good_bacteria, region, _random_point(region))
 		if GameState.vaccinated:
+			if region.outside_body:
+				continue
 			for i in config.vaccinated_b_cells_per_region:
 				var b := _spawn(config.b_cell, region)
 				if b:
@@ -67,6 +69,8 @@ func _physics_process(delta: float) -> void:
 
 func _send_waves() -> void:
 	for region in route.regions:
+		if region.outside_body:
+			continue
 		var presence := red_presence(region)
 		if presence.units == 0 and presence.cells == 0:
 			continue
