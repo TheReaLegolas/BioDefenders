@@ -152,6 +152,30 @@
 		"resistance": {
 			"title": "Antibiotic resistance",
 			"text": "Each dose kills the weakest bacteria first. The tough survivors multiply, so the next dose works less."
+		},
+		"tb": {
+			"title": "Tuberculosis",
+			"text": "A slow-growing bacterium with a waxy coat. It spreads through coughs and settles deep in the lungs."
+		},
+		"tb_hiding": {
+			"title": "Hiding inside macrophages",
+			"text": "Macrophages swallow TB but can't digest it. It multiplies inside them, safe from the rest of the immune system."
+		},
+		"rabies": {
+			"title": "Rabies virus",
+			"text": "Spreads through animal bites. It travels slowly along nerves to the brain, hidden from most immune cells."
+		},
+		"nerve": {
+			"title": "Nerves",
+			"text": "Long wires from the body to the spinal cord. Most immune cells can't get inside them."
+		},
+		"rabies_vaccine": {
+			"title": "Rabies shots",
+			"text": "Given right after a bite, the vaccine makes antibodies that stop the virus before it reaches the nerves."
+		},
+		"mrsa": {
+			"title": "MRSA",
+			"text": "A staph that common antibiotics can't kill. Superbugs spread where antibiotics are overused."
 		}
 	},
 	"news": {
@@ -197,7 +221,18 @@
 		"defense_fever_broke": "Ali is exhausted: the fever broke.",
 		"defense_antibiotic": "Doctor prescribed antibiotics. Bacteria everywhere are dying, the good ones too.",
 		"defense_resistance": "More antibiotics... the surviving bacteria are tougher now.",
-		"defense_antibiotic_virus": "Antibiotics given... but this is a virus. Nothing happens."
+		"defense_antibiotic_virus": "Antibiotics given... but this is a virus. Nothing happens.",
+		"start_tuberculosis": "Someone with TB coughed on the bus. Ali breathed it in.",
+		"captured_nose_tuberculosis": "You're past the nose.",
+		"captured_throat_tuberculosis": "Deeper into the airways...",
+		"captured_lungs_tuberculosis": "Ali has tuberculosis: a long cough and night sweats.",
+		"start_rabies": "A stray dog bit Ali's hand.",
+		"rabies_vaccine": "Ali's doctor gave him rabies shots after the bite.",
+		"captured_bite": "The virus reached a nerve ending.",
+		"captured_nerve": "Into the spinal cord. The shots can't reach you here.",
+		"captured_spinal_cord": "Heading for the brain...",
+		"captured_brain": "Ali was rushed to hospital: rabies reached his brain.",
+		"start_superbug": "Ali scraped his knee. This staph has seen a lot of antibiotics."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -215,7 +250,9 @@
 		"wash_warning": "Water incoming! Brace!",
 		"clotting": "The cut is closing! Hurry!",
 		"blood_flow": "Ride the current!",
-		"defense_region_lost": "They took another region!"
+		"defense_region_lost": "They took another region!",
+		"tb_hiding": "They swallowed us... perfect.",
+		"nerve": "Slow going. Nobody can follow us here."
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -257,6 +294,12 @@
 		"defense_lost": "The infection got through. In real life, rest and a doctor's help give the body time.",
 		"defense_antibiotic_misuse": "Antibiotics were given for a virus. They never help against viruses, and using them for nothing helps resistant bacteria spread.",
 		"defense_resistance": "Antibiotics were given {doses} times: each dose left tougher, more resistant bacteria behind.",
-		"defense_adaptive": "Killer T and B cells only joined after a few days: the adaptive immune system needs time to learn a new microbe."
+		"defense_adaptive": "Killer T and B cells only joined after a few days: the adaptive immune system needs time to learn a new microbe.",
+		"won_tuberculosis": "Ali got tuberculosis: it settled in his lungs in {days} days.",
+		"prevention_tuberculosis": "TB spreads through coughs. Covering coughs and the BCG vaccine help; treatment takes months of antibiotics.",
+		"won_rabies": "Rabies reached Ali's brain in {days} days. Once symptoms start, it's almost always deadly.",
+		"prevention_rabies": "After any animal bite, wash the wound and see a doctor the same day: rabies shots work if given early.",
+		"won_superbug": "MRSA infected Ali in {days} days, and the antibiotics didn't help.",
+		"prevention_superbug": "Only take antibiotics when a doctor prescribes them, and finish the course: overuse breeds superbugs."
 	}
 }

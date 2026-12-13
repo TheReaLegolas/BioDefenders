@@ -37,6 +37,9 @@ var _card_queue: Array[StringName] = []
 var _cards_this_match: Dictionary[StringName, bool] = {}
 
 
+var _new_achievements: Array[StringName] = []
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -54,6 +57,7 @@ func _ready() -> void:
 	EventBus.adaptive_immunity_started.connect(func() -> void: _banner("ADAPTIVE IMMUNITY", Color(0.6, 0.8, 1.0)))
 	EventBus.mutation_points_changed.connect(func(_p: int) -> void: _refresh_tab())
 	EventBus.match_ended.connect(_on_match_ended)
+	EventBus.achievement_unlocked.connect(func(id: StringName) -> void: _new_achievements.append(id))
 	_refresh_forms()
 
 
@@ -363,6 +367,9 @@ func _on_match_ended(result: StringName, reason_id: StringName) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(428, 0)
 		box.add_child(l)
+	for id in _new_achievements:
+		var a := Progression.achievement(id)
+		box.add_child(UiKit.label("Achievement: %s  -  %s" % [a.title, a.text], UiKit.FONT_SMALL, Color(1.0, 0.85, 0.3)))
 	box.add_child(HSeparator.new())
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 8)

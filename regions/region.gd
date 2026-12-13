@@ -35,6 +35,8 @@ enum ControlMode { CELLS, COLONY, TRANSIT }
 @export var keep_when_captured: bool = false
 ## Infected cells here go unnoticed: the immune AI doesn't send waves for them (malaria liver stage).
 @export var silent_infection: bool = false
+## The nervous system: most immune cells can't get in (rabies). No waves, no residents.
+@export var immune_privileged: bool = false
 ## Outside the body (the hand's skin surface): no immune cells come here.
 @export var outside_body: bool = false
 ## Good gut bacteria living here from the start (design doc 9.1).

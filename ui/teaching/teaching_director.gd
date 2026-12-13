@@ -44,7 +44,8 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 
 
 ## Each route's microbe gets its own card on the first throw.
-const MICROBE_CARDS := {&"hands": &"norovirus", &"wound": &"staph", &"mosquito": &"plasmodium"}
+const MICROBE_CARDS := {&"hands": &"norovirus", &"wound": &"staph", &"mosquito": &"plasmodium",
+	&"tuberculosis": &"tb", &"rabies": &"rabies", &"superbug": &"mrsa"}
 
 
 func _on_unit_thrown(unit: Node, form: StringName) -> void:

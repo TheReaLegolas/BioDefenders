@@ -65,6 +65,7 @@ func _ready() -> void:
 	if combatant == null:
 		combatant = $Combatant
 	combatant.died.connect(_on_died)
+	combatant.swallowed.connect(func(_info: DamageInfo) -> void: swarm.consume_unit(self))
 	_search_cooldown = randf() * swarm.config.target_search_interval
 	_path_cooldown = randf() * PATH_CHECK_INTERVAL
 	slot_target = global_position

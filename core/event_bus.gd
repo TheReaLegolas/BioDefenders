@@ -50,6 +50,8 @@ signal immune_unit_spawned(unit: Node, form: StringName)
 # --- Match flow --------------------------------------------------------------
 signal match_started(route_id: StringName, vaccinated: bool)
 ## result: &"win", &"loss" or &"sepsis". reason_id: key of the defeat/win line in the texts file.
+## A new achievement for the current participant (design doc 13.3).
+signal achievement_unlocked(id: StringName)
 signal match_ended(result: StringName, reason_id: StringName)
 
 # --- Teaching UI (anyone may request; the UI shows them) ---------------------

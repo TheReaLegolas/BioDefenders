@@ -29,6 +29,9 @@ func _ready() -> void:
 	EventBus.upgrade_bought.connect(func(id: StringName) -> void: _append(&"upgrades", String(id)))
 	EventBus.card_shown.connect(_on_card_shown)
 	EventBus.cough.connect(func(_r: StringName) -> void: _add(&"coughs", 1))
+	EventBus.antibiotic_given.connect(func() -> void:
+		if not current.is_empty():
+			current.antibiotic_event = true)
 
 
 # --- Profiles -----------------------------------------------------------------------
@@ -43,7 +46,25 @@ func _profile() -> Dictionary:
 	var profiles: Dictionary = data.profiles
 	if not profiles.has(code):
 		profiles[code] = {"seen_cards": [], "matches_played": 0, "wins": []}
-	return profiles[code]
+	var profile: Dictionary = profiles[code]
+	if not profile.has("achievements"):
+		profile["achievements"] = []
+	return profile
+
+
+## The current participant's profile (read-only use: menus, progression).
+func profile() -> Dictionary:
+	return _profile()
+
+
+func has_achievement(id: StringName) -> bool:
+	return (_profile().achievements as Array).has(String(id))
+
+
+## Top times for a route and category ("normal" / "secret"): [{code, time}], fastest first.
+func leaderboard(route_id: StringName, category: String = "normal") -> Array:
+	var boards: Dictionary = data.get("leaderboards", {})
+	return (boards.get(String(route_id), {}) as Dictionary).get(category, [])
 
 
 func has_seen_card(card_id: StringName) -> bool:
@@ -89,6 +110,7 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 		"upgrades": [],
 		"cards_seen": [],
 		"sepsis_found": false,
+		"antibiotic_event": false,
 		"defense": {"antibiotics_used": 0, "antibiotics_vs_virus": 0, "resistant_bacteria_appeared": false},
 	}
 	_save()
@@ -114,8 +136,26 @@ func _on_match_ended(result: StringName, reason_id: StringName) -> void:
 		if best < 0.0 or current.duration_seconds < best:
 			records[route][category] = current.duration_seconds
 			last_match_record = true
+		_add_to_leaderboard(route, category, current.duration_seconds)
 		(_profile().wins as Array).append(route)
+	for id in Progression.check_match(current, _profile()):
+		EventBus.achievement_unlocked.emit(id)
 	_save()
+
+
+const LEADERBOARD_SIZE := 5
+
+
+func _add_to_leaderboard(route: String, category: String, time: float) -> void:
+	if not data.has("leaderboards"):
+		data["leaderboards"] = {}
+	var boards: Dictionary = data.leaderboards
+	if not boards.has(route):
+		boards[route] = {}
+	var list: Array = (boards[route] as Dictionary).get(category, [])
+	list.append({"code": GameState.participant_code, "time": time})
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a.time) < float(b.time))
+	boards[route][category] = list.slice(0, LEADERBOARD_SIZE)
 
 
 func _on_unit_thrown(_unit: Node, form: StringName) -> void:

@@ -11,6 +11,8 @@ signal damaged(info: DamageInfo, amount_dealt: float)
 ## The hit did nothing (immunity, or multiplier 0). Useful for juice and the news ticker,
 ## e.g. "Doctor prescribed antibiotics... but you're a virus."
 signal damage_ignored(info: DamageInfo)
+## Swallowed by a phagocyte but still alive inside it (tuberculosis).
+signal swallowed(info: DamageInfo)
 signal died(info: DamageInfo)
 signal revived
 signal team_changed(old_team: UnitTags.Team, new_team: UnitTags.Team)
@@ -107,6 +109,13 @@ func take_damage(info: DamageInfo) -> float:
 	hp = maxf(hp - amount, 0.0)
 	last_damage_type = info.type
 	damaged.emit(info, amount)
+	if hp <= 0.0 and stats.hides_in_phagocytes and info.type == DamageType.PHAGOCYTOSIS \
+			and is_instance_valid(info.source) and info.source.has_method("carry_hidden"):
+		# Swallowed alive (tuberculosis): not a death, it's hiding inside the phagocyte.
+		is_alive = false
+		info.source.carry_hidden(stats)
+		swallowed.emit(info)
+		return amount
 	if hp <= 0.0:
 		is_alive = false
 		died.emit(info)

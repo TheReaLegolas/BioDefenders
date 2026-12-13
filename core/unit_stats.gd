@@ -35,6 +35,8 @@ extends Resource
 @export_group("Pathogen traits")
 ## Throw distance compared to the swarm's normal throw range (flagellated bacteria fly far).
 @export var throw_range_multiplier: float = 1.0
+## Tuberculosis: a phagocyte that swallows it doesn't kill it; it hides and multiplies inside.
+@export var hides_in_phagocytes: bool = false
 ## Bacteria: settles in a region when left alone, and then divides there.
 @export var settles: bool = false
 ## Seconds idle with nothing to do before settling.

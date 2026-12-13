@@ -101,6 +101,38 @@ ROUTES = {
         ]),
 }
 
+# Secret diseases (design doc 13.1).
+_drop = ROUTES["droplet"]["regions"]
+ROUTES["tuberculosis"] = dict(
+    scene="maps/tuberculosis/tuberculosis_route.tscn", title="Tuberculosis (secret)", seed=53,
+    swarm="res://config/red/swarm_tb.tres", body="res://config/blue/body_tb.tres", commander_stats="res://config/red/commander_tb.tres",
+    upgrades=["faster_division"],
+    regions=[
+        dict(_drop[0], mode=2, transit=10, exit=(800, 280, 150, 160), cells=0),
+        dict(_drop[1], mode=2, transit=10, exit=(720, 280, 150, 160), cells=0),
+        dict(_drop[2], mode=1, colony=22, cells=0, residents=4),
+    ])
+ROUTES["rabies"] = dict(
+    scene="maps/rabies/rabies_route.tscn", title="Rabies (secret)", seed=61,
+    swarm="res://config/red/swarm_rabies.tres", body="res://config/blue/body_rabies.tres", commander_stats="res://config/red/commander_rabies.tres",
+    upgrades=["faster_replication"],
+    events=dict(script="res://maps/rabies/rabies_events.gd", props={}),
+    regions=[
+        dict(id="bite", name="Bite wound", w=900, mode=0, cells=10, residents=1, floor=(0.85, 0.5, 0.5),
+             obstacles=[((300, 220), (80, 40)), ((420, 520), (80, 40))], spawns=[(450, 24), (450, 696)], rally=(110, 360)),
+        dict(id="nerve", name="Nerve", w=1300, mode=2, transit=8, exit=(1140, 290, 150, 140), residents=0, privileged=True, floor=(0.92, 0.86, 0.62),
+             obstacles=[((650, 130), (1300, 260)), ((650, 590), (1300, 260))],
+             mucus=[((650, 360), (1100, 190), (0, 0))],
+             mucus_props={"card_id": '&"nerve"', "slow": "0.6", "fill_color": "Color(1, 0.95, 0.6, 0.18)", "line_color": "Color(0.8, 0.7, 0.3, 0.6)"},
+             spawns=[(650, 360)], rally=(70, 360)),
+        dict(id="spinal_cord", name="Spinal cord", w=900, mode=0, cells=12, residents=0, privileged=True, floor=(0.9, 0.82, 0.7),
+             obstacles=[((450, 200), (300, 30)), ((450, 520), (300, 30))], spawns=[(450, 360)], rally=(70, 360)),
+        dict(id="brain", name="Brain", w=1100, mode=0, cells=18, residents=1, privileged=True, floor=(0.93, 0.78, 0.8),
+             obstacles=[((350, 250), (70, 70)), ((750, 470), (70, 70))], spawns=[(550, 24)], rally=(70, 360)),
+    ])
+ROUTES["superbug"] = dict(ROUTES["wound"], scene="maps/superbug/superbug_route.tscn", title="Superbug MRSA (secret)",
+    swarm="res://config/red/swarm_mrsa.tres", body="res://config/blue/body_superbug.tres", commander_stats="res://config/red/commander_mrsa.tres")
+
 
 ## Defense mode (design doc 14): which routes, and where the infection starts.
 DEFENSE = {"droplet": 0, "food": 2}
@@ -192,7 +224,8 @@ def generate(key, defense=False):
                      display_name=f'"{r["name"]}"', size=V(r["w"], H), rules=E("rules"), is_airway="true" if r.get("airway") else "false",
                      resident_macrophages=str(r["residents"]), floor_color="Color(%s, %s, %s, 1)" % r["floor"], control_mode=str(r["mode"]),
                      outside_body="true" if r.get("outside") else "false", good_bacteria=str(r.get("good", 0)),
-                     keep_when_captured="true" if r.get("keep") else "false", silent_infection="true" if r.get("silent") else "false")
+                     keep_when_captured="true" if r.get("keep") else "false", silent_infection="true" if r.get("silent") else "false",
+                     immune_privileged="true" if r.get("privileged") else "false")
         if r["mode"] == 1:
             props.update(required_colony=str(r["colony"]))
         if r["mode"] == 2:

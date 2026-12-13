@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BodyConfig" format=3]
+
+[ext_resource type="Script" path="res://blue/body_config.gd" id="1_script"]
+[ext_resource type="Resource" path="res://config/blue/macrophage.tres" id="2_ext"]
+[ext_resource type="Resource" path="res://config/blue/neutrophil.tres" id="3_ext"]
+[ext_resource type="Resource" path="res://config/blue/killer_t.tres" id="4_ext"]
+[ext_resource type="Resource" path="res://config/blue/b_cell.tres" id="5_ext"]
+[ext_resource type="Resource" path="res://config/blue/helper_t.tres" id="6_ext"]
+[ext_resource type="Resource" path="res://config/blue/good_bacteria.tres" id="7_ext"]
+
+[resource]
+script = ExtResource("1_script")
+macrophage = ExtResource("2_ext")
+neutrophil = ExtResource("3_ext")
+killer_t = ExtResource("4_ext")
+b_cell = ExtResource("5_ext")
+helper_t = ExtResource("6_ext")
+good_bacteria = ExtResource("7_ext")
+max_units = 90
+first_wave_delay = 20.0
+wave_interval = 14.0
+macrophage_share = 0.15
+killer_t_day = 99
+fever_day = 3
+vaccine_antigen = &"mrsa"
+antibiotic_day = 3

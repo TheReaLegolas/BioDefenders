@@ -61,6 +61,7 @@ func is_buffed() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_anim += delta * 4.0
+	_update_hidden(delta)
 	if _flash > 0.0:
 		_flash -= delta
 	if stats.lifetime > 0.0:
@@ -196,7 +197,48 @@ func _find_target() -> Combatant:
 
 
 func _on_died(_info: DamageInfo) -> void:
+	_release_hidden()
 	_remove()
+
+
+# --- Hidden pathogens (tuberculosis) -------------------------------------------
+
+## Pathogens alive inside this phagocyte, and what they are.
+var hidden_count: int = 0
+var hidden_stats: UnitStats = null
+var _hidden_timer := 0.0
+## Seconds until the hidden bacteria have multiplied enough to burst the cell.
+const HIDDEN_BURST_TIME := 20.0
+
+
+func carry_hidden(stats: UnitStats) -> void:
+	if hidden_count == 0:
+		_hidden_timer = HIDDEN_BURST_TIME
+	hidden_stats = stats
+	hidden_count += 1
+	EventBus.card_requested.emit(&"tb_hiding")
+	EventBus.radio.emit(Texts.get_text("radio.tb_hiding"))
+
+
+func _update_hidden(delta: float) -> void:
+	if hidden_count == 0:
+		return
+	_hidden_timer -= delta
+	if _hidden_timer <= 0.0:
+		_release_hidden(true)
+		_remove()
+
+
+## The bacteria multiplied inside: twice as many come out (one more each time they were swallowed).
+func _release_hidden(multiplied: bool = false) -> void:
+	if hidden_count == 0 or hidden_stats == null:
+		return
+	var swarm := get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
+	if swarm:
+		var count := hidden_count * (2 if multiplied else 1)
+		for i in count:
+			swarm.spawn_unit(hidden_stats, global_position + Vector2.from_angle(TAU * i / count) * 10.0, false)
+	hidden_count = 0
 
 
 func _remove() -> void:
@@ -237,6 +279,8 @@ func _draw() -> void:
 				points.append(center + Vector2.from_angle(a) * r * wobble)
 			draw_colored_polygon(points, color)
 			draw_circle(center + Vector2(r * 0.2, 0), r * 0.35, color.darkened(0.35))
+			for i in mini(hidden_count, 6):
+				draw_circle(center + Vector2.from_angle(_anim * 0.3 + i * 1.1) * r * 0.55, 1.3, hidden_stats.color)
 		ImmuneStats.Behavior.KILLER_T:
 			draw_circle(center, r, color)
 			for i in 6:
