@@ -118,6 +118,11 @@ func _build_options(box: VBoxContainer) -> void:
 		Sfx.enabled = not Sfx.enabled
 		sound.text = "Sound: on" if Sfx.enabled else "Sound: off")
 	tools.add_child(sound)
+	var music := UiKit.button("Music: on" if Sfx.music_enabled else "Music: off", func() -> void: pass)
+	music.pressed.connect(func() -> void:
+		Sfx.music_enabled = not Sfx.music_enabled
+		music.text = "Music: on" if Sfx.music_enabled else "Music: off")
+	tools.add_child(music)
 	if not OS.has_feature("web"):
 		tools.add_child(UiKit.button("Quit", func() -> void: get_tree().quit()))
 	box.add_child(tools)

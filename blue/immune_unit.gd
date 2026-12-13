@@ -260,50 +260,19 @@ func _emit_removed() -> void:
 		removed.emit(self)
 
 
-# --- Placeholder drawing ------------------------------------------------------
+# --- Drawing (the look itself lives in Art) ---------------------------------------
 
 func _draw() -> void:
 	var r := stats.radius
-	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
+	Art.shadow(self, Vector2.ZERO, r)
 	var center := Vector2(0, -r)
 	var color := Color.WHITE if _flash > 0.0 else stats.color
-	match stats.behavior:
-		ImmuneStats.Behavior.HUNTER:
-			# Blobby outline with pseudopods.
-			var points := PackedVector2Array()
-			for i in 14:
-				var a := i * TAU / 14.0
-				var wobble := 1.0 + 0.12 * sin(_anim + i * 1.7)
-				points.append(center + Vector2.from_angle(a) * r * wobble)
-			draw_colored_polygon(points, color)
-			draw_circle(center + Vector2(r * 0.2, 0), r * 0.35, color.darkened(0.35))
-			for i in mini(hidden_count, 6):
-				draw_circle(center + Vector2.from_angle(_anim * 0.3 + i * 1.1) * r * 0.55, 1.3, hidden_stats.color)
-		ImmuneStats.Behavior.KILLER_T:
-			draw_circle(center, r, color)
-			for i in 6:
-				var a := i * TAU / 6.0 + _anim * 0.2
-				draw_line(center + Vector2.from_angle(a) * r, center + Vector2.from_angle(a) * (r + 3.0), color.darkened(0.3), 1.5)
-			draw_circle(center, r * 0.45, color.darkened(0.4))
-		ImmuneStats.Behavior.B_CELL:
-			draw_circle(center, r, color)
-			draw_circle(center, r * 0.5, color.darkened(0.3))
-			for i in 4:
-				var a := i * TAU / 4.0 + PI / 4.0
-				var p := center + Vector2.from_angle(a) * r
-				draw_line(p, p + Vector2.from_angle(a) * 3.0, Color(1, 1, 0.8), 1.0)
-		ImmuneStats.Behavior.RESIDENT:
-			var half := Vector2(r * 0.7, 0).rotated(_anim * 0.05)
-			draw_line(center - half, center + half, color, r * 1.1)
-			draw_circle(center - half, r * 0.55, color)
-			draw_circle(center + half, r * 0.55, color)
-			return
-		ImmuneStats.Behavior.HELPER_T:
-			draw_circle(center, r, color)
-			draw_circle(center, r * 0.45, color.lightened(0.3))
-			draw_arc(center, stats.buff_radius, 0.0, TAU, 32, Color(color, 0.12), 1.0)
-	draw_arc(center, r, 0.0, TAU, 16, stats.color.darkened(0.5), 1.0)
+	var face := (target.body.global_position - global_position) if target and is_instance_valid(target.body) else Vector2.ZERO
+	Art.body(self, stats, center, r, color, _anim, face)
+	for i in mini(hidden_count, 6):
+		# Tuberculosis hiding inside.
+		Art.capsule(self, center + Vector2.from_angle(_anim * 0.3 + i * 1.1) * r * 0.5 - Vector2(1.2, 0), center + Vector2.from_angle(_anim * 0.3 + i * 1.1) * r * 0.5 + Vector2(1.2, 0), 0.7, hidden_stats.color)
+	if stats.behavior == ImmuneStats.Behavior.HELPER_T:
+		draw_arc(center, stats.buff_radius, 0.0, TAU, 32, Color(stats.color, 0.12), 1.0)
 	if is_buffed():
-		draw_arc(center, r + 2.0, 0.0, TAU, 16, Color(1, 0.95, 0.5, 0.8), 1.0)
+		draw_arc(center, r + 2.5, 0.0, TAU, 16, Color(1, 0.95, 0.5, 0.8), 1.0)

@@ -11,6 +11,9 @@ static func run(t: Node) -> void:
 	await _rabies(t)
 	_superbug(t)
 	t.check(Sfx._streams.size() == 15, "all 15 sound effects load")
+	t.check(Sfx._music_tracks.size() == 3 and Sfx._music_tracks[&"attack"].loop_mode == AudioStreamWAV.LOOP_FORWARD,
+		"the 3 music tracks load and loop")
+	t.check(not Sfx._music.playing, "no music during tests")
 	t.finished()
 
 

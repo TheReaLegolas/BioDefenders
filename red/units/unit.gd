@@ -396,37 +396,17 @@ func _on_died(_info: DamageInfo) -> void:
 	queue_free()
 
 
-# --- Placeholder drawing (origin = feet, so Y-sort works) ---------------------
+# --- Drawing (origin = feet, so Y-sort works). The look itself lives in Art. ------
 
 func _draw() -> void:
 	var r := stats.radius
-	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r * 0.9, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
-	var center := Vector2(0, -r - height)
-	if stats.microbe_type == UnitTags.MicrobeType.BACTERIA:
-		# Rod-shaped bacterium (capsule = thick outline, biofilm = slimy blob).
-		if stats.is_structure:
-			draw_circle(center, r * 1.3, Color(stats.color, 0.45))
-		if stats.coccus:
-			# Grape-like cluster (staphyle = bunch of grapes).
-			for offset in [Vector2(-r * 0.5, 0), Vector2(r * 0.5, 0), Vector2(0, -r * 0.6)]:
-				draw_circle(center + offset, r * 0.6, stats.color)
-				draw_arc(center + offset, r * 0.6, 0.0, TAU, 8, stats.color.darkened(0.4), 1.0)
-			if state == State.SETTLED:
-				draw_arc(center, r * 1.6, 0.0, TAU, 14, Color(stats.color, 0.5), 1.0)
-			return
-		var half := Vector2(r * 0.8, 0)
-		draw_line(center - half, center + half, stats.color, r * 1.2)
-		draw_circle(center - half, r * 0.6, stats.color)
-		draw_circle(center + half, r * 0.6, stats.color)
-		if float(stats.resistances.get(DamageType.PHAGOCYTOSIS, 1.0)) < 1.0:
-			draw_arc(center, r * 1.15, 0.0, TAU, 14, stats.color.lightened(0.5), 1.0)
-		if stats.throw_range_multiplier > 1.0:
-			draw_line(center - half * 1.6, center - half * 2.4 + Vector2(0, 2), stats.color.darkened(0.3), 1.0)
-		if state == State.SETTLED:
-			draw_arc(center, r * 1.6, 0.0, TAU, 14, Color(stats.color, 0.5), 1.0)
-		return
-	draw_circle(center, r, stats.color)
-	draw_arc(center, r, 0.0, TAU, 12, stats.color.darkened(0.5), 1.0)
-	draw_circle(center + Vector2(-r * 0.3, -r * 0.3), r * 0.3, stats.color.lightened(0.4))
+	var anim := Time.get_ticks_msec() * 0.001 * 3.0 + float(get_instance_id() % 97)
+	var bob := 0.0 if state == State.SETTLED else absf(sin(anim * 1.6)) * 0.8 if velocity.length_squared() > 1.0 else 0.0
+	Art.shadow(self, Vector2.ZERO, r * 0.9, 0.3 if height < 1.0 else 0.18)
+	var center := Vector2(0, -r - height - bob)
+	if stats.is_structure:
+		center.y += r * 0.4
+	Art.body(self, stats, center, r, stats.color, anim, velocity)
+	if state == State.SETTLED and not stats.is_structure:
+		# Settled colony: a faint ring of slime around it.
+		draw_arc(center, r * 1.7, 0.0, TAU, 16, Color(stats.color, 0.45), 1.0)

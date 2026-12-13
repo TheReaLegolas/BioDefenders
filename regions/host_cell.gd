@@ -152,8 +152,11 @@ func _on_died(info: DamageInfo) -> void:
 
 func _draw() -> void:
 	var r := healthy_stats.radius
-	var body := Color(0.98, 0.62, 0.62)
-	var nucleus := Color(0.75, 0.35, 0.45)
+	var body := Color(0.98, 0.66, 0.64)
+	var nucleus := Color(0.72, 0.36, 0.48)
+	if look == Look.LIVER_CELL:
+		body = Color(0.82, 0.5, 0.38)
+		nucleus = Color(0.55, 0.28, 0.25)
 	match state:
 		CellState.INCUBATING:
 			r *= 1.12
@@ -169,39 +172,22 @@ func _draw() -> void:
 			nucleus = Color(0.45, 0.38, 0.38, 0.6)
 	if _flash > 0.0:
 		body = Color.WHITE
+	Art.shadow(self, Vector2.ZERO, r, 0.18)
+	var center := Vector2(0, -r * 0.8)
 	if look == Look.RED_BLOOD_CELL:
-		_draw_red_blood_cell(r)
+		var rbc := Color(0.86, 0.2, 0.22)
+		match state:
+			CellState.INCUBATING, CellState.FACTORY:
+				rbc = Color(0.7, 0.3, 0.55)
+			CellState.DEAD:
+				rbc = Color(0.6, 0.45, 0.45, 0.5)
+		if _flash > 0.0:
+			rbc = Color.WHITE
+		Art.red_blood_cell(self, center, r, rbc, is_infected())
 		return
-	if look == Look.LIVER_CELL:
-		body = body.lerp(Color(0.72, 0.42, 0.3), 0.6) if state == CellState.HEALTHY else body
-	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.18))
-	draw_set_transform(Vector2.ZERO)
-	var center := Vector2(0, -r * 0.8)
-	draw_circle(center, r, body)
-	draw_arc(center, r, 0.0, TAU, 24, body.darkened(0.35), 1.0)
-	draw_circle(center + Vector2(r * 0.15, -r * 0.1), r * 0.35, nucleus)
-	if state == CellState.FACTORY:
-		# Little viruses forming inside.
-		for i in 3:
-			var a := _pulse * 0.7 + i * TAU / 3.0
-			draw_circle(center + Vector2.from_angle(a) * r * 0.55, 1.5, Color(0.95, 0.3, 0.35))
-
-
-## Red blood cells have no nucleus: a red disc with a pale dip in the middle.
-func _draw_red_blood_cell(r: float) -> void:
-	var body := Color(0.86, 0.2, 0.22)
-	match state:
-		CellState.INCUBATING, CellState.FACTORY:
-			body = Color(0.7, 0.3, 0.55)
-		CellState.DEAD:
-			body = Color(0.6, 0.45, 0.45, 0.5)
-	if _flash > 0.0:
-		body = Color.WHITE
-	var center := Vector2(0, -r * 0.8)
-	draw_circle(center, r, body)
-	draw_circle(center, r * 0.45, body.lightened(0.25))
-	draw_arc(center, r, 0.0, TAU, 20, body.darkened(0.35), 1.0)
-	if is_infected():
-		# The parasite ring inside.
-		draw_arc(center + Vector2(r * 0.2, 0), r * 0.3, 0.0, TAU, 10, Color(0.35, 0.1, 0.45), 1.5)
+	if state == CellState.DEAD:
+		# A shriveled husk.
+		for i in 4:
+			draw_circle(center + Vector2.from_angle(i * 1.6) * r * 0.5, r * 0.4, body)
+		return
+	Art.body_cell(self, center, r, body, nucleus, look == Look.LIVER_CELL, _pulse, state == CellState.FACTORY)

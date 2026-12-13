@@ -66,8 +66,13 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect := Rect2(-size * 0.5, size)
-	draw_rect(rect, color)
-	draw_rect(rect, Color(color.darkened(0.3), 0.7), false, 1.0)
+	var pool := StyleBoxFlat.new()
+	pool.bg_color = color
+	pool.set_corner_radius_all(int(minf(minf(size.x, size.y) * 0.25, 40.0)))
+	pool.border_color = Color(color.darkened(0.3), 0.8)
+	pool.set_border_width_all(2)
+	pool.anti_aliasing = true
+	pool.draw(get_canvas_item(), rect)
 	for i in _bubbles.size():
 		var p := _bubbles[i] + Vector2(0, -fmod(_phase * 12.0 + i * 7.0, 14.0))
 		if rect.has_point(p):

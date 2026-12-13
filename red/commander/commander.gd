@@ -139,19 +139,33 @@ func melee() -> int:
 
 func _draw() -> void:
 	var r := stats.radius
-	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.35))
-	draw_set_transform(Vector2.ZERO)
-	var center := Vector2(0, -r)
-	# Spear: thrusts forward during a swing.
+	var anim := Time.get_ticks_msec() * 0.001 * 3.0
+	Art.shadow(self, Vector2.ZERO, r, 0.35)
+	var center := Vector2(0, -r - absf(sin(anim * 1.5)) * (0.8 if velocity.length_squared() > 1.0 else 0.0))
+	# Spear: thrusts forward during a swing. Drawn behind the body when aiming up.
 	var reach := 14.0 + (8.0 if _swing_time > 0.0 else 0.0)
 	var tip := center + aim_direction * (r + reach)
-	draw_line(center, tip, Color(0.85, 0.8, 0.65), 2.0)
-	draw_circle(tip, 2.0, Color(0.95, 0.95, 0.9))
-	draw_circle(center, r, stats.color)
-	draw_arc(center, r, 0.0, TAU, 20, stats.color.darkened(0.55), 1.5)
-	draw_circle(center + Vector2(-r * 0.3, -r * 0.35), r * 0.3, stats.color.lightened(0.45))
+	if aim_direction.y < 0.0:
+		_draw_spear(center, tip)
+	Art.body(self, stats, center, r, stats.color, anim, aim_direction)
+	# A small golden crown marks the commander.
+	var top := center + Vector2(0, -r - 1.5)
+	var crown := PackedVector2Array([top + Vector2(-4, 2), top + Vector2(-4, -2), top + Vector2(-2, 0), top + Vector2(0, -3),
+		top + Vector2(2, 0), top + Vector2(4, -2), top + Vector2(4, 2)])
+	draw_colored_polygon(crown, Color(1.0, 0.82, 0.25))
+	draw_polyline(crown + PackedVector2Array([crown[0]]), Art.OUTLINE, 1.0)
+	if aim_direction.y >= 0.0:
+		_draw_spear(center, tip)
 	if _swing_time > 0.0:
 		var half := deg_to_rad(stats.melee_arc_degrees) * 0.5
 		var a := aim_direction.angle()
 		draw_arc(center, stats.melee_range, a - half, a + half, 12, Color(1, 1, 1, 0.6), 2.0)
+
+
+func _draw_spear(center: Vector2, tip: Vector2) -> void:
+	draw_line(center, tip, Art.OUTLINE, 3.2)
+	draw_line(center, tip, Color(0.85, 0.72, 0.5), 1.8)
+	var dir := (tip - center).normalized()
+	var head := PackedVector2Array([tip + dir * 4.0, tip + dir.orthogonal() * 2.2, tip - dir.orthogonal() * 2.2])
+	draw_colored_polygon(head, Color(0.92, 0.92, 0.95))
+	draw_polyline(head + PackedVector2Array([head[0]]), Art.OUTLINE, 0.8)

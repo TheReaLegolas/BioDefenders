@@ -61,8 +61,21 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect := Rect2(-size * 0.5, size)
-	draw_rect(rect, fill_color)
-	draw_rect(rect, Color(line_color, 0.6), false, 1.0)
+	# A slimy pool: rounded, with a glossy rim and a few bubbles.
+	var pool := StyleBoxFlat.new()
+	pool.bg_color = fill_color
+	pool.set_corner_radius_all(int(minf(minf(size.x, size.y) * 0.25, 40.0)))
+	pool.border_color = Color(line_color, 0.55)
+	pool.set_border_width_all(2)
+	pool.anti_aliasing = true
+	pool.draw(get_canvas_item(), rect)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(Vector2i(int(position.x), int(position.y)))
+	for i in int(size.x * size.y / 2500.0):
+		var p := rect.position + Vector2(rng.randf_range(12, size.x - 12), rng.randf_range(12, size.y - 12))
+		var r := rng.randf_range(1.5, 4.0)
+		draw_circle(p, r, Color(1, 1, 1, 0.16))
+		draw_arc(p, r, PI * 1.1, PI * 1.6, 5, Color(1, 1, 1, 0.45), 1.0)
 	# Moving chevrons show the sweep direction.
 	if flow == Vector2.ZERO:
 		return

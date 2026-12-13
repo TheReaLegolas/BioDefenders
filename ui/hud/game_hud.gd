@@ -38,6 +38,7 @@ var _cards_this_match: Dictionary[StringName, bool] = {}
 
 
 var _new_achievements: Array[StringName] = []
+var _body_map: BodyMap
 
 
 func _ready() -> void:
@@ -164,14 +165,20 @@ func _build() -> void:
 
 	_tab_overlay = UiKit.panel(12)
 	_tab_overlay.set_anchors_preset(Control.PRESET_CENTER)
-	_tab_overlay.offset_left = -200
-	_tab_overlay.offset_right = 200
-	_tab_overlay.offset_top = -150
+	_tab_overlay.offset_left = -320
+	_tab_overlay.offset_right = 320
+	_tab_overlay.offset_top = -170
 	_tab_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_tab_overlay.visible = false
 	root.add_child(_tab_overlay)
+	var tab_row := HBoxContainer.new()
+	tab_row.add_theme_constant_override("separation", 16)
+	_tab_overlay.add_child(tab_row)
+	_body_map = BodyMap.new()
+	tab_row.add_child(_body_map)
 	_tab_content = VBoxContainer.new()
-	_tab_overlay.add_child(_tab_content)
+	_tab_content.custom_minimum_size = Vector2(380, 0)
+	tab_row.add_child(_tab_content)
 
 	_pause_overlay = Control.new()
 	_pause_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -292,6 +299,7 @@ func _refresh_tab() -> void:
 		return
 	for child in _tab_content.get_children():
 		child.queue_free()
+	_body_map.route = route
 	_tab_content.add_child(UiKit.label("Body map", 18, Color(1.0, 0.8, 0.5)))
 	for region in route.regions:
 		var state_text: String = ["held by the body", "fighting", "captured"][region.state]

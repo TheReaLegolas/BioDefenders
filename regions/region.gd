@@ -196,15 +196,37 @@ func heal_all_cells() -> void:
 func _draw_floor(floor: Node2D) -> void:
 	var rect := Rect2(Vector2.ZERO, size)
 	floor.draw_rect(rect, floor_color)
-	var line := floor_color.darkened(0.08)
-	var x := 0.0
-	while x <= size.x:
-		floor.draw_line(Vector2(x, 0), Vector2(x, size.y), line, 1.0)
-		x += 32.0
-	var y := 0.0
-	while y <= size.y:
-		floor.draw_line(Vector2(0, y), Vector2(size.x, y), line, 1.0)
-		y += 32.0
+	# Organic tissue texture, the same every time for a region (seeded by its id).
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(region_id)
+	var area := size.x * size.y
+	for i in int(area / 14000.0):
+		var tone := floor_color.lightened(0.05) if rng.randf() < 0.5 else floor_color.darkened(0.05)
+		floor.draw_circle(Vector2(rng.randf() * size.x, rng.randf() * size.y), rng.randf_range(30.0, 90.0), Color(tone, 0.3))
+	# Faint outlines of the tissue's own cells.
+	var outline := Color(floor_color.darkened(0.08), 0.35)
+	for i in int(area / 4200.0):
+		var p := Vector2(rng.randf() * size.x, rng.randf() * size.y)
+		var r := rng.randf_range(10.0, 18.0)
+		floor.draw_arc(p, r, 0.0, TAU, 10, outline, 1.0)
+		if rng.randf() < 0.3:
+			floor.draw_circle(p + Vector2(rng.randf_range(-3, 3), rng.randf_range(-3, 3)), r * 0.22, Color(floor_color.darkened(0.12), 0.5))
+	# A few fibers.
+	for i in int(area / 90000.0) + 1:
+		var p := Vector2(rng.randf() * size.x, rng.randf() * size.y)
+		var dir := Vector2.from_angle(rng.randf() * TAU)
+		var points := PackedVector2Array()
+		for k in 12:
+			points.append(p)
+			dir = dir.rotated(rng.randf_range(-0.3, 0.3))
+			p += dir * 22.0
+		floor.draw_polyline(points, Color(floor_color.lightened(0.12), 0.5), 2.0)
+	# Darker toward the walls, so the middle reads as open ground.
+	for k in 6:
+		var shade := Color(0, 0, 0, 0.035)
+		var band := 10.0 + k * 8.0
+		floor.draw_rect(Rect2(0, 0, size.x, band), shade)
+		floor.draw_rect(Rect2(0, size.y - band, size.x, band), shade)
 	if state == State.CAPTURED:
 		floor.draw_rect(rect, Color(0.55, 0.2, 0.7, 0.10))
 	if control_mode == ControlMode.TRANSIT and exit_rect.size.x > 0.0 and exit_rect.size.y > 0.0:
