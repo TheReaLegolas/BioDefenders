@@ -400,13 +400,18 @@ func _on_died(_info: DamageInfo) -> void:
 
 func _draw() -> void:
 	var r := stats.radius
-	var anim := Time.get_ticks_msec() * 0.001 * 3.0 + float(get_instance_id() % 97)
-	var bob := 0.0 if state == State.SETTLED else absf(sin(anim * 1.6)) * 0.8 if velocity.length_squared() > 1.0 else 0.0
-	Art.shadow(self, Vector2.ZERO, r * 0.9, 0.3 if height < 1.0 else 0.18)
-	var center := Vector2(0, -r - height - bob)
-	if stats.is_structure:
-		center.y += r * 0.4
-	Art.body(self, stats, center, r, stats.color, anim, velocity)
+	var airborne := height >= 1.0
+	if velocity.x < -1.0:
+		_facing_left = true
+	elif velocity.x > 1.0:
+		_facing_left = false
+	if airborne:
+		Art.shadow(self, Vector2.ZERO, r * 0.9, 0.18)
+	# One cached picture per look (see Art.sprite): far cheaper than drawing every shape.
+	draw_texture_rect(Art.sprite(stats, _facing_left, not airborne), Art.sprite_rect(Vector2(0, -height)), false)
 	if state == State.SETTLED and not stats.is_structure:
 		# Settled colony: a faint ring of slime around it.
-		draw_arc(center, r * 1.7, 0.0, TAU, 16, Color(stats.color, 0.45), 1.0)
+		draw_arc(Vector2(0, -r), r * 1.7, 0.0, TAU, 16, Color(stats.color, 0.45), 1.0)
+
+
+var _facing_left := false

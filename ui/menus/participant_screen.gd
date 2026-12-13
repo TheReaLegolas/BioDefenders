@@ -8,6 +8,10 @@ var _error: Label
 
 
 func _ready() -> void:
+	if OS.has_feature("perf_probe"):
+		# The WebPerf export: go straight to the speed check (tests/perf_probe.tscn).
+		get_tree().change_scene_to_file.call_deferred("res://tests/perf_probe.tscn")
+		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.12, 0.05, 0.1)

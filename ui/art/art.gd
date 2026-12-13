@@ -63,18 +63,42 @@ static func body(ci: CanvasItem, stats: Resource, c: Vector2, r: float, color: C
 # --- Shared pieces ------------------------------------------------------------
 
 static func shadow(ci: CanvasItem, at: Vector2, r: float, alpha: float = 0.28) -> void:
-	ci.draw_set_transform(at + Vector2(0, 1), 0.0, Vector2(1.0, 0.42))
-	ci.draw_circle(Vector2.ZERO, r, Color(0, 0, 0, alpha))
-	ci.draw_set_transform(Vector2.ZERO)
+	ellipse(ci, at + Vector2(0, 1), Vector2(r, r * 0.42), Color(0, 0, 0, alpha))
+
+
+# Circles are drawn as one quad with a round texture: far cheaper than draw_circle's
+# 64-sided polygon, and quads batch together. This is what keeps 100+ units fast.
+static var _disc: Texture2D
+
+
+static func _disc_texture() -> Texture2D:
+	if _disc == null:
+		var size := 64
+		var image := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+		var half := size * 0.5
+		for y in size:
+			for x in size:
+				var d := Vector2(x + 0.5 - half, y + 0.5 - half).length()
+				image.set_pixel(x, y, Color(1, 1, 1, clampf(half - d, 0.0, 1.0)))
+		_disc = ImageTexture.create_from_image(image)
+	return _disc
+
+
+static func disc(ci: CanvasItem, c: Vector2, r: float, color: Color) -> void:
+	ci.draw_texture_rect(_disc_texture(), Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), false, color)
+
+
+static func ellipse(ci: CanvasItem, c: Vector2, radii: Vector2, color: Color) -> void:
+	ci.draw_texture_rect(_disc_texture(), Rect2(c - radii, radii * 2.0), false, color)
 
 
 ## A ball with an outline, a darker lower half and a shine: reads as round at any size.
 static func ball(ci: CanvasItem, c: Vector2, r: float, color: Color, outline: bool = true) -> void:
 	if outline:
-		ci.draw_circle(c, r + 0.8, OUTLINE)
-	ci.draw_circle(c, r, color.darkened(0.22))
-	ci.draw_circle(c + Vector2(-r * 0.12, -r * 0.14), r * 0.84, color)
-	ci.draw_circle(c + Vector2(-r * 0.38, -r * 0.4), r * 0.28, color.lightened(0.45))
+		disc(ci, c, r + 0.8, OUTLINE)
+	disc(ci, c, r, color.darkened(0.22))
+	disc(ci, c + Vector2(-r * 0.12, -r * 0.14), r * 0.84, color)
+	disc(ci, c + Vector2(-r * 0.38, -r * 0.4), r * 0.28, color.lightened(0.45))
 
 
 static func blob_points(c: Vector2, r: float, count: int, anim: float, amount: float, seed: float = 0.0) -> PackedVector2Array:
@@ -91,21 +115,21 @@ static func blob(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: float
 	ci.draw_colored_polygon(outer, OUTLINE)
 	ci.draw_colored_polygon(blob_points(c, r, count, anim, amount), color.darkened(0.18))
 	ci.draw_colored_polygon(blob_points(c + Vector2(-r * 0.1, -r * 0.12), r * 0.82, count, anim, amount), color)
-	ci.draw_circle(c + Vector2(-r * 0.4, -r * 0.42), r * 0.22, color.lightened(0.4))
+	disc(ci, c + Vector2(-r * 0.4, -r * 0.42), r * 0.22, color.lightened(0.4))
 
 
 ## A rounded rod (bacillus) from a to b.
 static func capsule(ci: CanvasItem, a: Vector2, b: Vector2, r: float, color: Color) -> void:
 	ci.draw_line(a, b, OUTLINE, r * 2.0 + 1.6)
-	ci.draw_circle(a, r + 0.8, OUTLINE)
-	ci.draw_circle(b, r + 0.8, OUTLINE)
+	disc(ci, a, r + 0.8, OUTLINE)
+	disc(ci, b, r + 0.8, OUTLINE)
 	ci.draw_line(a, b, color.darkened(0.2), r * 2.0)
-	ci.draw_circle(a, r, color.darkened(0.2))
-	ci.draw_circle(b, r, color.darkened(0.2))
+	disc(ci, a, r, color.darkened(0.2))
+	disc(ci, b, r, color.darkened(0.2))
 	var up := Vector2(0, -r * 0.25)
 	ci.draw_line(a + up, b + up, color, r * 1.4)
-	ci.draw_circle(a + up, r * 0.7, color)
-	ci.draw_circle(b + up, r * 0.7, color)
+	disc(ci, a + up, r * 0.7, color)
+	disc(ci, b + up, r * 0.7, color)
 	ci.draw_line(a + Vector2(r * 0.3, -r * 0.55), b + Vector2(-r * 0.3, -r * 0.55), color.lightened(0.4), maxf(r * 0.35, 1.0))
 
 
@@ -116,8 +140,8 @@ static func eyes(ci: CanvasItem, c: Vector2, r: float, face: Vector2, stern: boo
 	var look := face.normalized() * size * 0.45 if face.length_squared() > 0.01 else Vector2.ZERO
 	for side in [-1.0, 1.0]:
 		var e := c + Vector2(side * gap, 0)
-		ci.draw_circle(e, size, EYE_WHITE)
-		ci.draw_circle(e + look, size * 0.55, PUPIL)
+		disc(ci, e, size, EYE_WHITE)
+		disc(ci, e + look, size * 0.55, PUPIL)
 		if stern:
 			ci.draw_line(e + Vector2(-side * size * 1.1, -size * 1.5), e + Vector2(side * size * 1.0, -size * 1.0), PUPIL, maxf(size * 0.5, 1.0))
 
@@ -131,16 +155,16 @@ static func _flu(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: float
 		var a := i * TAU / 10.0 + anim * 0.15
 		var dir := Vector2.from_angle(a)
 		ci.draw_line(c + dir * r * 0.8, c + dir * (r + 2.2), spike, 1.0)
-		ci.draw_circle(c + dir * (r + 2.2), 1.0 if i % 2 == 0 else 0.8, spike.lightened(0.2) if i % 2 == 0 else spike)
+		disc(ci, c + dir * (r + 2.2), 1.0 if i % 2 == 0 else 0.8, spike.lightened(0.2) if i % 2 == 0 else spike)
 	ball(ci, c, r, color)
 
 
 ## Norovirus: no envelope, a bumpy shell made of cup-shaped protein knobs.
 static func _noro(ci: CanvasItem, c: Vector2, r: float, color: Color, mutant: bool) -> void:
-	ci.draw_circle(c, r + 1.4, OUTLINE)
+	disc(ci, c, r + 1.4, OUTLINE)
 	var knob := color.darkened(0.1) if not mutant else Color(0.95, 0.85, 0.35)
 	for i in 9:
-		ci.draw_circle(c + Vector2.from_angle(i * TAU / 9.0) * r * 0.92, r * 0.34, knob)
+		disc(ci, c + Vector2.from_angle(i * TAU / 9.0) * r * 0.92, r * 0.34, knob)
 	ball(ci, c, r * 0.9, color, false)
 
 
@@ -184,14 +208,14 @@ static func _rod(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: float
 				ci.draw_line(prev, p, color.darkened(0.35), 0.8)
 				prev = p
 	if form == &"encapsulated":
-		ci.draw_circle(c, r * 1.55, Color(color.lightened(0.6), 0.35))
+		disc(ci, c, r * 1.55, Color(color.lightened(0.6), 0.35))
 		ci.draw_arc(c, r * 1.55, 0.0, TAU, 18, Color(color.lightened(0.6), 0.8), 1.0)
 	capsule(ci, c - half, c + half, r * 0.62, color)
 	if form == &"toxin":
 		for i in 3:
 			var a := anim * 0.8 + i * TAU / 3.0
 			var p := c + Vector2.from_angle(a) * r * 1.7
-			ci.draw_circle(p, 1.3, Color(0.75, 0.95, 0.25, 0.9))
+			disc(ci, p, 1.3, Color(0.75, 0.95, 0.25, 0.9))
 
 
 ## Tuberculosis: thin, slightly bent rods, often in small cords.
@@ -210,7 +234,7 @@ static func _cocci(ci: CanvasItem, c: Vector2, r: float, color: Color, form: Str
 		ball(ci, c + o * r, r * 0.52, color)
 	if form == &"toxin":
 		for i in 3:
-			ci.draw_circle(c + Vector2.from_angle(i * TAU / 3.0 + 0.5) * r * 1.6, 1.2, Color(0.75, 0.95, 0.25, 0.9))
+			disc(ci, c + Vector2.from_angle(i * TAU / 3.0 + 0.5) * r * 1.6, 1.2, Color(0.75, 0.95, 0.25, 0.9))
 
 
 ## Biofilm: a slime mound with bacteria stuck inside.
@@ -224,7 +248,7 @@ static func _biofilm(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: f
 			ball(ci, p, r * 0.34, color)
 		else:
 			capsule(ci, p - Vector2(r * 0.3, 0).rotated(i), p + Vector2(r * 0.3, 0).rotated(i), r * 0.24, color)
-	ci.draw_circle(c + Vector2(-r * 0.6, -r * 0.5), r * 0.22, Color(1, 1, 1, 0.45))
+	disc(ci, c + Vector2(-r * 0.6, -r * 0.5), r * 0.22, Color(1, 1, 1, 0.45))
 
 
 # --- Malaria parasite -------------------------------------------------------------
@@ -248,7 +272,7 @@ static func _sporozoite(ci: CanvasItem, c: Vector2, r: float, color: Color, anim
 		outline.append(c + (p - c) * 1.12)
 	ci.draw_colored_polygon(outline, OUTLINE)
 	ci.draw_colored_polygon(points, color)
-	ci.draw_circle(c + side * r * bend - dir * r * 0.5, r * 0.18, color.darkened(0.35)) # nucleus
+	disc(ci, c + side * r * bend - dir * r * 0.5, r * 0.18, color.darkened(0.35)) # nucleus
 	eyes(ci, c + side * r * bend + dir * r * 0.35, r * 0.7, face, false)
 
 
@@ -257,7 +281,7 @@ static func _merozoite(ci: CanvasItem, c: Vector2, r: float, color: Color) -> vo
 	ci.draw_set_transform(c, 0.0, Vector2(0.85, 1.0))
 	ball(ci, Vector2.ZERO, r, color)
 	ci.draw_set_transform(Vector2.ZERO)
-	ci.draw_circle(c + Vector2(r * 0.2, r * 0.35), r * 0.28, color.darkened(0.4))
+	disc(ci, c + Vector2(r * 0.2, r * 0.35), r * 0.28, color.darkened(0.4))
 
 
 # --- Immune cells ------------------------------------------------------------------
@@ -266,10 +290,8 @@ static func _merozoite(ci: CanvasItem, c: Vector2, r: float, color: Color) -> vo
 static func _macrophage(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: float) -> void:
 	blob(ci, c, r, color, anim, 0.14, 18)
 	for i in 6:
-		ci.draw_circle(c + Vector2.from_angle(i * 2.4 + 0.3) * r * 0.6, 0.9, color.darkened(0.3))
-	ci.draw_set_transform(c + Vector2(r * 0.25, r * 0.3), 0.4, Vector2(1.0, 0.6))
-	ci.draw_circle(Vector2.ZERO, r * 0.34, color.darkened(0.38))
-	ci.draw_set_transform(Vector2.ZERO)
+		disc(ci, c + Vector2.from_angle(i * 2.4 + 0.3) * r * 0.6, 0.9, color.darkened(0.3))
+	ellipse(ci, c + Vector2(r * 0.25, r * 0.3), Vector2(r * 0.34, r * 0.22), color.darkened(0.38))
 
 
 ## Neutrophil: round, with the famous multi-lobed nucleus and lots of granules.
@@ -278,11 +300,11 @@ static func _neutrophil(ci: CanvasItem, c: Vector2, r: float, color: Color, anim
 	var nucleus := color.darkened(0.45)
 	var lobes := [Vector2(-0.4, 0.35), Vector2(0.0, 0.5), Vector2(0.4, 0.35)]
 	for i in lobes.size():
-		ci.draw_circle(c + (lobes[i] as Vector2) * r, r * 0.22, nucleus)
+		disc(ci, c + (lobes[i] as Vector2) * r, r * 0.22, nucleus)
 		if i > 0:
 			ci.draw_line(c + (lobes[i - 1] as Vector2) * r, c + (lobes[i] as Vector2) * r, nucleus, 1.0)
 	for i in 5:
-		ci.draw_circle(c + Vector2.from_angle(i * 1.3) * r * 0.55, 0.6, color.lightened(0.5))
+		disc(ci, c + Vector2.from_angle(i * 1.3) * r * 0.55, 0.6, color.lightened(0.5))
 
 
 ## Killer T cell: round with fuzzy microvilli, ready to latch on.
@@ -291,7 +313,7 @@ static func _killer_t(ci: CanvasItem, c: Vector2, r: float, color: Color, anim: 
 		var dir := Vector2.from_angle(i * TAU / 12.0 + anim * 0.1)
 		ci.draw_line(c + dir * r, c + dir * (r + 2.0 + sin(anim * 2.0 + i) * 0.6), color.darkened(0.35), 1.0)
 	ball(ci, c, r, color)
-	ci.draw_circle(c + Vector2(r * 0.2, r * 0.35), r * 0.3, color.darkened(0.45))
+	disc(ci, c + Vector2(r * 0.2, r * 0.35), r * 0.3, color.darkened(0.45))
 
 
 ## B cell: round, with Y-shaped antibodies on its surface.
@@ -309,7 +331,7 @@ static func _b_cell(ci: CanvasItem, c: Vector2, r: float, color: Color) -> void:
 
 ## Helper T cell: round with a soft glow (it boosts the cells around it).
 static func _helper_t(ci: CanvasItem, c: Vector2, r: float, color: Color) -> void:
-	ci.draw_circle(c, r * 1.6, Color(color.lightened(0.4), 0.18))
+	disc(ci, c, r * 1.6, Color(color.lightened(0.4), 0.18))
 	ball(ci, c, r, color)
 
 
@@ -333,27 +355,90 @@ static func body_cell(ci: CanvasItem, c: Vector2, r: float, body: Color, nucleus
 	ci.draw_colored_polygon(light, body)
 	# Organelles.
 	for i in 4:
-		ci.draw_circle(c + Vector2.from_angle(i * 1.9 + 0.7) * r * 0.58, maxf(r * 0.07, 0.7), body.darkened(0.25))
-	ci.draw_circle(c + Vector2(r * 0.12, -r * 0.05), r * 0.33, nucleus)
-	ci.draw_circle(c + Vector2(r * 0.18, -r * 0.1), r * 0.1, nucleus.darkened(0.35))
-	ci.draw_circle(c + Vector2(-r * 0.4, -r * 0.45), r * 0.16, body.lightened(0.35))
+		disc(ci, c + Vector2.from_angle(i * 1.9 + 0.7) * r * 0.58, maxf(r * 0.07, 0.7), body.darkened(0.25))
+	disc(ci, c + Vector2(r * 0.12, -r * 0.05), r * 0.33, nucleus)
+	disc(ci, c + Vector2(r * 0.18, -r * 0.1), r * 0.1, nucleus.darkened(0.35))
+	disc(ci, c + Vector2(-r * 0.4, -r * 0.45), r * 0.16, body.lightened(0.35))
 	if factory:
 		for i in 4:
 			var a := factory_phase * 0.7 + i * TAU / 4.0
-			ci.draw_circle(c + Vector2.from_angle(a) * r * 0.6, 1.6, Color(0.95, 0.3, 0.35))
-			ci.draw_circle(c + Vector2.from_angle(a) * r * 0.6, 0.7, Color(1, 0.7, 0.7))
+			disc(ci, c + Vector2.from_angle(a) * r * 0.6, 1.6, Color(0.95, 0.3, 0.35))
+			disc(ci, c + Vector2.from_angle(a) * r * 0.6, 0.7, Color(1, 0.7, 0.7))
 
 
 ## Red blood cell: a biconcave disc, no nucleus.
 static func red_blood_cell(ci: CanvasItem, c: Vector2, r: float, body: Color, infected: bool) -> void:
 	ci.draw_set_transform(c, 0.0, Vector2(1.0, 0.85))
-	ci.draw_circle(Vector2.ZERO, r + 0.9, body.darkened(0.5))
-	ci.draw_circle(Vector2.ZERO, r, body.darkened(0.08))
-	ci.draw_circle(Vector2(0, -r * 0.05), r * 0.82, body)
-	ci.draw_circle(Vector2(0, r * 0.05), r * 0.42, body.darkened(0.18)) # the dip
+	disc(ci, Vector2.ZERO, r + 0.9, body.darkened(0.5))
+	disc(ci, Vector2.ZERO, r, body.darkened(0.08))
+	disc(ci, Vector2(0, -r * 0.05), r * 0.82, body)
+	disc(ci, Vector2(0, r * 0.05), r * 0.42, body.darkened(0.18)) # the dip
 	ci.draw_arc(Vector2.ZERO, r * 0.8, PI * 1.1, PI * 1.6, 8, body.lightened(0.35), 1.0)
 	ci.draw_set_transform(Vector2.ZERO)
 	if infected:
 		# The ring-stage parasite inside.
 		ci.draw_arc(c + Vector2(r * 0.2, 0), r * 0.3, 0.0, TAU, 10, Color(0.35, 0.1, 0.45), 1.5)
-		ci.draw_circle(c + Vector2(r * 0.2 + r * 0.3, 0), 1.0, Color(0.35, 0.1, 0.45))
+		disc(ci, c + Vector2(r * 0.2 + r * 0.3, 0), 1.0, Color(0.35, 0.1, 0.45))
+
+
+# --- Sprite cache -------------------------------------------------------------------
+# Units are many (100+), so each look is drawn once into a small texture and reused:
+# one quad per unit instead of ~40 shapes. Keyed by stats, facing and whether it's airborne.
+
+const SPRITE_SIZE := Vector2i(48, 48)
+static var _sprites: Dictionary = {}
+static var _sprite_holder: Node
+
+
+class SpriteDrawer extends Node2D:
+	var stats: Resource
+	var facing := 1.0
+	var with_shadow := true
+
+	func _draw() -> void:
+		var r: float = stats.radius
+		var feet := Vector2(Art.SPRITE_SIZE) * Vector2(0.5, 0.75)
+		if with_shadow:
+			Art.shadow(self, feet, r * 0.9, 0.3)
+		var center := feet + Vector2(0, -r)
+		if stats.get("is_structure"):
+			center.y += r * 0.4
+		Art.body(self, stats, center, r, stats.color, 0.0, Vector2(facing, 0.15))
+
+
+## The cached picture of a unit; draw it with its bottom-center point (feet) at the unit's feet.
+static func sprite(stats: Resource, facing_left: bool, with_shadow: bool) -> Texture2D:
+	var key := [stats.get_instance_id(), facing_left, with_shadow]
+	if _sprites.has(key):
+		return _sprites[key]
+	if _sprite_holder == null or not is_instance_valid(_sprite_holder):
+		_sprite_holder = Node.new()
+		_sprite_holder.name = "ArtSprites"
+		_sprite_holder.tree_exiting.connect(func() -> void: _sprites.clear())
+		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_sprite_holder)
+		_sprites.clear()
+	if _sprites.size() > 300:
+		for child in _sprite_holder.get_children():
+			child.queue_free()
+		_sprites.clear()
+	var viewport := SubViewport.new()
+	viewport.size = SPRITE_SIZE
+	viewport.transparent_bg = true
+	viewport.disable_3d = true
+	viewport.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_NEAREST
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var drawer := SpriteDrawer.new()
+	drawer.stats = stats
+	drawer.facing = -1.0 if facing_left else 1.0
+	drawer.with_shadow = with_shadow
+	viewport.add_child(drawer)
+	_sprite_holder.add_child.call_deferred(viewport)
+	var texture := viewport.get_texture()
+	_sprites[key] = texture
+	return texture
+
+
+## Where to draw a cached sprite so its feet land on `feet`.
+static func sprite_rect(feet: Vector2) -> Rect2:
+	var size := Vector2(SPRITE_SIZE)
+	return Rect2(feet - size * Vector2(0.5, 0.75), size)
