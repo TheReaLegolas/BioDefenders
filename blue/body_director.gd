@@ -19,6 +19,10 @@ var _elapsed := 0.0
 var _wave_timer := 0.0
 var _fever_timer := 0.0
 var _cough_timers: Dictionary[StringName, float] = {}
+var antibiotic_active := false
+var _antibiotic_given := false
+var _antibiotic_time := 0.0
+var _antibiotic_tick := 0.0
 
 
 func _ready() -> void:
@@ -27,6 +31,8 @@ func _ready() -> void:
 	for region in route.regions:
 		for i in region.resident_macrophages:
 			_spawn(config.macrophage, region)
+		for i in region.good_bacteria:
+			_spawn(config.good_bacteria, region, _random_point(region))
 		if GameState.vaccinated:
 			for i in config.vaccinated_b_cells_per_region:
 				var b := _spawn(config.b_cell, region)
@@ -54,6 +60,7 @@ func _physics_process(delta: float) -> void:
 
 	_update_fever(delta)
 	_update_coughs(delta)
+	_update_antibiotic(delta)
 
 
 # --- Waves ----------------------------------------------------------------------
@@ -111,11 +118,17 @@ func most_common_antigen() -> StringName:
 	return best
 
 
-func _spawn(stats: ImmuneStats, region: Region) -> ImmuneUnit:
+func _random_point(region: Region) -> Vector2:
+	var r := region.get_rect().grow(-40.0)
+	return Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y))
+
+
+func _spawn(stats: ImmuneStats, region: Region, at: Vector2 = Vector2.INF) -> ImmuneUnit:
 	if stats == null or units.size() >= config.max_units:
 		return null
-	var points := region.spawn_points()
-	var at: Vector2 = points[randi() % points.size()] + Vector2(randf_range(-8, 8), randf_range(-8, 8))
+	if at == Vector2.INF:
+		var points := region.spawn_points()
+		at = points[randi() % points.size()] + Vector2(randf_range(-8, 8), randf_range(-8, 8))
 	var unit: ImmuneUnit = unit_scene.instantiate()
 	unit.setup(stats, at, region)
 	unit.position = at
@@ -149,6 +162,38 @@ func _update_fever(delta: float) -> void:
 		GameState.red_speed_multiplier = 1.0
 		GameState.red_production_multiplier = 1.0
 		EventBus.fever_ended.emit()
+
+
+# --- Antibiotic -----------------------------------------------------------------
+
+## Antibiotics only work on bacteria (design doc 9.5). They hit every bacterium:
+## the pathogen and the good gut bacteria alike. Viruses are immune, so nothing happens to them.
+func _update_antibiotic(delta: float) -> void:
+	if config.antibiotic_day <= 0:
+		return
+	if not _antibiotic_given and GameState.day >= config.antibiotic_day:
+		give_antibiotic()
+	if not antibiotic_active:
+		return
+	_antibiotic_time -= delta
+	if _antibiotic_time <= 0.0:
+		antibiotic_active = false
+		return
+	_antibiotic_tick -= delta
+	if _antibiotic_tick > 0.0:
+		return
+	_antibiotic_tick = 1.0
+	for node in get_tree().get_nodes_in_group(Combatant.GROUP):
+		var c := node as Combatant
+		if c.is_alive and c.microbe_type == UnitTags.MicrobeType.BACTERIA:
+			Damage.apply(c, DamageInfo.create(config.antibiotic_damage_per_second, DamageType.ANTIBIOTIC))
+
+
+func give_antibiotic() -> void:
+	_antibiotic_given = true
+	antibiotic_active = true
+	_antibiotic_time = config.antibiotic_duration
+	EventBus.antibiotic_given.emit()
 
 
 # --- Cough ----------------------------------------------------------------------

@@ -18,6 +18,8 @@ var team: UnitTags.Team:
 		return combatant.team
 
 var is_dead: bool = false
+## Seconds until E can be used again.
+var special_cooldown: float = 0.0
 
 var _melee_cooldown := 0.0
 var _swing_time := 0.0
@@ -64,7 +66,9 @@ func _physics_process(delta: float) -> void:
 	var mouse := get_global_mouse_position()
 	if mouse.distance_squared_to(global_position) > 1.0:
 		aim_direction = global_position.direction_to(mouse)
-	var landing := swarm.compute_landing(global_position, mouse)
+	var selected := swarm.selected_stats()
+	var range_multiplier := selected.throw_range_multiplier if selected else 1.0
+	var landing := swarm.compute_landing(global_position, mouse, range_multiplier)
 	aim_landing = landing.point
 	aim_blocked = landing.blocked
 
@@ -74,12 +78,40 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("throw") and get_viewport().gui_get_hovered_control() == null:
 		swarm.throw_selected(mouse)
 
+	special_cooldown = maxf(special_cooldown - delta, 0.0)
+	if Input.is_action_just_pressed("special"):
+		use_special()
+
 	_melee_cooldown = maxf(_melee_cooldown - delta, 0.0)
 	if Input.is_action_just_pressed("attack") and _melee_cooldown <= 0.0:
 		melee()
 
 	_swing_time = maxf(_swing_time - delta, 0.0)
 	queue_redraw()
+
+
+## E: the microbe's special ability (design doc 8.5). Returns true if it happened.
+func use_special() -> bool:
+	if special_cooldown > 0.0 or stats.special == CommanderStats.Special.NONE:
+		return false
+	match stats.special:
+		CommanderStats.Special.BUILD_BIOFILM:
+			var helpers := swarm.take_followers(stats.special_unit_cost)
+			if helpers.size() < stats.special_unit_cost:
+				EventBus.radio.emit("Not enough bacteria for a biofilm!")
+				return false
+			var region := swarm.route.region_at(global_position) if swarm.route else null
+			if swarm.route and (region == null or region.control_mode != Region.ControlMode.COLONY):
+				EventBus.radio.emit("Can't build a biofilm here!")
+				return false
+			for unit in helpers:
+				swarm.consume_unit(unit)
+			var biofilm := swarm.spawn_unit(stats.special_form, global_position + aim_direction * 12.0, false)
+			if biofilm:
+				biofilm.settle_now()
+				EventBus.card_requested.emit(&"biofilm")
+	special_cooldown = stats.special_cooldown
+	return true
 
 
 ## Spear swing toward the aim direction. Returns how many targets were hit.

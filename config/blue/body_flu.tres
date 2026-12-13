@@ -15,3 +15,4 @@ killer_t = ExtResource("4_ext")
 b_cell = ExtResource("5_ext")
 helper_t = ExtResource("6_ext")
 vaccine_antigen = &"flu_a"
+antibiotic_day = 4

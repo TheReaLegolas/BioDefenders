@@ -80,6 +80,12 @@ func _physics_process(delta: float) -> void:
 		if not _target_valid():
 			target = _find_target()
 
+	if stats.behavior == ImmuneStats.Behavior.RESIDENT:
+		if target and target.body.global_position.distance_to(global_position) <= stats.attack_range + stats.radius + target.stats.radius:
+			_update_melee(delta)
+		queue_redraw()
+		return
+
 	if target == null:
 		_patrol(delta)
 	elif stats.behavior == ImmuneStats.Behavior.B_CELL:
@@ -194,8 +200,22 @@ func _on_died(_info: DamageInfo) -> void:
 
 
 func _remove() -> void:
-	removed.emit(self)
+	_emit_removed()
 	queue_free()
+
+
+## Freed any other way (a region reset, a test): still tell the director.
+func _exit_tree() -> void:
+	_emit_removed()
+
+
+var _removed_sent := false
+
+
+func _emit_removed() -> void:
+	if not _removed_sent:
+		_removed_sent = true
+		removed.emit(self)
 
 
 # --- Placeholder drawing ------------------------------------------------------
@@ -230,6 +250,12 @@ func _draw() -> void:
 				var a := i * TAU / 4.0 + PI / 4.0
 				var p := center + Vector2.from_angle(a) * r
 				draw_line(p, p + Vector2.from_angle(a) * 3.0, Color(1, 1, 0.8), 1.0)
+		ImmuneStats.Behavior.RESIDENT:
+			var half := Vector2(r * 0.7, 0).rotated(_anim * 0.05)
+			draw_line(center - half, center + half, color, r * 1.1)
+			draw_circle(center - half, r * 0.55, color)
+			draw_circle(center + half, r * 0.55, color)
+			return
 		ImmuneStats.Behavior.HELPER_T:
 			draw_circle(center, r, color)
 			draw_circle(center, r * 0.45, color.lightened(0.3))

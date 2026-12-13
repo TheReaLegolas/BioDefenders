@@ -5,7 +5,8 @@ extends Resource
 
 enum Kind {
 	UNLOCK_FORM,     ## Makes `form` throwable / producible
-	FASTER_REPLICATION, ## Infected cells release new viruses faster (multiplies the interval by `value`)
+	FASTER_REPLICATION, ## New units come faster: factories and bacterial division (interval x `value`)
+	TOUGHER_FORM,    ## `form` gets `value` times its max health (e.g. a thicker capsule)
 }
 
 @export var id: StringName = &"upgrade"

@@ -30,6 +30,24 @@ extends Resource
 ## Reach measured from this unit's center to the target's edge.
 @export var attack_range: float = 6.0
 
+@export_group("Pathogen traits")
+## Throw distance compared to the swarm's normal throw range (flagellated bacteria fly far).
+@export var throw_range_multiplier: float = 1.0
+## Bacteria: settles in a region when left alone, and then divides there.
+@export var settles: bool = false
+## Seconds idle with nothing to do before settling.
+@export var settle_delay: float = 2.0
+## Seconds between divisions while settled (0 = never divides).
+@export var division_interval: float = 0.0
+## Biofilm: settles the moment it lands and never walks again.
+@export var is_structure: bool = false
+## How much one settled unit counts toward a region's control.
+@export var control_points: int = 1
+## Toxin producers: damage to enemies around them while settled or fighting.
+@export var toxin_damage: float = 0.0
+@export var toxin_radius: float = 40.0
+@export var toxin_interval: float = 1.0
+
 @export_group("Placeholder look")
 ## Body radius in pixels (also used for attack reach).
 @export var radius: float = 4.0

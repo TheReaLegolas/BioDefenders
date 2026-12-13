@@ -8,6 +8,8 @@ extends Resource
 @export var killer_t: ImmuneStats
 @export var b_cell: ImmuneStats
 @export var helper_t: ImmuneStats
+## Good gut bacteria (only regions with good_bacteria > 0 get them).
+@export var good_bacteria: ImmuneStats
 ## Performance cap on living immune units.
 @export var max_units: int = 60
 
@@ -45,6 +47,13 @@ extends Resource
 @export var cough_max_interval: float = 60.0
 ## Share of free pathogens in the region thrown out by one cough.
 @export_range(0.0, 1.0) var cough_eject_share: float = 0.2
+
+@export_group("Antibiotic (doctor's prescription)")
+## Day the doctor prescribes antibiotics (0 = never).
+@export var antibiotic_day: int = 0
+@export var antibiotic_duration: float = 30.0
+## Damage per second to every bacterium (pathogen or good gut bacteria). Viruses are immune.
+@export var antibiotic_damage_per_second: float = 1.5
 
 @export_group("Vaccinated patient")
 ## B cells already in each region at the start (memory from the vaccine).

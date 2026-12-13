@@ -2,11 +2,11 @@ class_name Routes
 ## Every transmission route (design doc 10). `scene` empty = not built yet.
 
 const ALL := [
-	{"id": &"droplet", "name": "Droplet (sneeze, cough)", "microbe": "Flu virus", "scene": "res://maps/droplet/droplet_route.tscn"},
-	{"id": &"food", "name": "Food (spoiled food)", "microbe": "Salmonella", "scene": ""},
-	{"id": &"hands", "name": "Dirty hands", "microbe": "Norovirus", "scene": ""},
-	{"id": &"wound", "name": "Wound (cut)", "microbe": "Staphylococcus", "scene": ""},
-	{"id": &"mosquito", "name": "Mosquito bite", "microbe": "Malaria parasite", "scene": ""},
+	{"id": &"droplet", "name": "Droplet (sneeze, cough)", "microbe": "Flu virus", "microbe_type": "virus", "vaccine": true, "scene": "res://maps/droplet/droplet_route.tscn"},
+	{"id": &"food", "name": "Food (spoiled food)", "microbe": "Salmonella", "microbe_type": "bacteria", "vaccine": false, "scene": "res://maps/food/food_route.tscn"},
+	{"id": &"hands", "name": "Dirty hands", "microbe": "Norovirus", "microbe_type": "virus", "vaccine": false, "scene": ""},
+	{"id": &"wound", "name": "Wound (cut)", "microbe": "Staphylococcus", "microbe_type": "bacteria", "vaccine": false, "scene": ""},
+	{"id": &"mosquito", "name": "Mosquito bite", "microbe": "Malaria parasite", "microbe_type": "parasite", "vaccine": false, "scene": ""},
 ]
 
 

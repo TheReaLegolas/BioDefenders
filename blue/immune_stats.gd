@@ -7,6 +7,7 @@ enum Behavior {
 	KILLER_T, ## Cytotoxic T cell: hunts infected cells (virus factories) only
 	B_CELL,   ## Shoots antibodies from a distance; antibodies are specific to one antigen
 	HELPER_T, ## Doesn't attack; makes nearby immune cells faster and stronger
+	RESIDENT, ## Stays put and only hits what comes close (good gut bacteria)
 }
 
 @export var behavior: Behavior = Behavior.HUNTER

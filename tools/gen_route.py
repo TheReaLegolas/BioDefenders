@@ -1,0 +1,190 @@
+"""Generates the route map scenes from the layouts below.
+    python3 tools/gen_route.py            # all routes
+    python3 tools/gen_route.py food       # one route
+Layout numbers are hand-tuned; cells are placed on a jittered grid with a fixed seed,
+so regenerating gives the same map. Edit the dicts, rerun, and the .tscn is rewritten.
+Region modes: 0 = CELLS (viruses infect cells), 1 = COLONY (bacteria settle), 2 = TRANSIT (cross it)."""
+import os
+import random
+import sys
+
+H = 720
+SEP = 64
+GAP_TOP, GAP_BOTTOM = 300, 420
+
+ROUTES = {
+    "droplet": dict(
+        scene="maps/droplet/droplet_route.tscn", title="Droplet route (flu)", seed=7,
+        swarm="res://config/red/swarm_flu.tres", body="res://config/blue/body_flu.tres", commander_stats="res://config/red/commander_flu.tres",
+        upgrades=["unlock_mutant", "faster_replication"],
+        regions=[
+            dict(id="nose", name="Nose", w=960, mode=0, cells=12, residents=1, airway=True, floor=(0.97, 0.80, 0.78),
+                 mucus=[((560, 560), (240, 130), (-28, 0)), ((330, 150), (200, 110), (-28, 0))],
+                 obstacles=[((250, 470), (70, 40)), ((700, 230), (50, 90))],
+                 spawns=[(480, 24), (700, 696)], rally=(120, 360)),
+            dict(id="throat", name="Throat", w=880, mode=0, cells=18, residents=2, airway=True, floor=(0.95, 0.72, 0.72),
+                 mucus=[((300, 180), (200, 150), (0, 30)), ((640, 560), (220, 140), (0, 30))],
+                 obstacles=[((450, 360), (60, 120)), ((200, 600), (90, 36))],
+                 spawns=[(440, 24), (440, 696), (840, 120)], rally=(70, 360)),
+            dict(id="lungs", name="Lungs", w=1280, mode=0, cells=26, residents=3, airway=True, floor=(0.96, 0.82, 0.86),
+                 mucus=[((200, 360), (200, 200), (-30, 0))],
+                 obstacles=[((520, 200), (80, 50)), ((760, 520), (60, 60)), ((1040, 260), (50, 110)), ((420, 600), (100, 34))],
+                 spawns=[(420, 24), (820, 696), (1250, 360), (1000, 24)], rally=(70, 360)),
+        ]),
+    "food": dict(
+        scene="maps/food/food_route.tscn", title="Food route (salmonella)", seed=11,
+        swarm="res://config/red/swarm_salmonella.tres", body="res://config/blue/body_food.tres", commander_stats="res://config/red/commander_salmonella.tres",
+        upgrades=["unlock_toxin", "unlock_biofilm", "thicker_capsule", "faster_division"],
+        regions=[
+            dict(id="mouth", name="Mouth", w=760, mode=2, transit=10, exit=(600, 280, 150, 160), residents=1, floor=(0.93, 0.62, 0.64),
+                 obstacles=[((300, 200), (60, 40)), ((380, 520), (80, 40))], spawns=[(380, 24), (380, 696)], rally=(110, 360)),
+            dict(id="stomach", name="Stomach", w=960, mode=2, transit=10, exit=(800, 280, 150, 160), residents=1, floor=(0.95, 0.85, 0.7),
+                 acid=[((300, 200), (300, 260)), ((300, 560), (300, 220)), ((640, 360), (220, 520))],
+                 obstacles=[((150, 360), (40, 100))], spawns=[(480, 24), (480, 696)], rally=(70, 360)),
+            dict(id="small_intestine", name="Small intestine", w=1100, mode=1, colony=16, good=6, residents=2, floor=(0.93, 0.75, 0.66),
+                 obstacles=[((300, 180), (40, 120)), ((560, 540), (40, 120)), ((820, 180), (40, 120))],
+                 spawns=[(400, 24), (700, 696), (1060, 120)], rally=(70, 360)),
+            dict(id="large_intestine", name="Large intestine", w=1200, mode=1, colony=22, good=14, residents=2, floor=(0.88, 0.7, 0.62),
+                 obstacles=[((360, 360), (60, 160)), ((760, 200), (90, 40)), ((900, 560), (90, 40))],
+                 spawns=[(500, 24), (900, 696), (1160, 360)], rally=(70, 360)),
+        ]),
+}
+
+
+def generate(key):
+    cfg = ROUTES[key]
+    random.seed(cfg["seed"])
+    regions = cfg["regions"]
+    x = 0
+    for r in regions:
+        r["x"] = x
+        x += r["w"] + SEP
+    total_w = regions[-1]["x"] + regions[-1]["w"]
+    ext = []
+
+    def res(t, p):
+        ext.append((t, p))
+        return len(ext)
+
+    R = dict(route=res("Script", "res://regions/route.gd"), region=res("Script", "res://regions/region.gd"),
+             rules=res("Resource", "res://config/global/region_rules.tres"), cell=res("PackedScene", "res://regions/host_cell.tscn"),
+             wall=res("Script", "res://maps/test/wall.gd"), gate=res("Script", "res://regions/gate.gd"),
+             mucus=res("Script", "res://regions/mucus_zone.gd"), acid=res("Script", "res://regions/damage_zone.gd"),
+             commander=res("PackedScene", "res://red/commander/commander.tscn"), cstats=res("Resource", cfg["commander_stats"]),
+             swarm=res("Script", "res://red/swarm/swarm_manager.gd"), swarm_cfg=res("Resource", cfg["swarm"]),
+             unit=res("PackedScene", "res://red/units/unit.tscn"), body=res("Script", "res://blue/body_director.gd"),
+             body_cfg=res("Resource", cfg["body"]), immune=res("PackedScene", "res://blue/immune_unit.tscn"),
+             shop=res("Script", "res://red/mutations/mutation_shop.gd"), upgrade=res("Script", "res://red/mutations/mutation_upgrade.gd"),
+             match=res("Script", "res://game/match_controller.gd"), teaching=res("Script", "res://ui/teaching/teaching_director.gd"),
+             tutorial=res("Script", "res://ui/teaching/tutorial_hints.gd"), hud=res("Script", "res://ui/hud/game_hud.gd"),
+             vessel=res("Script", "res://maps/droplet/blood_vessel.gd"))
+    ups = [res("Resource", f"res://config/red/upgrades/{u}.tres") for u in cfg["upgrades"]]
+    out = ["[gd_scene format=3]", ""] + [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for i, (t, p) in enumerate(ext, 1)] + [""]
+
+    def E(k):
+        return f'ExtResource("{R[k]}")'
+
+    def V(x, y):
+        return f"Vector2({x}, {y})"
+
+    def node(name, typ=None, parent=None, inst=None, paths=None, **props):
+        head = f'[node name="{name}"'
+        if typ:
+            head += f' type="{typ}"'
+        if parent is not None:
+            head += f' parent="{parent}"'
+        if paths:
+            head += ' node_paths=PackedStringArray(' + ", ".join(f'"{p}"' for p in paths) + ')'
+        if inst:
+            head += f' instance=ExtResource("{inst}")'
+        out.append(head + "]")
+        out.extend(f"{k} = {v}" for k, v in props.items())
+        out.append("")
+
+    node(key.capitalize() + "Route", "Node2D")
+    node("Walls", "Node2D", ".")
+
+    def wall(name, cx, cy, w, h, blocks):
+        node(name, "StaticBody2D", "Walls", position=V(cx, cy), script=E("wall"), size=V(w, h), blocks_throws="true" if blocks else "false")
+
+    wall("Top", total_w / 2, -16, total_w + 64, 32, True)
+    wall("Bottom", total_w / 2, H + 16, total_w + 64, 32, True)
+    wall("Left", -16, H / 2, 32, H + 64, True)
+    wall("Right", total_w + 16, H / 2, 32, H + 64, True)
+    for i, r in enumerate(regions[:-1]):
+        sx = r["x"] + r["w"] + SEP / 2
+        wall(f"Edge{i}Upper", sx, GAP_TOP / 2, SEP, GAP_TOP, True)
+        wall(f"Edge{i}Lower", sx, (GAP_BOTTOM + H) / 2, SEP, H - GAP_BOTTOM, True)
+    for r in regions:
+        for j, ((cx, cy), (w, h)) in enumerate(r.get("obstacles", [])):
+            wall(f'{r["name"].replace(" ", "")}Obstacle{j}', r["x"] + cx, cy, w, h, False)
+
+    node("Route", "Node2D", ".", y_sort_enabled="true", script=E("route"), route_id=f'&"{key}"', display_name=f'"{cfg["title"]}"')
+    node("Regions", "Node2D", "Route", y_sort_enabled="true")
+    for r in regions:
+        rname = r["name"].replace(" ", "")
+        rp = f"Route/Regions/{rname}"
+        props = dict(position=V(r["x"], 0), y_sort_enabled="true", script=E("region"), region_id=f'&"{r["id"]}"',
+                     display_name=f'"{r["name"]}"', size=V(r["w"], H), rules=E("rules"), is_airway="true" if r.get("airway") else "false",
+                     resident_macrophages=str(r["residents"]), floor_color="Color(%s, %s, %s, 1)" % r["floor"], control_mode=str(r["mode"]))
+        if r["mode"] == 1:
+            props.update(required_colony=str(r["colony"]), good_bacteria=str(r.get("good", 0)))
+        if r["mode"] == 2:
+            ex = r["exit"]
+            props.update(required_transit=str(r["transit"]), exit_rect=f"Rect2({ex[0]}, {ex[1]}, {ex[2]}, {ex[3]})")
+        node(rname, "Node2D", "Route/Regions", **props)
+        node("Rally", "Marker2D", rp, position=V(*r["rally"]))
+        node("Spawns", "Node2D", rp)
+        for k, s in enumerate(r["spawns"]):
+            node(f"Vessel{k}", "Marker2D", f"{rp}/Spawns", position=V(*s), script=E("vessel"))
+        node("Cells", "Node2D", rp, y_sort_enabled="true")
+        blocked = [((cx, cy), max(w, h) / 2 + 22) for (cx, cy), (w, h) in r.get("obstacles", [])]
+        blocked += [((cx, cy), max(w, h) / 2 + 10) for (cx, cy), (w, h), _ in r.get("mucus", [])]
+        blocked += [(s, 40) for s in r["spawns"]] + [(r["rally"], 90), ((0, 360), 80), ((r["w"], 360), 80)]
+        placed, tries = [], 0
+        while len(placed) < r.get("cells", 0) and tries < 5000:
+            tries += 1
+            x = random.uniform(50, r["w"] - 50)
+            y = random.uniform(60, H - 50)
+            if any(((x - bx) ** 2 + (y - by) ** 2) ** 0.5 < rad for (bx, by), rad in blocked):
+                continue
+            if any(((x - px) ** 2 + (y - py) ** 2) ** 0.5 < 46 for px, py in placed):
+                continue
+            placed.append((round(x), round(y)))
+        for k, (x, y) in enumerate(placed):
+            node(f"Cell{k}", None, f"{rp}/Cells", inst=str(R["cell"]), position=V(x, y))
+    node("Gates", "Node2D", "Route")
+    for i, r in enumerate(regions[:-1]):
+        sx = r["x"] + r["w"] + SEP / 2
+        node(f"Gate{i}", "StaticBody2D", "Route/Gates", position=V(sx, (GAP_TOP + GAP_BOTTOM) / 2), script=E("gate"),
+             size=V(SEP, GAP_BOTTOM - GAP_TOP), from_index=str(i))
+    node("Hazards", "Node2D", "Route", z_index="-5")
+    for r in regions:
+        rname = r["name"].replace(" ", "")
+        for j, ((cx, cy), (w, h), (fx, fy)) in enumerate(r.get("mucus", [])):
+            node(f"{rname}Mucus{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("mucus"), size=V(w, h), flow=V(fx, fy))
+        for j, ((cx, cy), (w, h)) in enumerate(r.get("acid", [])):
+            node(f"{rname}Acid{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("acid"), size=V(w, h), damage_per_second="1.2")
+    start = regions[0]["rally"]
+    node("Commander", None, "Route", inst=str(R["commander"]), paths=["swarm"], position=V(start[0] - 20, start[1]), swarm='NodePath("../../Swarm")')
+    node("Combatant", None, "Route/Commander", stats=E("cstats"))
+    node("Swarm", "Node", ".", paths=["commander", "unit_parent"], script=E("swarm"), config=E("swarm_cfg"), unit_scene=E("unit"),
+         commander='NodePath("../Route/Commander")', unit_parent='NodePath("../Route")')
+    node("Body", "Node", ".", paths=["route", "swarm", "unit_parent"], script=E("body"), config=E("body_cfg"), unit_scene=E("immune"),
+         route='NodePath("../Route")', swarm='NodePath("../Swarm")', unit_parent='NodePath("../Route")')
+    node("Shop", "Node", ".", paths=["swarm"], script=E("shop"), swarm='NodePath("../Swarm")',
+         upgrades=f'Array[ExtResource("{R["upgrade"]}")]([' + ", ".join(f'ExtResource("{u}")' for u in ups) + "])")
+    node("Match", "Node", ".", paths=["route", "swarm", "director", "commander"], script=E("match"), route='NodePath("../Route")',
+         swarm='NodePath("../Swarm")', director='NodePath("../Body")', commander='NodePath("../Route/Commander")')
+    node("Teaching", "Node", ".", paths=["route"], script=E("teaching"), route='NodePath("../Route")')
+    node("HUD", "CanvasLayer", ".", paths=["swarm", "route", "shop", "director"], script=E("hud"), swarm='NodePath("../Swarm")',
+         route='NodePath("../Route")', shop='NodePath("../Shop")', director='NodePath("../Body")')
+    node("Tutorial", "Node", ".", paths=["hud", "commander"], script=E("tutorial"), hud='NodePath("../HUD")', commander='NodePath("../Route/Commander")')
+    os.makedirs(os.path.dirname(cfg["scene"]), exist_ok=True)
+    with open(cfg["scene"], "w") as f:
+        f.write("\n".join(out))
+    print(key, "->", cfg["scene"])
+
+
+for k in (sys.argv[1:] or ROUTES.keys()):
+    generate(k)

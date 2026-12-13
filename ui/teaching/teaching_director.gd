@@ -29,8 +29,9 @@ func _ready() -> void:
 	EventBus.form_unlocked.connect(func(form: StringName) -> void:
 		if form == &"mutant":
 			_card(&"mutant"))
-	EventBus.unit_thrown.connect(func(_unit: Node, _form: StringName) -> void: _card(&"virus"))
-	EventBus.antibiotic_given.connect(func() -> void: _news(Texts.get_text("news.antibiotic_virus")))
+	EventBus.unit_thrown.connect(_on_unit_thrown)
+	EventBus.unit_settled.connect(func(_unit: Node) -> void: _card(&"colony"))
+	EventBus.antibiotic_given.connect(_on_antibiotic)
 
 
 func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
@@ -38,6 +39,23 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 	if vaccinated:
 		_news(Texts.get_text("news.vaccinated"))
 		_card(&"vaccine")
+
+
+func _on_unit_thrown(unit: Node, form: StringName) -> void:
+	var c := Combatant.of(unit)
+	if c and c.microbe_type == UnitTags.MicrobeType.BACTERIA:
+		_card(&"bacteria")
+		_card(form) # flagellated / encapsulated / toxin / biofilm cards
+	else:
+		_card(&"virus")
+
+
+func _on_antibiotic() -> void:
+	var bacterial: bool = Routes.get_route(GameState.route_id).get("microbe_type", "virus") == "bacteria"
+	_news(Texts.get_text("news.antibiotic_bacteria" if bacterial else "news.antibiotic_virus"))
+	if bacterial:
+		_radio("antibiotic")
+	_card(&"antibiotic")
 
 
 func _on_region_captured(region_id: StringName) -> void:

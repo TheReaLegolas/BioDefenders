@@ -32,5 +32,9 @@ func buy(upgrade: MutationUpgrade) -> bool:
 			swarm.unlock_form(upgrade.form)
 		MutationUpgrade.Kind.FASTER_REPLICATION:
 			swarm.production_interval_multiplier *= upgrade.value
+		MutationUpgrade.Kind.TOUGHER_FORM:
+			var stats := swarm.slot_for_form(upgrade.form)
+			if stats:
+				stats.max_hp *= upgrade.value
 	EventBus.upgrade_bought.emit(upgrade.id)
 	return true

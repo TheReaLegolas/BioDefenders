@@ -36,7 +36,7 @@ func _ready() -> void:
 		box.add_child(row)
 	box.add_child(HSeparator.new())
 	_vaccinated = CheckBox.new()
-	_vaccinated.text = "Ali got his flu shot this year (harder)"
+	_vaccinated.text = "Ali got his flu shot this year (flu route, harder)"
 	_vaccinated.button_pressed = GameState.vaccinated
 	_vaccinated.add_theme_font_size_override("font_size", UiKit.FONT_SMALL)
 	_vaccinated.focus_mode = Control.FOCUS_NONE
@@ -56,6 +56,7 @@ func _ready() -> void:
 
 
 func _start(route: Dictionary) -> void:
-	GameState.vaccinated = _vaccinated.button_pressed
+	# Only routes with a vaccine option use it (the flu shot).
+	GameState.vaccinated = _vaccinated.button_pressed and route.get("vaccine", false)
 	GameState.route_id = route.id
 	get_tree().change_scene_to_file(route.scene)

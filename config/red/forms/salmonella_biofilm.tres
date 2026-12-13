@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Biofilm"
+form = &"biofilm"
+microbe_type = 1
+antigen = &"salmonella"
+unlocked_at_start = false
+max_hp = 40.0
+move_speed = 60.0
+attack_damage = 1.2
+attack_interval = 0.5
+attack_range = 6.0
+radius = 3.5
+color = Color(0.65, 0.7, 0.45, 1)
+settles = true
+settle_delay = 2.0
+resistances = Dictionary[StringName, float]({&"acid": 0.6, &"phagocytosis": 0.3, &"antibiotic": 0.3})
+division_interval = 0.0
+is_structure = true
+control_points = 2
+radius = 5.0

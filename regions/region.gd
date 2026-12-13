@@ -5,10 +5,15 @@ extends Node2D
 ##   Cells  - HostCell instances (the cells you capture here)
 ##   Rally  - Marker2D where the army gathers after a retreat (optional)
 ##   Spawns - Marker2Ds where immune units enter (blood vessels) (optional)
-## Control (0-100) = infected cells / cells needed (capture_ratio of all cells).
+## Control (0-100) depends on control_mode:
+##   CELLS   - infected cells / cells needed (viruses capture host cells)
+##   COLONY  - settled bacteria / colony size needed (bacteria settle and divide)
+##   TRANSIT - pathogens waiting at the exit / number needed (a region you can only cross,
+##             e.g. the stomach for salmonella). Once crossed it can't be lost.
 ## The Route decides when a region is captured or lost; the Region just measures.
 
 enum State { ENEMY, CONTESTED, CAPTURED }
+enum ControlMode { CELLS, COLONY, TRANSIT }
 
 @export var region_id: StringName = &"region"
 @export var display_name: String = "Region"
@@ -19,6 +24,15 @@ enum State { ENEMY, CONTESTED, CAPTURED }
 ## Immune cells that live here from the start (tissue macrophages).
 @export var resident_macrophages: int = 1
 @export var floor_color: Color = Color(0.96, 0.78, 0.76)
+@export var control_mode: ControlMode = ControlMode.CELLS
+## COLONY: settled bacteria (control points) needed for 100%.
+@export var required_colony: int = 20
+## TRANSIT: pathogens inside the exit zone needed for 100%.
+@export var required_transit: int = 10
+## TRANSIT: the exit zone, in region coordinates.
+@export var exit_rect: Rect2 = Rect2()
+## Good gut bacteria living here from the start (design doc 9.1).
+@export var good_bacteria: int = 0
 
 var index: int = 0
 var state: State = State.ENEMY
@@ -80,9 +94,44 @@ func infected_count() -> int:
 	return n
 
 
+func _swarm() -> SwarmManager:
+	return get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
+
+
+## Control points of settled bacteria in this region.
+func colony_points() -> int:
+	var swarm := _swarm()
+	var points := 0
+	if swarm:
+		for unit in swarm.units:
+			if unit.state == Unit.State.SETTLED and contains(unit.global_position):
+				points += unit.stats.control_points
+	return points
+
+
+## Pathogens standing in the exit zone (not flying).
+func units_at_exit() -> int:
+	var swarm := _swarm()
+	var n := 0
+	var zone := Rect2(global_position + exit_rect.position, exit_rect.size)
+	if swarm:
+		for unit in swarm.units:
+			if unit.state != Unit.State.THROWN and zone.has_point(unit.global_position):
+				n += 1
+	return n
+
+
 ## Recomputes control. Returns the new value.
 func update_control() -> float:
-	var value := clampf(100.0 * infected_count() / required_cells(), 0.0, 100.0)
+	var value := 0.0
+	match control_mode:
+		ControlMode.CELLS:
+			value = 100.0 * infected_count() / required_cells()
+		ControlMode.COLONY:
+			value = 100.0 * colony_points() / maxi(required_colony, 1)
+		ControlMode.TRANSIT:
+			value = 100.0 if state == State.CAPTURED else 100.0 * units_at_exit() / maxi(required_transit, 1)
+	value = clampf(value, 0.0, 100.0)
 	if not is_equal_approx(value, control):
 		control = value
 		EventBus.region_control_changed.emit(region_id, control)
@@ -97,6 +146,16 @@ func set_state(new_state: State) -> void:
 	var floor := get_node_or_null("Floor") as Node2D
 	if floor:
 		floor.queue_redraw()
+
+
+## The body clears settled bacteria here (a cut-off region after a loss).
+func clear_colonies() -> void:
+	var swarm := _swarm()
+	if swarm == null:
+		return
+	for unit in swarm.units.duplicate():
+		if unit.state == Unit.State.SETTLED and contains(unit.global_position):
+			swarm.consume_unit(unit)
 
 
 func heal_all_cells() -> void:
@@ -120,3 +179,9 @@ func _draw_floor(floor: Node2D) -> void:
 		y += 32.0
 	if state == State.CAPTURED:
 		floor.draw_rect(rect, Color(0.55, 0.2, 0.7, 0.10))
+	if control_mode == ControlMode.TRANSIT and exit_rect.size != Vector2.ZERO:
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.12))
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.5), false, 2.0)
+		var c := exit_rect.get_center()
+		floor.draw_line(c + Vector2(-12, -10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)
+		floor.draw_line(c + Vector2(-12, 10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)

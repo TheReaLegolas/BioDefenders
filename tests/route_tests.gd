@@ -121,3 +121,5 @@ static func run(t: Node) -> void:
 
 	scene.queue_free()
 	await frames(t, 2)
+	t.finished()
+

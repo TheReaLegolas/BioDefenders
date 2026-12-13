@@ -91,6 +91,8 @@ func evaluate() -> void:
 	# 1) Captured regions behind the front can be lost.
 	for i in front_index:
 		var region := regions[i]
+		if region.control_mode == Region.ControlMode.TRANSIT:
+			continue # a region you crossed can't be lost
 		if region.control < region.rules.lose_threshold:
 			_lose_captured(i)
 			return
@@ -110,6 +112,10 @@ func evaluate() -> void:
 			all_captured.emit()
 		else:
 			EventBus.front_changed.emit(regions[front_index].region_id)
+		return
+	if front.control_mode == Region.ControlMode.TRANSIT:
+		if front.control > 0.0:
+			front.set_state(Region.State.CONTESTED)
 		return
 	if front.control >= front.rules.foothold_control:
 		front.had_foothold = true
@@ -133,6 +139,7 @@ func _lose_captured(index: int) -> void:
 	# Everything beyond the lost region is cut off and cleared by the body.
 	for j in range(index + 1, regions.size()):
 		regions[j].heal_all_cells()
+		regions[j].clear_colonies()
 		regions[j].had_foothold = false
 		regions[j].set_state(Region.State.ENEMY)
 	front_index = index

@@ -13,17 +13,35 @@ var _tab_hint_done := false
 var _spear_hint_done := false
 var _hint_timer := 0.0
 
-const STEPS := [
+const VIRUS_STEPS: Array[String] = [
 	"WASD: move",
 	"Left click: throw a virus at a body cell",
 	"Hold right click: whistle your viruses back",
 	"Infect enough cells to take the region. The passage opens when you do.",
 ]
+const BACTERIA_STEPS: Array[String] = [
+	"WASD: move",
+	"Left click: throw bacteria",
+	"Hold right click: whistle your bacteria back",
+	"Get enough bacteria into the marked exit to move on.",
+]
+
+var STEPS: Array[String] = VIRUS_STEPS
+var _throws := 0
+var _special_hint_done := false
 
 
 func _ready() -> void:
 	_start_pos = commander.global_position
+	var route := get_tree().get_first_node_in_group(Route.GROUP) as Route
+	if route and Routes.get_route(route.route_id).get("microbe_type", "virus") == "bacteria":
+		STEPS = BACTERIA_STEPS
 	EventBus.cell_infected.connect(func(_c: Node, _f: StringName) -> void: _infections += 1)
+	EventBus.unit_thrown.connect(func(_u: Node, _f: StringName) -> void: _throws += 1)
+	EventBus.form_unlocked.connect(func(form: StringName) -> void:
+		if form == &"biofilm" and not _special_hint_done:
+			_special_hint_done = true
+			_timed_hint("E: build a biofilm (uses 3 followers)", 6.0))
 	EventBus.region_captured.connect(func(_id: StringName) -> void:
 		if _step == 3:
 			_advance())
@@ -44,7 +62,7 @@ func _process(delta: float) -> void:
 			if commander.global_position.distance_to(_start_pos) > 80.0:
 				_advance()
 		1:
-			if _infections >= 1:
+			if _infections >= 1 or (STEPS == BACTERIA_STEPS and _throws >= 3):
 				_advance()
 		2:
 			if Input.is_action_pressed("whistle"):

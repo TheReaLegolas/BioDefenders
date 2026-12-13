@@ -7,22 +7,24 @@
 [ext_resource type="Script" path="res://maps/test/wall.gd" id="5"]
 [ext_resource type="Script" path="res://regions/gate.gd" id="6"]
 [ext_resource type="Script" path="res://regions/mucus_zone.gd" id="7"]
-[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="8"]
-[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="9"]
-[ext_resource type="Resource" path="res://config/red/swarm_flu.tres" id="10"]
-[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="11"]
-[ext_resource type="Script" path="res://blue/body_director.gd" id="12"]
-[ext_resource type="Resource" path="res://config/blue/body_flu.tres" id="13"]
-[ext_resource type="PackedScene" path="res://blue/immune_unit.tscn" id="14"]
-[ext_resource type="Script" path="res://red/mutations/mutation_shop.gd" id="15"]
-[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="16"]
-[ext_resource type="Resource" path="res://config/red/upgrades/unlock_mutant.tres" id="17"]
-[ext_resource type="Resource" path="res://config/red/upgrades/faster_replication.tres" id="18"]
+[ext_resource type="Script" path="res://regions/damage_zone.gd" id="8"]
+[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="9"]
+[ext_resource type="Resource" path="res://config/red/commander_flu.tres" id="10"]
+[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="11"]
+[ext_resource type="Resource" path="res://config/red/swarm_flu.tres" id="12"]
+[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="13"]
+[ext_resource type="Script" path="res://blue/body_director.gd" id="14"]
+[ext_resource type="Resource" path="res://config/blue/body_flu.tres" id="15"]
+[ext_resource type="PackedScene" path="res://blue/immune_unit.tscn" id="16"]
+[ext_resource type="Script" path="res://red/mutations/mutation_shop.gd" id="17"]
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="18"]
 [ext_resource type="Script" path="res://game/match_controller.gd" id="19"]
 [ext_resource type="Script" path="res://ui/teaching/teaching_director.gd" id="20"]
 [ext_resource type="Script" path="res://ui/teaching/tutorial_hints.gd" id="21"]
 [ext_resource type="Script" path="res://ui/hud/game_hud.gd" id="22"]
 [ext_resource type="Script" path="res://maps/droplet/blood_vessel.gd" id="23"]
+[ext_resource type="Resource" path="res://config/red/upgrades/unlock_mutant.tres" id="24"]
+[ext_resource type="Resource" path="res://config/red/upgrades/faster_replication.tres" id="25"]
 
 [node name="DropletRoute" type="Node2D"]
 
@@ -144,6 +146,7 @@ rules = ExtResource("3")
 is_airway = true
 resident_macrophages = 1
 floor_color = Color(0.97, 0.8, 0.78, 1)
+control_mode = 0
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Nose"]
 position = Vector2(120, 360)
@@ -208,6 +211,7 @@ rules = ExtResource("3")
 is_airway = true
 resident_macrophages = 2
 floor_color = Color(0.95, 0.72, 0.72, 1)
+control_mode = 0
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Throat"]
 position = Vector2(70, 360)
@@ -294,6 +298,7 @@ rules = ExtResource("3")
 is_airway = true
 resident_macrophages = 3
 floor_color = Color(0.96, 0.82, 0.86, 1)
+control_mode = 0
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Lungs"]
 position = Vector2(70, 360)
@@ -444,29 +449,32 @@ script = ExtResource("7")
 size = Vector2(200, 200)
 flow = Vector2(-30, 0)
 
-[node name="Commander" parent="Route" node_paths=PackedStringArray("swarm") instance=ExtResource("8")]
+[node name="Commander" parent="Route" node_paths=PackedStringArray("swarm") instance=ExtResource("9")]
 position = Vector2(100, 360)
 swarm = NodePath("../../Swarm")
 
+[node name="Combatant" parent="Route/Commander"]
+stats = ExtResource("10")
+
 [node name="Swarm" type="Node" parent="." node_paths=PackedStringArray("commander", "unit_parent")]
-script = ExtResource("9")
-config = ExtResource("10")
-unit_scene = ExtResource("11")
+script = ExtResource("11")
+config = ExtResource("12")
+unit_scene = ExtResource("13")
 commander = NodePath("../Route/Commander")
 unit_parent = NodePath("../Route")
 
 [node name="Body" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "unit_parent")]
-script = ExtResource("12")
-config = ExtResource("13")
-unit_scene = ExtResource("14")
+script = ExtResource("14")
+config = ExtResource("15")
+unit_scene = ExtResource("16")
 route = NodePath("../Route")
 swarm = NodePath("../Swarm")
 unit_parent = NodePath("../Route")
 
 [node name="Shop" type="Node" parent="." node_paths=PackedStringArray("swarm")]
-script = ExtResource("15")
+script = ExtResource("17")
 swarm = NodePath("../Swarm")
-upgrades = Array[ExtResource("16")]([ExtResource("17"), ExtResource("18")])
+upgrades = Array[ExtResource("18")]([ExtResource("24"), ExtResource("25")])
 
 [node name="Match" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "director", "commander")]
 script = ExtResource("19")

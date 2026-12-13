@@ -9,6 +9,10 @@ const VIRUS_MUTANT := preload("res://config/red/forms/virus_mutant.tres")
 
 var _failures: PackedStringArray = []
 var _checks := 0
+## Each suite calls finished() at its end. A script error inside a suite stops it silently,
+## so a missing finish is reported as a failure.
+var _suites_finished := 0
+const SUITES := 2
 
 
 func _ready() -> void:
@@ -18,10 +22,17 @@ func _ready() -> void:
 	_test_tags()
 	await _test_swarm()
 	await RouteTests.run(self)
+	await FoodTests.run(self)
+	if _suites_finished != SUITES:
+		_failures.append("only %d of %d test suites ran to the end (script error?)" % [_suites_finished, SUITES])
 	print("\n%d checks, %d failed" % [_checks, _failures.size()])
 	for f in _failures:
 		print("  FAIL: ", f)
 	get_tree().quit(1 if _failures.size() > 0 else 0)
+
+
+func finished() -> void:
+	_suites_finished += 1
 
 
 func check(condition: bool, label: String) -> void:

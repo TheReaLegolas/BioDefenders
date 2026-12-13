@@ -35,8 +35,19 @@ var _throw_cooldown := 0.0
 var _trail: PackedVector2Array = []
 
 
+## The route this swarm plays on (null on test maps).
+var route: Route = null
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
+	route = get_tree().get_first_node_in_group(Route.GROUP) as Route
+	# Per-match copies: upgrades change these, never the .tres files.
+	config = config.duplicate()
+	var slots: Array[UnitStats] = []
+	for stats in config.form_slots:
+		slots.append(stats.duplicate(true))
+	config.form_slots = slots
 	if unlocked_forms.is_empty():
 		for stats in config.form_slots:
 			if stats.unlocked_at_start or config.unlock_all_forms:
@@ -151,6 +162,13 @@ func select_slot(slot: int) -> void:
 	selected_slot_changed.emit(slot)
 
 
+func slot_for_form(form: StringName) -> UnitStats:
+	for stats in config.form_slots:
+		if stats.form == form:
+			return stats
+	return null
+
+
 func selected_stats() -> UnitStats:
 	if selected_slot < config.form_slots.size():
 		return config.form_slots[selected_slot]
@@ -161,8 +179,9 @@ func selected_stats() -> UnitStats:
 
 ## Where a throw from `origin` aimed at `wanted` would land.
 ## Range is clamped; region edges (THROW_BLOCK) stop the throw, low obstacles do not.
-func compute_landing(origin: Vector2, wanted: Vector2) -> Dictionary:
-	var offset := (wanted - origin).limit_length(config.throw_range)
+## range_multiplier: the thrown form's UnitStats.throw_range_multiplier.
+func compute_landing(origin: Vector2, wanted: Vector2, range_multiplier: float = 1.0) -> Dictionary:
+	var offset := (wanted - origin).limit_length(config.throw_range * range_multiplier)
 	var to := origin + offset
 	var query := PhysicsRayQueryParameters2D.create(origin, to, PhysicsLayers.THROW_BLOCK)
 	var hit := commander.get_world_2d().direct_space_state.intersect_ray(query)
@@ -192,9 +211,9 @@ func throw_selected(wanted: Vector2) -> Unit:
 	if best == null:
 		return null
 
-	var landing := compute_landing(origin, wanted)
+	var landing := compute_landing(origin, wanted, stats.throw_range_multiplier)
 	var point: Vector2 = landing.point
-	var fraction := origin.distance_to(point) / config.throw_range
+	var fraction := clampf(origin.distance_to(point) / config.throw_range, 0.0, 1.5)
 	var duration := lerpf(config.throw_min_flight_time, config.throw_flight_time, fraction)
 	best.throw_to(origin, point, duration, config.throw_arc_height)
 	_throw_cooldown = config.throw_cooldown
@@ -204,6 +223,14 @@ func throw_selected(wanted: Vector2) -> Unit:
 
 
 # --- Whistle ------------------------------------------------------------------
+
+## Followers that can be used up (e.g. to build a biofilm): the ones closest to the commander.
+func take_followers(count: int) -> Array[Unit]:
+	var followers := _get_followers().duplicate()
+	followers.sort_custom(func(a: Unit, b: Unit) -> bool:
+		return a.global_position.distance_squared_to(commander.global_position) < b.global_position.distance_squared_to(commander.global_position))
+	return followers.slice(0, count)
+
 
 func recall_in_radius(center: Vector2, radius: float) -> void:
 	var radius_sq := radius * radius

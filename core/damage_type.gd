@@ -11,3 +11,4 @@ const KILLER_T := &"killer_t"         ## Cytotoxic T cells destroying infected c
 const ANTIBIOTIC := &"antibiotic"     ## Bacteria only
 const ACID := &"acid"                 ## Stomach acid
 const FEVER := &"fever"
+const TOXIN := &"toxin"               ## Bacterial toxins

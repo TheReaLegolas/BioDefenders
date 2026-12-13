@@ -1,19 +1,94 @@
 {
 	"_review": "DRAFT: every text here must be checked by the biology teacher before testing (design doc 12). Keep them short.",
 	"cards": {
-		"virus": {"title": "Virus", "text": "Can't reproduce on its own. It has to get inside a host cell and use it as a factory."},
-		"infected_cell": {"title": "Infected cell", "text": "A virus took over this cell. Now it builds new viruses instead of doing its job."},
-		"macrophage": {"title": "Macrophage", "text": "A big eater. It swallows pathogens whole: that's called phagocytosis."},
-		"neutrophil": {"title": "Neutrophil", "text": "The first to rush from the blood to an infection. Fast, but it doesn't live long."},
-		"mucus": {"title": "Mucus and cilia", "text": "Sticky mucus traps pathogens, and tiny hairs called cilia sweep it out of the airways."},
-		"cough": {"title": "Cough", "text": "A reflex that blasts pathogens out of the airways... and into the air, toward the next person."},
-		"fever": {"title": "Fever", "text": "The body heats up. Many pathogens multiply more slowly when it's hot."},
-		"adaptive": {"title": "Adaptive immunity", "text": "After a few days the body builds defenses made for exactly this enemy."},
-		"killer_t": {"title": "Killer T cell", "text": "Finds infected cells and destroys them, factory and all."},
-		"b_cell": {"title": "B cell", "text": "Makes antibodies. Each antibody fits one shape, like a key fits one lock."},
-		"helper_t": {"title": "Helper T cell", "text": "Doesn't fight. It coordinates and boosts the immune cells around it."},
-		"mutant": {"title": "Mutant virus", "text": "A small change in its surface shape. Antibodies made for the old shape don't fit it."},
-		"vaccine": {"title": "Vaccinated", "text": "Ali's body already knows this virus's shape. Antibodies are ready from day one."}
+		"virus": {
+			"title": "Virus",
+			"text": "Can't reproduce on its own. It has to get inside a host cell and use it as a factory."
+		},
+		"infected_cell": {
+			"title": "Infected cell",
+			"text": "A virus took over this cell. Now it builds new viruses instead of doing its job."
+		},
+		"macrophage": {
+			"title": "Macrophage",
+			"text": "A big eater. It swallows pathogens whole: that's called phagocytosis."
+		},
+		"neutrophil": {
+			"title": "Neutrophil",
+			"text": "The first to rush from the blood to an infection. Fast, but it doesn't live long."
+		},
+		"mucus": {
+			"title": "Mucus and cilia",
+			"text": "Sticky mucus traps pathogens, and tiny hairs called cilia sweep it out of the airways."
+		},
+		"cough": {
+			"title": "Cough",
+			"text": "A reflex that blasts pathogens out of the airways... and into the air, toward the next person."
+		},
+		"fever": {
+			"title": "Fever",
+			"text": "The body heats up. Many pathogens multiply more slowly when it's hot."
+		},
+		"adaptive": {
+			"title": "Adaptive immunity",
+			"text": "After a few days the body builds defenses made for exactly this enemy."
+		},
+		"killer_t": {
+			"title": "Killer T cell",
+			"text": "Finds infected cells and destroys them, factory and all."
+		},
+		"b_cell": {
+			"title": "B cell",
+			"text": "Makes antibodies. Each antibody fits one shape, like a key fits one lock."
+		},
+		"helper_t": {
+			"title": "Helper T cell",
+			"text": "Doesn't fight. It coordinates and boosts the immune cells around it."
+		},
+		"mutant": {
+			"title": "Mutant virus",
+			"text": "A small change in its surface shape. Antibodies made for the old shape don't fit it."
+		},
+		"vaccine": {
+			"title": "Vaccinated",
+			"text": "Ali's body already knows this virus's shape. Antibodies are ready from day one."
+		},
+		"bacteria": {
+			"title": "Bacterium",
+			"text": "A living cell of its own. It doesn't need a host cell: it settles and splits in two, again and again."
+		},
+		"colony": {
+			"title": "Settled colony",
+			"text": "Left alone in the gut, bacteria settle and divide. One becomes two, two become four..."
+		},
+		"acid": {
+			"title": "Stomach acid",
+			"text": "Strong acid in the stomach kills many microbes that are swallowed. Cross it fast."
+		},
+		"good_bacteria": {
+			"title": "Good gut bacteria",
+			"text": "Billions of helpful bacteria already live in the gut and take up the space a pathogen needs."
+		},
+		"antibiotic": {
+			"title": "Antibiotic",
+			"text": "Medicine that kills bacteria, including the good ones in the gut. It does nothing to viruses."
+		},
+		"biofilm": {
+			"title": "Biofilm",
+			"text": "Bacteria stuck together in slime. Immune cells and antibiotics have a hard time getting through."
+		},
+		"flagellated": {
+			"title": "Flagellum",
+			"text": "A spinning tail that lets a bacterium swim fast."
+		},
+		"encapsulated": {
+			"title": "Capsule",
+			"text": "A slippery outer layer. Macrophages find it hard to swallow."
+		},
+		"toxin": {
+			"title": "Toxin",
+			"text": "A poison some bacteria release. It damages the body's cells around them."
+		}
 	},
 	"news": {
 		"start_droplet": "Someone sneezed near Ali on the bus. A droplet lands in Ali's nose.",
@@ -27,7 +102,13 @@
 		"captured_nose": "Ali's nose is stuffy.",
 		"captured_throat": "Ali's throat is sore.",
 		"captured_lungs": "Ali is in bed with the flu.",
-		"antibiotic_virus": "Doctor prescribed Ali antibiotics... but you're a virus. Nothing happens."
+		"antibiotic_virus": "Doctor prescribed Ali antibiotics... but you're a virus. Nothing happens.",
+		"start_food": "Ali ate a chicken sandwich that sat in the sun all day.",
+		"antibiotic_bacteria": "Doctor prescribed Ali antibiotics. Bacteria everywhere are dying, the good ones too.",
+		"captured_mouth": "Ali swallowed. Down you go.",
+		"captured_stomach": "You made it through the stomach acid.",
+		"captured_small_intestine": "Ali has stomach cramps.",
+		"captured_large_intestine": "Ali has food poisoning."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -37,7 +118,10 @@
 		"helper_t": "Helper T cell: they're getting organized!",
 		"captured": "Region captured!",
 		"fever": "Fever! We're slowing down!",
-		"mucus": "Mucus! Push through!"
+		"mucus": "Mucus! Push through!",
+		"good_bacteria": "Good bacteria everywhere! Clear some space!",
+		"antibiotic": "Antibiotics! Hold on!",
+		"acid": "Acid! Move, move!"
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -45,16 +129,22 @@
 		"antibody": "Antibodies locked onto your viruses: they fit one shape. A changed shape could have slipped past.",
 		"physical": "The body cleared the infection before it could spread.",
 		"cleared": "The body cleared the infection. Ali didn't even notice.",
-		"win": "Ali has the flu."
+		"win": "Ali has the flu.",
+		"acid": "Stomach acid dissolved your army: the stomach is one of the body's first barriers.",
+		"antibiotic": "Antibiotics wiped out your bacteria. They work on bacteria, not on viruses."
 	},
 	"report": {
 		"title": "Doctor's report",
-		"won": "Ali got sick: the virus made it all the way to the lungs in {days} days.",
+		"won": "Ali got sick in {days} days.",
 		"lost": "Ali stayed healthy: the infection was stopped in the {region}.",
-		"adaptive_seen": "By day {day}, killer T cells and antibodies made for this exact virus had arrived. That takes a few days.",
+		"adaptive_seen": "By day {day}, antibodies and T cells made for this exact microbe had arrived. That takes a few days.",
 		"adaptive_not_seen": "It ended before antibodies and T cells were ready: adaptive immunity needs a few days.",
 		"vaccinated_mutant": "Ali was vaccinated, but your mutants had a new shape the antibodies didn't fit. That's why flu shots change every year.",
 		"vaccinated": "Ali was vaccinated, so antibodies were ready from day one.",
-		"prevention_droplet": "Flu spreads in droplets: masks and covering coughs stop it before it starts."
+		"prevention_droplet": "Flu spreads in droplets: masks and covering coughs stop it before it starts.",
+		"won_food": "Ali got food poisoning: salmonella reached the large intestine in {days} days.",
+		"prevention_food": "Cook food properly and keep it cold: salmonella grows in food left out in the warmth.",
+		"antibiotic_note": "Antibiotics hit every bacterium in the gut, good ones too. Taking them when you don't need them helps resistant bacteria win.",
+		"won_droplet": "Ali got sick: the virus made it all the way to the lungs in {days} days."
 	}
 }

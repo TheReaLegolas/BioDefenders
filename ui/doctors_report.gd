@@ -5,7 +5,8 @@ class_name DoctorsReport
 static func build(result: StringName, route: Route, director: BodyDirector) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	if result == &"win":
-		lines.append(Texts.format("report.won", {"days": GameState.day}))
+		var key := "report.won_" + String(GameState.route_id)
+		lines.append(Texts.format(key if Texts.has(key) else "report.won", {"days": GameState.day}))
 	else:
 		var region := route.front_region() if route else null
 		lines.append(Texts.format("report.lost", {"region": region.display_name.to_lower() if region else "body"}))
@@ -17,6 +18,10 @@ static func build(result: StringName, route: Route, director: BodyDirector) -> P
 		lines.append(Texts.format("report.adaptive_seen", {"day": adaptive_day}))
 	else:
 		lines.append(Texts.get_text("report.adaptive_not_seen"))
+
+	if director and director._antibiotic_given and Routes.get_route(GameState.route_id).get("microbe_type", "") == "bacteria":
+		lines.append(Texts.get_text("report.antibiotic_note"))
+		return lines
 
 	var mutant_used := int((DataLogger.current.get("throws_by_form", {}) as Dictionary).get("mutant", 0)) > 0
 	if GameState.vaccinated and mutant_used:

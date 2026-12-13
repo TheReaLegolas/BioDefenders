@@ -6,14 +6,17 @@ extends CharacterBody2D
 ##   IDLE      - landed / free in the field, looking for something to do
 ##   ATTACKING - walking to a target: an enemy to hit, or (viruses) a healthy cell to enter
 ##   RETURNING - whistled back, running to the commander
+##   SETTLED   - bacteria: settled in a region, dividing in two every few seconds (design doc 8.2)
 ## Units collide with walls only, never with each other (keeps hundreds of units cheap).
 
 signal state_changed(unit: Unit, old_state: State, new_state: State)
 signal died(unit: Unit)
 
-enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING }
+enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING, SETTLED }
 
 const PATH_CHECK_INTERVAL := 0.25
+## Bacteria can't settle closer than this to good gut bacteria.
+const GOOD_BACTERIA_SPACE := 30.0
 
 var state: State = State.FOLLOW
 var swarm: SwarmManager
@@ -43,6 +46,9 @@ var _waypoint := Vector2.INF
 ## Set each physics frame by hazard zones (mucus): extra push and slow-down.
 var _zone_drift := Vector2.ZERO
 var _zone_slow := 1.0
+var _idle_time := 0.0
+var _division_timer := 0.0
+var _toxin_timer := 0.0
 
 
 ## Call after instantiate(), before add_child().
@@ -80,6 +86,10 @@ func _physics_process(delta: float) -> void:
 			_update_attack(delta)
 		State.RETURNING:
 			_update_returning(delta)
+		State.SETTLED:
+			_update_settled(delta)
+	if stats.toxin_damage > 0.0 and (state == State.SETTLED or state == State.ATTACKING):
+		_update_toxin(delta)
 	_zone_drift = Vector2.ZERO
 	_zone_slow = 1.0
 
@@ -99,8 +109,17 @@ func throw_to(from: Vector2, to: Vector2, duration: float, arc_height: float) ->
 
 
 func recall() -> void:
-	if state == State.IDLE or state == State.ATTACKING:
+	if stats.is_structure and state == State.SETTLED:
+		return # a biofilm is stuck where it is
+	if state == State.IDLE or state == State.ATTACKING or state == State.SETTLED:
 		_set_state(State.RETURNING)
+
+
+## Settle here right away (used for biofilms built by the commander).
+func settle_now() -> void:
+	_division_timer = stats.division_interval
+	_set_state(State.SETTLED)
+	EventBus.unit_settled.emit(self)
 
 
 func rejoin() -> void:
@@ -143,6 +162,10 @@ func _land() -> void:
 	collision_mask = PhysicsLayers.WORLD
 	_push_out_of_walls()
 	_search_cooldown = 0.0 # look for a target right away
+	_idle_time = 0.0
+	if stats.is_structure and _can_settle_here():
+		settle_now()
+		return
 	_set_state(State.IDLE)
 
 
@@ -159,6 +182,51 @@ func _update_idle(delta: float) -> void:
 	# Pikmin rule: walking into an idle unit picks it back up.
 	if global_position.distance_to(swarm.commander.global_position) <= swarm.config.rejoin_radius:
 		_set_state(State.FOLLOW)
+		return
+	if stats.settles:
+		_idle_time += delta
+		if _idle_time >= stats.settle_delay and _can_settle_here():
+			settle_now()
+
+
+func _update_settled(delta: float) -> void:
+	_drift_only()
+	if stats.division_interval <= 0.0:
+		return
+	_division_timer -= delta * GameState.red_production_multiplier / swarm.production_interval_multiplier
+	if _division_timer <= 0.0:
+		_division_timer = stats.division_interval
+		# Binary fission: one bacterium becomes two.
+		var spot := global_position + Vector2.from_angle(randf() * TAU) * (stats.radius * 2.0 + 4.0)
+		if swarm.can_reach(global_position, spot):
+			swarm.spawn_unit(stats, spot, false)
+
+
+func _update_toxin(delta: float) -> void:
+	_toxin_timer -= delta
+	if _toxin_timer > 0.0:
+		return
+	_toxin_timer = stats.toxin_interval
+	var radius_sq := stats.toxin_radius * stats.toxin_radius
+	for enemy in Combatant.find_hostiles(get_tree(), team):
+		if enemy.body.global_position.distance_squared_to(global_position) <= radius_sq:
+			Damage.apply(enemy, DamageInfo.create(stats.toxin_damage, DamageType.TOXIN, self))
+
+
+## Bacteria only settle where they can really live (a colony region) and not on top of
+## good gut bacteria, which already hold the space (design doc 9.1).
+func _can_settle_here() -> bool:
+	var route := swarm.route
+	if route:
+		var region := route.region_at(global_position)
+		if region == null or region.control_mode != Region.ControlMode.COLONY:
+			return false
+	for node in get_tree().get_nodes_in_group(UnitTags.team_group(UnitTags.Team.BLUE)):
+		var other := node as Combatant
+		if other.is_alive and other.microbe_type == UnitTags.MicrobeType.BACTERIA \
+				and other.body.global_position.distance_to(global_position) < GOOD_BACTERIA_SPACE:
+			return false
+	return true
 
 
 func _update_attack(delta: float) -> void:
@@ -306,6 +374,21 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, r * 0.9, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
 	var center := Vector2(0, -r - height)
+	if stats.microbe_type == UnitTags.MicrobeType.BACTERIA:
+		# Rod-shaped bacterium (capsule = thick outline, biofilm = slimy blob).
+		if stats.is_structure:
+			draw_circle(center, r * 1.3, Color(stats.color, 0.45))
+		var half := Vector2(r * 0.8, 0)
+		draw_line(center - half, center + half, stats.color, r * 1.2)
+		draw_circle(center - half, r * 0.6, stats.color)
+		draw_circle(center + half, r * 0.6, stats.color)
+		if float(stats.resistances.get(DamageType.PHAGOCYTOSIS, 1.0)) < 1.0:
+			draw_arc(center, r * 1.15, 0.0, TAU, 14, stats.color.lightened(0.5), 1.0)
+		if stats.throw_range_multiplier > 1.0:
+			draw_line(center - half * 1.6, center - half * 2.4 + Vector2(0, 2), stats.color.darkened(0.3), 1.0)
+		if state == State.SETTLED:
+			draw_arc(center, r * 1.6, 0.0, TAU, 14, Color(stats.color, 0.5), 1.0)
+		return
 	draw_circle(center, r, stats.color)
 	draw_arc(center, r, 0.0, TAU, 12, stats.color.darkened(0.5), 1.0)
 	draw_circle(center + Vector2(-r * 0.3, -r * 0.3), r * 0.3, stats.color.lightened(0.4))
