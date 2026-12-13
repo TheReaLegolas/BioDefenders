@@ -80,6 +80,25 @@ ROUTES = {
                  obstacles=[((400, 260), (90, 90)), ((700, 480), (90, 90))],
                  spawns=[(300, 24), (550, 696), (1060, 360), (800, 24)], rally=(70, 360)),
         ]),
+    "mosquito": dict(
+        scene="maps/mosquito/mosquito_route.tscn", title="Mosquito route (malaria)", seed=41,
+        swarm="res://config/red/swarm_plasmodium.tres", body="res://config/blue/body_mosquito.tres", commander_stats="res://config/red/commander_plasmodium.tres",
+        upgrades=["faster_cycle"],
+        extra_ext={"rbc_healthy": ("Resource", "res://config/global/healthy_rbc.tres"), "rbc_infected": ("Resource", "res://config/global/infected_rbc.tres")},
+        regions=[
+            dict(id="blood", name="Blood", w=1000, mode=2, transit=7, exit=(840, 270, 150, 180), residents=0, floor=(0.72, 0.28, 0.3),
+                 mucus=[((300, 180), (420, 140), (45, 0)), ((300, 540), (420, 140), (45, 0)), ((640, 360), (260, 200), (45, 0))],
+                 mucus_props={"card_id": '&"blood_flow"', "slow": "1.0", "fill_color": "Color(0.9, 0.35, 0.35, 0.25)", "line_color": "Color(1, 0.75, 0.75, 0.7)"},
+                 obstacles=[], spawns=[(500, 24), (500, 696)], rally=(110, 360)),
+            dict(id="liver", name="Liver", w=900, mode=0, cells=8, residents=2, keep=True, silent=True, floor=(0.78, 0.55, 0.45),
+                 cell_props={"tissue": '&"liver"', "look": "1", "incubation_override": "12.0"},
+                 obstacles=[((350, 200), (60, 60)), ((650, 520), (60, 60))], spawns=[(500, 24), (960, 360)], rally=(70, 360)),
+            dict(id="red_blood_cells", name="Red blood cells", w=1200, mode=0, cells=30, residents=2, floor=(0.8, 0.42, 0.42),
+                 cell_props={"tissue": '&"rbc"', "look": "2", "incubation_override": "9.0", "regrow_override": "8.0", "healthy_stats": "EXT:rbc_healthy", "infected_stats": "EXT:rbc_infected"},
+                 mucus=[((600, 360), (1000, 120), (25, 0))],
+                 mucus_props={"card_id": '&"blood_flow"', "slow": "1.0", "fill_color": "Color(0.9, 0.35, 0.35, 0.2)", "line_color": "Color(1, 0.75, 0.75, 0.6)"},
+                 obstacles=[((400, 180), (60, 40)), ((800, 560), (60, 40))], spawns=[(300, 24), (900, 696), (1160, 360)], rally=(70, 360)),
+        ]),
 }
 
 
@@ -112,6 +131,8 @@ def generate(key):
              vessel=res("Script", "res://maps/droplet/blood_vessel.gd"))
     if "events" in cfg:
         R["events"] = res("Script", cfg["events"]["script"])
+    for name, (t, path) in cfg.get("extra_ext", {}).items():
+        R[name] = res(t, path)
     ups = [res("Resource", f"res://config/red/upgrades/{u}.tres") for u in cfg["upgrades"]]
     out = ["[gd_scene format=3]", ""] + [f'[ext_resource type="{t}" path="{p}" id="{i}"]' for i, (t, p) in enumerate(ext, 1)] + [""]
 
@@ -161,7 +182,8 @@ def generate(key):
         props = dict(position=V(r["x"], 0), y_sort_enabled="true", script=E("region"), region_id=f'&"{r["id"]}"',
                      display_name=f'"{r["name"]}"', size=V(r["w"], H), rules=E("rules"), is_airway="true" if r.get("airway") else "false",
                      resident_macrophages=str(r["residents"]), floor_color="Color(%s, %s, %s, 1)" % r["floor"], control_mode=str(r["mode"]),
-                     outside_body="true" if r.get("outside") else "false", good_bacteria=str(r.get("good", 0)))
+                     outside_body="true" if r.get("outside") else "false", good_bacteria=str(r.get("good", 0)),
+                     keep_when_captured="true" if r.get("keep") else "false", silent_infection="true" if r.get("silent") else "false")
         if r["mode"] == 1:
             props.update(required_colony=str(r["colony"]))
         if r["mode"] == 2:
@@ -186,8 +208,11 @@ def generate(key):
             if any(((x - px) ** 2 + (y - py) ** 2) ** 0.5 < 46 for px, py in placed):
                 continue
             placed.append((round(x), round(y)))
+        cell_props = {k: (E(v[4:]) if str(v).startswith("EXT:") else v) for k, v in r.get("cell_props", {}).items()}
         for k, (x, y) in enumerate(placed):
-            node(f"Cell{k}", None, f"{rp}/Cells", inst=str(R["cell"]), position=V(x, y))
+            node(f"Cell{k}", None, f"{rp}/Cells", inst=str(R["cell"]), position=V(x, y), **cell_props)
+            if "healthy_stats" in cell_props:
+                node("Combatant", None, f"{rp}/Cells/Cell{k}", stats=cell_props["healthy_stats"])
     node("Gates", "Node2D", "Route")
     for i, r in enumerate(regions[:-1]):
         sx = r["x"] + r["w"] + SEP / 2
@@ -197,7 +222,8 @@ def generate(key):
     for r in regions:
         rname = r["name"].replace(" ", "")
         for j, ((cx, cy), (w, h), (fx, fy)) in enumerate(r.get("mucus", [])):
-            node(f"{rname}Mucus{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("mucus"), size=V(w, h), flow=V(fx, fy))
+            node(f"{rname}Mucus{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("mucus"), size=V(w, h), flow=V(fx, fy),
+                 **r.get("mucus_props", {}))
         for j, ((cx, cy), (w, h)) in enumerate(r.get("acid", [])):
             node(f"{rname}Acid{j}", "Area2D", "Route/Hazards", position=V(r["x"] + cx, cy), script=E("acid"), size=V(w, h), damage_per_second="1.2",
                  card_id=f'&"{r.get("acid_card", "acid")}"')

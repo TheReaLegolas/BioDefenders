@@ -16,6 +16,8 @@ signal commander_died(commander: Node)
 signal commander_respawned(commander: Node)
 ## A virus entered a healthy cell (it becomes a factory after a short delay).
 signal cell_infected(cell: Node, form: StringName)
+## An infected cell burst open, releasing a batch of `form` (malaria).
+signal cell_burst(cell: Node, form: StringName)
 ## A bacterium settled in a region and starts dividing.
 signal unit_settled(unit: Node)
 ## An infected cell (factory) was destroyed. `damage_type` says by what (usually killer_t).

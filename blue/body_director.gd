@@ -104,7 +104,8 @@ func red_presence(region: Region) -> Dictionary:
 			unit_count += 1
 	if region.contains(swarm.commander.global_position):
 		unit_count += 1
-	return {"units": unit_count, "cells": region.infected_count()}
+	var cells := 0 if region.silent_infection else region.infected_count()
+	return {"units": unit_count, "cells": cells}
 
 
 ## Antibodies are made against the antigen the body meets most (design doc 9.3).

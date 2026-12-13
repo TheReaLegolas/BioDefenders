@@ -1,0 +1,733 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://regions/route.gd" id="1"]
+[ext_resource type="Script" path="res://regions/region.gd" id="2"]
+[ext_resource type="Resource" path="res://config/global/region_rules.tres" id="3"]
+[ext_resource type="PackedScene" path="res://regions/host_cell.tscn" id="4"]
+[ext_resource type="Script" path="res://maps/test/wall.gd" id="5"]
+[ext_resource type="Script" path="res://regions/gate.gd" id="6"]
+[ext_resource type="Script" path="res://regions/mucus_zone.gd" id="7"]
+[ext_resource type="Script" path="res://regions/damage_zone.gd" id="8"]
+[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="9"]
+[ext_resource type="Resource" path="res://config/red/commander_plasmodium.tres" id="10"]
+[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="11"]
+[ext_resource type="Resource" path="res://config/red/swarm_plasmodium.tres" id="12"]
+[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="13"]
+[ext_resource type="Script" path="res://blue/body_director.gd" id="14"]
+[ext_resource type="Resource" path="res://config/blue/body_mosquito.tres" id="15"]
+[ext_resource type="PackedScene" path="res://blue/immune_unit.tscn" id="16"]
+[ext_resource type="Script" path="res://red/mutations/mutation_shop.gd" id="17"]
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="18"]
+[ext_resource type="Script" path="res://game/match_controller.gd" id="19"]
+[ext_resource type="Script" path="res://ui/teaching/teaching_director.gd" id="20"]
+[ext_resource type="Script" path="res://ui/teaching/tutorial_hints.gd" id="21"]
+[ext_resource type="Script" path="res://ui/hud/game_hud.gd" id="22"]
+[ext_resource type="Script" path="res://maps/droplet/blood_vessel.gd" id="23"]
+[ext_resource type="Resource" path="res://config/global/healthy_rbc.tres" id="24"]
+[ext_resource type="Resource" path="res://config/global/infected_rbc.tres" id="25"]
+[ext_resource type="Resource" path="res://config/red/upgrades/faster_cycle.tres" id="26"]
+
+[node name="MosquitoRoute" type="Node2D"]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Top" type="StaticBody2D" parent="Walls"]
+position = Vector2(1614.0, -16)
+script = ExtResource("5")
+size = Vector2(3292, 32)
+blocks_throws = true
+
+[node name="Bottom" type="StaticBody2D" parent="Walls"]
+position = Vector2(1614.0, 736)
+script = ExtResource("5")
+size = Vector2(3292, 32)
+blocks_throws = true
+
+[node name="Left" type="StaticBody2D" parent="Walls"]
+position = Vector2(-16, 360.0)
+script = ExtResource("5")
+size = Vector2(32, 784)
+blocks_throws = true
+
+[node name="Right" type="StaticBody2D" parent="Walls"]
+position = Vector2(3244, 360.0)
+script = ExtResource("5")
+size = Vector2(32, 784)
+blocks_throws = true
+
+[node name="Edge0Upper" type="StaticBody2D" parent="Walls"]
+position = Vector2(1032.0, 150.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge0Lower" type="StaticBody2D" parent="Walls"]
+position = Vector2(1032.0, 570.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge1Upper" type="StaticBody2D" parent="Walls"]
+position = Vector2(1996.0, 150.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge1Lower" type="StaticBody2D" parent="Walls"]
+position = Vector2(1996.0, 570.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="LiverObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(1414, 200)
+script = ExtResource("5")
+size = Vector2(60, 60)
+blocks_throws = false
+
+[node name="LiverObstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(1714, 520)
+script = ExtResource("5")
+size = Vector2(60, 60)
+blocks_throws = false
+
+[node name="RedbloodcellsObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(2428, 180)
+script = ExtResource("5")
+size = Vector2(60, 40)
+blocks_throws = false
+
+[node name="RedbloodcellsObstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(2828, 560)
+script = ExtResource("5")
+size = Vector2(60, 40)
+blocks_throws = false
+
+[node name="Route" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("1")
+route_id = &"mosquito"
+display_name = "Mosquito route (malaria)"
+
+[node name="Regions" type="Node2D" parent="Route"]
+y_sort_enabled = true
+
+[node name="Blood" type="Node2D" parent="Route/Regions"]
+position = Vector2(0, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"blood"
+display_name = "Blood"
+size = Vector2(1000, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 0
+floor_color = Color(0.72, 0.28, 0.3, 1)
+control_mode = 2
+outside_body = false
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+required_transit = 7
+exit_rect = Rect2(840, 270, 150, 180)
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Blood"]
+position = Vector2(110, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Blood"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Blood/Spawns"]
+position = Vector2(500, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Blood/Spawns"]
+position = Vector2(500, 696)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Blood"]
+y_sort_enabled = true
+
+[node name="Liver" type="Node2D" parent="Route/Regions"]
+position = Vector2(1064, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"liver"
+display_name = "Liver"
+size = Vector2(900, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 2
+floor_color = Color(0.78, 0.55, 0.45, 1)
+control_mode = 0
+outside_body = false
+good_bacteria = 0
+keep_when_captured = true
+silent_infection = true
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Liver"]
+position = Vector2(70, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Liver"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Liver/Spawns"]
+position = Vector2(500, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Liver/Spawns"]
+position = Vector2(960, 360)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Liver"]
+y_sort_enabled = true
+
+[node name="Cell0" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(183, 617)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell1" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(512, 481)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell2" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(492, 294)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell3" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(635, 412)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell4" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(675, 464)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell5" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(721, 328)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell6" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(174, 151)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Cell7" parent="Route/Regions/Liver/Cells" instance=ExtResource("4")]
+position = Vector2(629, 162)
+tissue = &"liver"
+look = 1
+incubation_override = 12.0
+
+[node name="Redbloodcells" type="Node2D" parent="Route/Regions"]
+position = Vector2(2028, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"red_blood_cells"
+display_name = "Red blood cells"
+size = Vector2(1200, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 2
+floor_color = Color(0.8, 0.42, 0.42, 1)
+control_mode = 0
+outside_body = false
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Redbloodcells"]
+position = Vector2(70, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Redbloodcells"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Redbloodcells/Spawns"]
+position = Vector2(300, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Redbloodcells/Spawns"]
+position = Vector2(900, 696)
+script = ExtResource("23")
+
+[node name="Vessel2" type="Marker2D" parent="Route/Regions/Redbloodcells/Spawns"]
+position = Vector2(1160, 360)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Redbloodcells"]
+y_sort_enabled = true
+
+[node name="Cell0" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(115, 538)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell0"]
+stats = ExtResource("24")
+
+[node name="Cell1" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(86, 589)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell1"]
+stats = ExtResource("24")
+
+[node name="Cell2" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(74, 142)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell2"]
+stats = ExtResource("24")
+
+[node name="Cell3" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1114, 228)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell3"]
+stats = ExtResource("24")
+
+[node name="Cell4" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(180, 668)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell4"]
+stats = ExtResource("24")
+
+[node name="Cell5" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1118, 605)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell5"]
+stats = ExtResource("24")
+
+[node name="Cell6" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1084, 564)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell6"]
+stats = ExtResource("24")
+
+[node name="Cell7" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1150, 468)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell7"]
+stats = ExtResource("24")
+
+[node name="Cell8" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1043, 654)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell8"]
+stats = ExtResource("24")
+
+[node name="Cell9" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(63, 455)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell9"]
+stats = ExtResource("24")
+
+[node name="Cell10" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1119, 530)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell10"]
+stats = ExtResource("24")
+
+[node name="Cell11" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(68, 638)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell11"]
+stats = ExtResource("24")
+
+[node name="Cell12" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1065, 611)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell12"]
+stats = ExtResource("24")
+
+[node name="Cell13" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1101, 166)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell13"]
+stats = ExtResource("24")
+
+[node name="Cell14" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1098, 71)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell14"]
+stats = ExtResource("24")
+
+[node name="Cell15" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1110, 303)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell15"]
+stats = ExtResource("24")
+
+[node name="Cell16" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(136, 641)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell16"]
+stats = ExtResource("24")
+
+[node name="Cell17" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(51, 83)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell17"]
+stats = ExtResource("24")
+
+[node name="Cell18" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(123, 140)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell18"]
+stats = ExtResource("24")
+
+[node name="Cell19" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(138, 84)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell19"]
+stats = ExtResource("24")
+
+[node name="Cell20" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(62, 186)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell20"]
+stats = ExtResource("24")
+
+[node name="Cell21" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1091, 662)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell21"]
+stats = ExtResource("24")
+
+[node name="Cell22" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1068, 120)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell22"]
+stats = ExtResource("24")
+
+[node name="Cell23" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1146, 140)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell23"]
+stats = ExtResource("24")
+
+[node name="Cell24" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1095, 487)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell24"]
+stats = ExtResource("24")
+
+[node name="Cell25" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1118, 406)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell25"]
+stats = ExtResource("24")
+
+[node name="Cell26" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1025, 64)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell26"]
+stats = ExtResource("24")
+
+[node name="Cell27" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(71, 501)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell27"]
+stats = ExtResource("24")
+
+[node name="Cell28" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(1149, 278)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell28"]
+stats = ExtResource("24")
+
+[node name="Cell29" parent="Route/Regions/Redbloodcells/Cells" instance=ExtResource("4")]
+position = Vector2(66, 236)
+tissue = &"rbc"
+look = 2
+incubation_override = 9.0
+regrow_override = 8.0
+healthy_stats = ExtResource("24")
+infected_stats = ExtResource("25")
+
+[node name="Combatant" parent="Route/Regions/Redbloodcells/Cells/Cell29"]
+stats = ExtResource("24")
+
+[node name="Gates" type="Node2D" parent="Route"]
+
+[node name="Gate0" type="StaticBody2D" parent="Route/Gates"]
+position = Vector2(1032.0, 360.0)
+script = ExtResource("6")
+size = Vector2(64, 120)
+from_index = 0
+
+[node name="Gate1" type="StaticBody2D" parent="Route/Gates"]
+position = Vector2(1996.0, 360.0)
+script = ExtResource("6")
+size = Vector2(64, 120)
+from_index = 1
+
+[node name="Hazards" type="Node2D" parent="Route"]
+z_index = -5
+
+[node name="BloodMucus0" type="Area2D" parent="Route/Hazards"]
+position = Vector2(300, 180)
+script = ExtResource("7")
+size = Vector2(420, 140)
+flow = Vector2(45, 0)
+card_id = &"blood_flow"
+slow = 1.0
+fill_color = Color(0.9, 0.35, 0.35, 0.25)
+line_color = Color(1, 0.75, 0.75, 0.7)
+
+[node name="BloodMucus1" type="Area2D" parent="Route/Hazards"]
+position = Vector2(300, 540)
+script = ExtResource("7")
+size = Vector2(420, 140)
+flow = Vector2(45, 0)
+card_id = &"blood_flow"
+slow = 1.0
+fill_color = Color(0.9, 0.35, 0.35, 0.25)
+line_color = Color(1, 0.75, 0.75, 0.7)
+
+[node name="BloodMucus2" type="Area2D" parent="Route/Hazards"]
+position = Vector2(640, 360)
+script = ExtResource("7")
+size = Vector2(260, 200)
+flow = Vector2(45, 0)
+card_id = &"blood_flow"
+slow = 1.0
+fill_color = Color(0.9, 0.35, 0.35, 0.25)
+line_color = Color(1, 0.75, 0.75, 0.7)
+
+[node name="RedbloodcellsMucus0" type="Area2D" parent="Route/Hazards"]
+position = Vector2(2628, 360)
+script = ExtResource("7")
+size = Vector2(1000, 120)
+flow = Vector2(25, 0)
+card_id = &"blood_flow"
+slow = 1.0
+fill_color = Color(0.9, 0.35, 0.35, 0.2)
+line_color = Color(1, 0.75, 0.75, 0.6)
+
+[node name="Commander" parent="Route" node_paths=PackedStringArray("swarm") instance=ExtResource("9")]
+position = Vector2(90, 360)
+swarm = NodePath("../../Swarm")
+
+[node name="Combatant" parent="Route/Commander"]
+stats = ExtResource("10")
+
+[node name="Swarm" type="Node" parent="." node_paths=PackedStringArray("commander", "unit_parent")]
+script = ExtResource("11")
+config = ExtResource("12")
+unit_scene = ExtResource("13")
+commander = NodePath("../Route/Commander")
+unit_parent = NodePath("../Route")
+
+[node name="Body" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "unit_parent")]
+script = ExtResource("14")
+config = ExtResource("15")
+unit_scene = ExtResource("16")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+unit_parent = NodePath("../Route")
+
+[node name="Shop" type="Node" parent="." node_paths=PackedStringArray("swarm")]
+script = ExtResource("17")
+swarm = NodePath("../Swarm")
+upgrades = Array[ExtResource("18")]([ExtResource("26")])
+
+[node name="Match" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "director", "commander")]
+script = ExtResource("19")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+director = NodePath("../Body")
+commander = NodePath("../Route/Commander")
+
+[node name="Teaching" type="Node" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("20")
+route = NodePath("../Route")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("swarm", "route", "shop", "director")]
+script = ExtResource("22")
+swarm = NodePath("../Swarm")
+route = NodePath("../Route")
+shop = NodePath("../Shop")
+director = NodePath("../Body")
+
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hud", "commander")]
+script = ExtResource("21")
+hud = NodePath("../HUD")
+commander = NodePath("../Route/Commander")

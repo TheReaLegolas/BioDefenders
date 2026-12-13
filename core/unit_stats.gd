@@ -48,6 +48,16 @@ extends Resource
 @export var toxin_radius: float = 40.0
 @export var toxin_interval: float = 1.0
 
+@export_group("Cell infection")
+## Multiplies inside host cells (all viruses; also the malaria parasite).
+@export var infects_cells: bool = false
+## Only cells of this tissue can be infected ("" = ordinary cells). E.g. liver, rbc.
+@export var cell_tissue: StringName = &""
+## What an infected cell releases (null = more of this same form).
+@export var produces: UnitStats
+## 0 = the cell keeps releasing one unit at a time. >0 = it bursts open, releasing this many at once.
+@export var burst_count: int = 0
+
 @export_group("Placeholder look")
 ## Bacteria: round cocci in clusters (staphylococcus) instead of rods.
 @export var coccus: bool = false
@@ -57,5 +67,9 @@ extends Resource
 
 
 ## The antigen antibodies match against (falls back to the form).
+func can_infect_cells() -> bool:
+	return infects_cells or microbe_type == UnitTags.MicrobeType.VIRUS
+
+
 func get_antigen() -> StringName:
 	return antigen if antigen != &"" else form

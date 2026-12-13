@@ -91,8 +91,8 @@ func evaluate() -> void:
 	# 1) Captured regions behind the front can be lost.
 	for i in front_index:
 		var region := regions[i]
-		if region.control_mode == Region.ControlMode.TRANSIT:
-			continue # a region you crossed can't be lost
+		if region.control_mode == Region.ControlMode.TRANSIT or region.keep_when_captured:
+			continue # a region you crossed (or a stage left behind) can't be lost
 		if region.control < region.rules.lose_threshold:
 			_lose_captured(i)
 			return

@@ -305,7 +305,7 @@ func _target_still_valid() -> bool:
 		return false
 	var cell := target.body as HostCell
 	if cell:
-		return cell.can_be_infected()
+		return cell.accepts(stats)
 	return UnitTags.are_hostile(team, target.team)
 
 
@@ -317,11 +317,11 @@ func _find_target() -> Combatant:
 		if d < best_distance:
 			best = candidate
 			best_distance = d
-	if stats.microbe_type == UnitTags.MicrobeType.VIRUS:
-		# Viruses can only multiply inside host cells (design doc 8.2).
+	if stats.can_infect_cells():
+		# Viruses (and malaria parasites) can only multiply inside host cells (design doc 8.2).
 		for node in get_tree().get_nodes_in_group(HostCell.GROUP):
 			var cell := node as HostCell
-			if not cell.can_be_infected():
+			if not cell.accepts(stats):
 				continue
 			var d := global_position.distance_to(cell.global_position)
 			if d < best_distance and swarm.can_reach(global_position, cell.global_position):

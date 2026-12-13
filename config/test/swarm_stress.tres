@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://core/unit_stats.gd" id="2_ext"]
 [ext_resource type="Resource" path="res://config/red/forms/virus_normal.tres" id="3_ext"]
 [ext_resource type="Resource" path="res://config/red/forms/virus_mutant.tres" id="4_ext"]
-[ext_resource type="Resource" path="res://config/red/forms/virus_latent.tres" id="5_ext"]
+[ext_resource type="Resource" path="res://config/red/forms/salmonella_flagellated.tres" id="5_ext"]
 
 [resource]
 script = ExtResource("1_script")

@@ -112,6 +112,34 @@
 		"staph": {
 			"title": "Staphylococcus",
 			"text": "Round bacteria that grow in grape-like clusters. Many people carry them on their skin harmlessly."
+		},
+		"plasmodium": {
+			"title": "Malaria parasite",
+			"text": "Plasmodium is a single-celled parasite. A mosquito bite puts it into the blood."
+		},
+		"sporozoite": {
+			"title": "Sporozoite",
+			"text": "The form a mosquito injects. It rushes through the blood to the liver."
+		},
+		"liver_stage": {
+			"title": "Liver stage",
+			"text": "Hidden inside liver cells, the parasite multiplies for about a week. No symptoms yet."
+		},
+		"merozoite": {
+			"title": "Merozoite",
+			"text": "Bursts out of the liver by the thousands and invades red blood cells."
+		},
+		"rbc_burst": {
+			"title": "Bursting red blood cells",
+			"text": "Infected red blood cells burst open together. That's when malaria fevers and chills hit."
+		},
+		"no_mhc": {
+			"title": "Hiding in red blood cells",
+			"text": "Red blood cells can't show killer T cells what's inside them. The spleen filters infected ones instead."
+		},
+		"blood_flow": {
+			"title": "Blood flow",
+			"text": "Blood carries everything along with it, fast."
 		}
 	},
 	"news": {
@@ -143,7 +171,12 @@
 		"clotting": "The cut on Ali's knee is starting to close.",
 		"captured_skin": "You slipped in before the cut sealed.",
 		"captured_subcutaneous": "Ali's knee is red, warm and swollen.",
-		"captured_lymph_node": "Ali has a skin infection: the lymph node is swollen."
+		"captured_lymph_node": "Ali has a skin infection: the lymph node is swollen.",
+		"start_mosquito": "A mosquito bit Ali at dusk.",
+		"captured_blood": "The parasites reached Ali's liver.",
+		"captured_liver": "Liver cells burst open. Ali still feels fine...",
+		"captured_red_blood_cells": "Ali has malaria: high fever, chills and sweating.",
+		"rbc_burst": "Ali has chills and a sudden fever."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -159,7 +192,8 @@
 		"acid": "Acid! Move, move!",
 		"face_touch": "Now! Into the mouth!",
 		"wash_warning": "Water incoming! Brace!",
-		"clotting": "The cut is closing! Hurry!"
+		"clotting": "The cut is closing! Hurry!",
+		"blood_flow": "Ride the current!"
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -192,6 +226,8 @@
 		"won_wound": "Ali got a skin infection: staph reached the lymph node in {days} days.",
 		"prevention_wound": "Clean cuts with water and keep them covered.",
 		"sepsis": "The bacteria got into Ali's blood. He needed a hospital right away.",
-		"sepsis_real": "Sepsis is a real emergency: an infection in the blood, and the body's reaction to it, can harm organs."
+		"sepsis_real": "Sepsis is a real emergency: an infection in the blood, and the body's reaction to it, can harm organs.",
+		"won_mosquito": "Ali got malaria: the parasite reached his red blood cells in {days} days.",
+		"prevention_mosquito": "Bed nets, repellent and covering up at dusk stop mosquito bites. Travellers can take preventive medicine."
 	}
 }

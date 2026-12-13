@@ -145,6 +145,8 @@ floor_color = Color(0.95, 0.8, 0.7, 1)
 control_mode = 2
 outside_body = false
 good_bacteria = 5
+keep_when_captured = false
+silent_infection = false
 required_transit = 10
 exit_rect = Rect2(740, 250, 150, 220)
 
@@ -182,6 +184,8 @@ floor_color = Color(0.96, 0.86, 0.6, 1)
 control_mode = 1
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 required_colony = 18
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Undertheskin"]
@@ -218,6 +222,8 @@ floor_color = Color(0.9, 0.82, 0.86, 1)
 control_mode = 1
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 required_colony = 24
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Lymphnode"]

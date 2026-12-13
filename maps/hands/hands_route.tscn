@@ -168,6 +168,8 @@ floor_color = Color(0.96, 0.84, 0.74, 1)
 control_mode = 2
 outside_body = true
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 required_transit = 8
 exit_rect = Rect2(740, 270, 150, 180)
 
@@ -197,6 +199,8 @@ floor_color = Color(0.93, 0.62, 0.64, 1)
 control_mode = 2
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 required_transit = 8
 exit_rect = Rect2(540, 280, 150, 160)
 
@@ -230,6 +234,8 @@ floor_color = Color(0.95, 0.85, 0.7, 1)
 control_mode = 2
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 required_transit = 8
 exit_rect = Rect2(740, 280, 150, 160)
 
@@ -263,6 +269,8 @@ floor_color = Color(0.93, 0.75, 0.66, 1)
 control_mode = 0
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Smallintestine"]
 position = Vector2(70, 360)

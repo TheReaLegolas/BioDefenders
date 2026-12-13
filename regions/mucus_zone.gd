@@ -13,6 +13,10 @@ extends Area2D
 @export var flow: Vector2 = Vector2(-30, 0)
 ## Speed multiplier for pathogens inside.
 @export_range(0.1, 1.0) var slow: float = 0.55
+## Card and radio line the first time the commander enters (blood flow uses its own).
+@export var card_id: StringName = &"mucus"
+@export var fill_color: Color = Color(0.78, 0.85, 0.45, 0.35)
+@export var line_color: Color = Color(0.55, 0.65, 0.25, 0.8)
 
 var _phase := 0.0
 var _announced := false
@@ -27,8 +31,8 @@ func _ready() -> void:
 		body_entered.connect(func(body: Node) -> void:
 			if body is Commander and not _announced:
 				_announced = true
-				EventBus.card_requested.emit(&"mucus")
-				EventBus.radio.emit(Texts.get_text("radio.mucus")))
+				EventBus.card_requested.emit(card_id)
+				EventBus.radio.emit(Texts.get_text("radio." + String(card_id))))
 
 
 func _rebuild() -> void:
@@ -57,8 +61,8 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var rect := Rect2(-size * 0.5, size)
-	draw_rect(rect, Color(0.78, 0.85, 0.45, 0.35))
-	draw_rect(rect, Color(0.6, 0.7, 0.3, 0.6), false, 1.0)
+	draw_rect(rect, fill_color)
+	draw_rect(rect, Color(line_color, 0.6), false, 1.0)
 	# Moving chevrons show the sweep direction.
 	if flow == Vector2.ZERO:
 		return
@@ -71,5 +75,5 @@ func _draw() -> void:
 		for cy in rows:
 			var base := rect.position + Vector2((cx + 0.5) * spacing, (cy + 0.5) * spacing)
 			var p := base + dir * (_phase - 0.5) * spacing
-			draw_line(p, p - dir * 4.0 + side * 3.0, Color(0.55, 0.65, 0.25, 0.8), 1.0)
-			draw_line(p, p - dir * 4.0 - side * 3.0, Color(0.55, 0.65, 0.25, 0.8), 1.0)
+			draw_line(p, p - dir * 4.0 + side * 3.0, line_color, 1.0)
+			draw_line(p, p - dir * 4.0 - side * 3.0, line_color, 1.0)

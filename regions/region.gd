@@ -31,6 +31,10 @@ enum ControlMode { CELLS, COLONY, TRANSIT }
 @export var required_transit: int = 10
 ## TRANSIT: the exit zone, in region coordinates.
 @export var exit_rect: Rect2 = Rect2()
+## Once captured, this region can't be lost (a stage the pathogen leaves behind, e.g. the liver).
+@export var keep_when_captured: bool = false
+## Infected cells here go unnoticed: the immune AI doesn't send waves for them (malaria liver stage).
+@export var silent_infection: bool = false
 ## Outside the body (the hand's skin surface): no immune cells come here.
 @export var outside_body: bool = false
 ## Good gut bacteria living here from the start (design doc 9.1).
@@ -99,6 +103,15 @@ func infected_count() -> int:
 	return n
 
 
+## Infected cells plus cells the pathogen has burst open (malaria).
+func taken_count() -> int:
+	var n := 0
+	for cell in cells:
+		if cell.is_taken():
+			n += 1
+	return n
+
+
 func _swarm() -> SwarmManager:
 	return get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
 
@@ -133,7 +146,7 @@ func update_control() -> float:
 	var value := 0.0
 	match control_mode:
 		ControlMode.CELLS:
-			value = 100.0 * infected_count() / required_cells()
+			value = 100.0 * taken_count() / required_cells()
 		ControlMode.COLONY:
 			value = 100.0 * colony_points() / maxi(required_colony, 1)
 		ControlMode.TRANSIT:

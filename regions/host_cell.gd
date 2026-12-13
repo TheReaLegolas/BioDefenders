@@ -11,10 +11,21 @@ extends Node2D
 const GROUP := &"host_cells"
 
 enum CellState { HEALTHY, INCUBATING, FACTORY, DEAD }
+enum Look { BODY_CELL, LIVER_CELL, RED_BLOOD_CELL }
 
 @export var healthy_stats: UnitStats
 @export var infected_stats: UnitStats
 @export var rules: RegionRules
+## Which pathogens can enter: only forms whose UnitStats.cell_tissue matches ("" = ordinary cells).
+@export var tissue: StringName = &""
+@export var look: Look = Look.BODY_CELL
+## Seconds before an infected cell starts releasing (0 = use the region rules' incubation_time).
+@export var incubation_override: float = 0.0
+## Seconds before a destroyed cell is replaced (0 = use the region rules' regrow_time).
+@export var regrow_override: float = 0.0
+
+## True while this cell is a burst-open shell the parasite has already used.
+var burst_open: bool = false
 
 var state: CellState = CellState.HEALTHY
 ## The form this cell was infected with; new units are the same form.
@@ -39,8 +50,18 @@ func can_be_infected() -> bool:
 	return state == CellState.HEALTHY
 
 
+## Can this pathogen form infect this cell right now?
+func accepts(stats: UnitStats) -> bool:
+	return can_be_infected() and stats.can_infect_cells() and stats.cell_tissue == tissue
+
+
 func is_infected() -> bool:
 	return state == CellState.INCUBATING or state == CellState.FACTORY
+
+
+## Counts toward the pathogen's control: infected, or already burst open by it.
+func is_taken() -> bool:
+	return is_infected() or (state == CellState.DEAD and burst_open)
 
 
 func infect(virus: UnitStats) -> bool:
@@ -48,7 +69,7 @@ func infect(virus: UnitStats) -> bool:
 		return false
 	virus_stats = virus
 	state = CellState.INCUBATING
-	_timer = rules.incubation_time
+	_timer = incubation_override if incubation_override > 0.0 else rules.incubation_time
 	combatant.set_stats(infected_stats)
 	combatant.team = UnitTags.Team.RED
 	EventBus.cell_infected.emit(self, virus.form)
@@ -59,6 +80,7 @@ func infect(virus: UnitStats) -> bool:
 ## Instantly back to healthy (used when the body clears a region).
 func heal() -> void:
 	state = CellState.HEALTHY
+	burst_open = false
 	virus_stats = null
 	combatant.team = UnitTags.Team.NEUTRAL
 	combatant.set_stats(healthy_stats)
@@ -92,11 +114,32 @@ func _produce() -> void:
 	var swarm := get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
 	if swarm == null:
 		return
+	var offspring := virus_stats.produces if virus_stats.produces else virus_stats
+	if virus_stats.burst_count > 0:
+		_burst(swarm, offspring)
+		return
 	var spot := global_position + Vector2.from_angle(randf() * TAU) * (combatant.stats.radius + 6.0)
-	if swarm.spawn_unit(virus_stats, spot, false) != null:
+	if swarm.spawn_unit(offspring, spot, false) != null:
 		_timer = rules.production_interval * swarm.production_interval_multiplier
 	else:
 		_timer = 1.0 # unit cap reached: try again soon
+
+
+## The cell bursts open and releases a whole batch at once (malaria: liver cells and
+## red blood cells rupture). The cell is destroyed; the body replaces it later.
+func _burst(swarm: SwarmManager, offspring: UnitStats) -> void:
+	if not swarm.is_unlocked(offspring):
+		swarm.unlock_form(offspring.form)
+	for i in virus_stats.burst_count:
+		var spot := global_position + Vector2.from_angle(TAU * i / virus_stats.burst_count) * (combatant.stats.radius + 8.0)
+		swarm.spawn_unit(offspring, spot, false)
+	EventBus.cell_burst.emit(self, offspring.form)
+	state = CellState.DEAD
+	burst_open = true
+	_timer = regrow_override if regrow_override > 0.0 else rules.regrow_time
+	combatant.team = UnitTags.Team.NEUTRAL
+	combatant.set_stats(healthy_stats)
+	queue_redraw()
 
 
 func _on_died(info: DamageInfo) -> void:
@@ -126,6 +169,11 @@ func _draw() -> void:
 			nucleus = Color(0.45, 0.38, 0.38, 0.6)
 	if _flash > 0.0:
 		body = Color.WHITE
+	if look == Look.RED_BLOOD_CELL:
+		_draw_red_blood_cell(r)
+		return
+	if look == Look.LIVER_CELL:
+		body = body.lerp(Color(0.72, 0.42, 0.3), 0.6) if state == CellState.HEALTHY else body
 	draw_set_transform(Vector2(0, 1), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2.ZERO, r, Color(0, 0, 0, 0.18))
 	draw_set_transform(Vector2.ZERO)
@@ -138,3 +186,22 @@ func _draw() -> void:
 		for i in 3:
 			var a := _pulse * 0.7 + i * TAU / 3.0
 			draw_circle(center + Vector2.from_angle(a) * r * 0.55, 1.5, Color(0.95, 0.3, 0.35))
+
+
+## Red blood cells have no nucleus: a red disc with a pale dip in the middle.
+func _draw_red_blood_cell(r: float) -> void:
+	var body := Color(0.86, 0.2, 0.22)
+	match state:
+		CellState.INCUBATING, CellState.FACTORY:
+			body = Color(0.7, 0.3, 0.55)
+		CellState.DEAD:
+			body = Color(0.6, 0.45, 0.45, 0.5)
+	if _flash > 0.0:
+		body = Color.WHITE
+	var center := Vector2(0, -r * 0.8)
+	draw_circle(center, r, body)
+	draw_circle(center, r * 0.45, body.lightened(0.25))
+	draw_arc(center, r, 0.0, TAU, 20, body.darkened(0.35), 1.0)
+	if is_infected():
+		# The parasite ring inside.
+		draw_arc(center + Vector2(r * 0.2, 0), r * 0.3, 0.0, TAU, 10, Color(0.35, 0.1, 0.45), 1.5)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CommanderStats" format=3]
+
+[ext_resource type="Script" path="res://red/commander/commander_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Plasmodium commander"
+form = &"commander"
+microbe_type = 2
+antigen = &"csp"
+max_hp = 60.0
+move_speed = 100.0
+radius = 7.0
+color = Color(0.45, 0.55, 0.9, 1)
+melee_damage = 6.0
+melee_range = 22.0
+melee_arc_degrees = 100.0
+melee_cooldown = 0.35

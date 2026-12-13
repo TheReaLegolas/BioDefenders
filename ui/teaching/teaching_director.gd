@@ -25,7 +25,8 @@ func _ready() -> void:
 		_news(Texts.get_text("news.retreat")))
 	EventBus.region_captured.connect(_on_region_captured)
 	EventBus.immune_unit_spawned.connect(_on_immune_spawned)
-	EventBus.cell_infected.connect(func(_cell: Node, _form: StringName) -> void: _card(&"infected_cell"))
+	EventBus.cell_infected.connect(_on_cell_infected)
+	EventBus.cell_burst.connect(_on_cell_burst)
 	EventBus.form_unlocked.connect(func(form: StringName) -> void:
 		if form == &"mutant":
 			_card(&"mutant"))
@@ -42,7 +43,7 @@ func _on_match_started(route_id: StringName, vaccinated: bool) -> void:
 
 
 ## Each route's microbe gets its own card on the first throw.
-const MICROBE_CARDS := {&"hands": &"norovirus", &"wound": &"staph"}
+const MICROBE_CARDS := {&"hands": &"norovirus", &"wound": &"staph", &"mosquito": &"plasmodium"}
 
 
 func _on_unit_thrown(unit: Node, form: StringName) -> void:
@@ -51,9 +52,33 @@ func _on_unit_thrown(unit: Node, form: StringName) -> void:
 	var c := Combatant.of(unit)
 	if c and c.microbe_type == UnitTags.MicrobeType.BACTERIA:
 		_card(&"bacteria")
-		_card(form) # flagellated / encapsulated / toxin / biofilm cards
-	else:
+	elif c and c.microbe_type == UnitTags.MicrobeType.VIRUS:
 		_card(&"virus")
+	if form != &"normal" and form != &"mutant":
+		_card(form) # flagellated / encapsulated / toxin / biofilm / sporozoite ...
+
+
+func _on_cell_infected(_cell: Node, form: StringName) -> void:
+	match form:
+		&"sporozoite":
+			_card(&"liver_stage")
+		&"merozoite":
+			_card(&"no_mhc")
+		_:
+			_card(&"infected_cell")
+
+
+var _last_burst_news := -100.0
+
+
+func _on_cell_burst(cell: Node, _form: StringName) -> void:
+	if (cell as HostCell).look == HostCell.Look.RED_BLOOD_CELL:
+		_card(&"rbc_burst")
+		if GameState.match_time - _last_burst_news > 25.0:
+			_last_burst_news = GameState.match_time
+			_news(Texts.get_text("news.rbc_burst"))
+	else:
+		_card(&"merozoite")
 
 
 func _on_antibiotic() -> void:

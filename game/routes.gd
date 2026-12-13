@@ -6,7 +6,7 @@ const ALL := [
 	{"id": &"food", "name": "Food (spoiled food)", "microbe": "Salmonella", "microbe_type": "bacteria", "vaccine": false, "scene": "res://maps/food/food_route.tscn"},
 	{"id": &"hands", "name": "Dirty hands", "microbe": "Norovirus", "microbe_type": "virus", "vaccine": false, "scene": "res://maps/hands/hands_route.tscn"},
 	{"id": &"wound", "name": "Wound (cut)", "microbe": "Staphylococcus", "microbe_type": "bacteria", "vaccine": false, "scene": "res://maps/wound/wound_route.tscn"},
-	{"id": &"mosquito", "name": "Mosquito bite", "microbe": "Malaria parasite", "microbe_type": "parasite", "vaccine": false, "scene": ""},
+	{"id": &"mosquito", "name": "Mosquito bite", "microbe": "Malaria parasite", "microbe_type": "parasite", "vaccine": false, "scene": "res://maps/mosquito/mosquito_route.tscn"},
 ]
 
 

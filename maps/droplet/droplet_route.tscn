@@ -149,6 +149,8 @@ floor_color = Color(0.97, 0.8, 0.78, 1)
 control_mode = 0
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Nose"]
 position = Vector2(120, 360)
@@ -216,6 +218,8 @@ floor_color = Color(0.95, 0.72, 0.72, 1)
 control_mode = 0
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Throat"]
 position = Vector2(70, 360)
@@ -305,6 +309,8 @@ floor_color = Color(0.96, 0.82, 0.86, 1)
 control_mode = 0
 outside_body = false
 good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
 
 [node name="Rally" type="Marker2D" parent="Route/Regions/Lungs"]
 position = Vector2(70, 360)
