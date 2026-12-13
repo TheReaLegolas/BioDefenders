@@ -176,6 +176,10 @@
 		"mrsa": {
 			"title": "MRSA",
 			"text": "A staph that common antibiotics can't kill. Superbugs spread where antibiotics are overused."
+		},
+		"sepsis": {
+			"title": "Sepsis",
+			"text": "When an infection gets into the blood, the whole body can overreact and organs start to fail. It's an emergency."
 		}
 	},
 	"news": {
@@ -301,5 +305,17 @@
 		"prevention_rabies": "After any animal bite, wash the wound and see a doctor the same day: rabies shots work if given early.",
 		"won_superbug": "MRSA infected Ali in {days} days, and the antibiotics didn't help.",
 		"prevention_superbug": "Only take antibiotics when a doctor prescribes them, and finish the course: overuse breeds superbugs."
+	},
+	"entry": {
+		"droplet": "A sneeze! You ride a droplet into Ali's nose.",
+		"food": "Ali takes a bite of the warm chicken sandwich...",
+		"hands": "Ali grabs the bus handrail. You hop on.",
+		"wound": "Ali falls and scrapes his knee. An opening!",
+		"mosquito": "A mosquito bites Ali. You're in his blood.",
+		"tuberculosis": "A cough on the bus. You drift into Ali's nose.",
+		"rabies": "A dog bites Ali's hand. Into the wound!",
+		"superbug": "Ali scrapes his knee. Time for a tough one.",
+		"defense_droplet": "Flu viruses landed in Ali's nose. Defend him!",
+		"defense_food": "Salmonella got past the stomach. Defend Ali's gut!"
 	}
 }

@@ -99,6 +99,7 @@ func wash() -> void:
 	_wash_left = wash_duration
 	_washed.clear()
 	EventBus.news.emit(Texts.get_text("news.wash"))
+	Sfx.play(&"wash")
 	EventBus.card_requested.emit(&"hand_washing")
 	EventBus.screen_shake.emit(3.0)
 

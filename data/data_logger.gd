@@ -124,6 +124,11 @@ func _on_match_ended(result: StringName, reason_id: StringName) -> void:
 	current.duration_seconds = snappedf(GameState.match_time, 0.1)
 	current.last_day = GameState.day
 	current.sepsis_found = result == &"sepsis"
+	if result == &"sepsis":
+		# Unlocks the "???" heart card in the encyclopedia.
+		var seen: Array = _profile().seen_cards
+		if not seen.has("sepsis"):
+			seen.append("sepsis")
 	(data.matches as Array).append(current)
 	last_match_record = false
 	if result == &"win" or result == &"sepsis":

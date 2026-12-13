@@ -4,6 +4,13 @@ extends Node
 ## awards mutation points and decides win / loss (design doc 6 and 7).
 
 const GROUP := &"match_controller"
+## Entry particle colors: droplets, food crumbs, skin flakes, blood...
+const ENTRY_TINT := {
+	&"droplet": Color(0.7, 0.85, 1.0, 0.85), &"tuberculosis": Color(0.7, 0.85, 1.0, 0.85),
+	&"food": Color(0.95, 0.8, 0.5, 0.9), &"hands": Color(0.95, 0.85, 0.7, 0.9),
+	&"wound": Color(0.85, 0.2, 0.25, 0.85), &"superbug": Color(0.85, 0.2, 0.25, 0.85),
+	&"mosquito": Color(0.75, 0.15, 0.2, 0.9), &"rabies": Color(0.85, 0.3, 0.3, 0.85),
+}
 
 @export var route: Route
 @export var swarm: SwarmManager
@@ -44,6 +51,7 @@ func _start() -> void:
 	GameState.mode = &"attack"
 	GameState.start_match(route.route_id, GameState.vaccinated)
 	swarm.spawn_starting_army()
+	EntryIntro.play(route, commander.global_position, route.route_id, ENTRY_TINT.get(route.route_id, Color(0.8, 0.9, 1.0, 0.85)))
 	EventBus.front_changed.emit(route.front_region().region_id)
 
 

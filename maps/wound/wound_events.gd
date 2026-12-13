@@ -4,7 +4,7 @@ extends Node2D
 ##              If it closes before enough bacteria got through, the infection is over.
 ##   Sepsis   - a blood vessel runs through the subcutaneous tissue. Bacteria thrown into it
 ##              enter the bloodstream; enough of them = sepsis, the secret fast finish.
-##              No written hint, and the vessel doesn't pulse (that hint is a DRAFT idea).
+##              No written hint; the vessel only pulses faintly (team-approved hint).
 
 @export var skin_index: int = 0
 ## Seconds until the cut is fully sealed.
@@ -92,7 +92,9 @@ func _draw() -> void:
 		return
 	# Plain blood vessel: part of the tissue, nothing marks it as special.
 	var rect := vessel_global_rect()
-	draw_rect(rect, Color(0.62, 0.12, 0.16, 0.55))
+	# A faint heartbeat pulse, about 70 beats a minute.
+	var beat := pow(maxf(sin(_flow * TAU * 70.0 / 60.0), 0.0), 8.0)
+	draw_rect(rect, Color(0.62, 0.12, 0.16, 0.55 + 0.12 * beat))
 	draw_line(rect.position, Vector2(rect.position.x, rect.end.y), Color(0.45, 0.08, 0.1, 0.8), 2.0)
 	draw_line(Vector2(rect.end.x, rect.position.y), rect.end, Color(0.45, 0.08, 0.1, 0.8), 2.0)
 	var y := fmod(_flow * 60.0, 24.0)

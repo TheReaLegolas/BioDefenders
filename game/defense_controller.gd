@@ -112,6 +112,9 @@ func _start() -> void:
 		_unlock(&"b_cell")
 		EventBus.news.emit(Texts.get_text("news.defense_vaccinated"))
 	EventBus.news.emit(Texts.get_text("news.defense_start_" + String(route.route_id)))
+	var key := "entry.defense_" + String(route.route_id)
+	if Texts.has(key):
+		EventBus.radio.emit(Texts.get_text(key))
 	EventBus.card_requested.emit(&"defense")
 
 

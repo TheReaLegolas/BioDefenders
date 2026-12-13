@@ -109,8 +109,15 @@ func _build_options(box: VBoxContainer) -> void:
 	tools.add_theme_constant_override("v_separation", 6)
 	tools.add_child(UiKit.button("Achievements %d/%d" % [earned, Progression.ACHIEVEMENTS.size()], _show_achievements))
 	tools.add_child(UiKit.button("Records", _show_records))
+	var cards := Encyclopedia.count_seen()
+	tools.add_child(UiKit.button("Encyclopedia %d/%d" % [cards.x, cards.y], _show_encyclopedia))
 	tools.add_child(UiKit.button("Download results", func() -> void:
 		_status.text = "Saved to " + DataLogger.download_results()))
+	var sound := UiKit.button("Sound: on" if Sfx.enabled else "Sound: off", func() -> void: pass)
+	sound.pressed.connect(func() -> void:
+		Sfx.enabled = not Sfx.enabled
+		sound.text = "Sound: on" if Sfx.enabled else "Sound: off")
+	tools.add_child(sound)
 	if not OS.has_feature("web"):
 		tools.add_child(UiKit.button("Quit", func() -> void: get_tree().quit()))
 	box.add_child(tools)
@@ -144,6 +151,12 @@ func _show_achievements() -> void:
 		var have := DataLogger.has_achievement(a.id)
 		var mark := "[x] " if have else "[  ] "
 		box.add_child(UiKit.label(mark + a.title + "  -  " + a.text, UiKit.FONT_SMALL, Color.WHITE if have else Color(1, 1, 1, 0.5)))
+	box.add_child(UiKit.button("Close", _close_popup))
+
+
+func _show_encyclopedia() -> void:
+	var box := _open_popup("Encyclopedia", 800)
+	Encyclopedia.build(box)
 	box.add_child(UiKit.button("Close", _close_popup))
 
 

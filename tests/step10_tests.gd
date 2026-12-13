@@ -10,6 +10,7 @@ static func run(t: Node) -> void:
 	await _tuberculosis(t)
 	await _rabies(t)
 	_superbug(t)
+	t.check(Sfx._streams.size() == 15, "all 15 sound effects load")
 	t.finished()
 
 
