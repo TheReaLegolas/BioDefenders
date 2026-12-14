@@ -113,6 +113,8 @@ static func run(t: Node) -> void:
 	for i in 4:
 		swarm.spawn_unit(flagellated, commander.global_position)
 	await RouteTests.frames(t, 2)
+	t.check(not commander.use_special(), "E does nothing until Biofilm is bought")
+	swarm.add_mutation(&"biofilm")
 	var count_before := swarm.units.size()
 	t.check(commander.use_special(), "E builds a biofilm in the intestine")
 	var biofilm: Unit = null
@@ -137,9 +139,31 @@ static func run(t: Node) -> void:
 	var shop: MutationShop = scene.get_node("Shop")
 	GameState.add_mutation_points(10)
 	var file_hp: float = (load("res://config/red/forms/salmonella_encapsulated.tres") as UnitStats).max_hp
+	var old_capsule := swarm.spawn_unit(encapsulated, commander.global_position + Vector2(0, 200), false)
+	var old_hp := old_capsule.combatant.hp
 	for upgrade in shop.upgrades:
 		if upgrade.id == &"thicker_capsule":
 			shop.buy(upgrade)
+	t.check(old_capsule.combatant.hp > old_hp, "thicker capsule also toughens bacteria already alive")
+
+	# Buying a new form changes 5 followers at once; after that some offspring are born as it.
+	for u in swarm.units.duplicate():
+		swarm.consume_unit(u)
+	for i in 8:
+		swarm.spawn_unit(flagellated, commander.global_position)
+	await RouteTests.frames(t, 2)
+	var toxin := swarm.slot_for_form(&"toxin")
+	for upgrade in shop.upgrades:
+		if upgrade.id == &"unlock_toxin":
+			shop.buy(upgrade)
+	var toxins := swarm.units.filter(func(u: Unit) -> bool: return u.stats == toxin).size()
+	t.check(toxins == SwarmManager.FIRST_MUTANTS, "buying toxin makers changes %d followers into them (%d)" % [SwarmManager.FIRST_MUTANTS, toxins])
+	var born := 0
+	for i in 400:
+		if swarm.offspring_form(flagellated) == toxin:
+			born += 1
+	t.check(born > 60 and born < 140, "about a quarter of new offspring are toxin makers (%d of 400)" % born)
+	t.check(swarm.offspring_form(toxin) == toxin, "toxin makers' offspring stay toxin makers")
 	t.check(encapsulated.max_hp > file_hp and is_equal_approx((load("res://config/red/forms/salmonella_encapsulated.tres") as UnitStats).max_hp, file_hp),
 		"thicker capsule upgrades this match only")
 

@@ -10,6 +10,8 @@ var _result := ""
 var _target := Vector2.ZERO
 var _retarget := 0.0
 var _stuck := 0.0
+var _whistle := 0.0
+var _fetching := false
 var _sidestep := 0.0
 var _side := 1.0
 
@@ -39,6 +41,7 @@ func _ready() -> void:
 			_swarm.recall_in_radius(_commander.global_position, 450.0)) # whistle the army on
 	EventBus.region_lost.connect(func(id: StringName) -> void: _log("LOST %s" % id))
 	EventBus.day_changed.connect(func(d: int) -> void: _log("day %d" % d))
+	EventBus.radio.connect(func(t: String) -> void: _log("radio: " + t))
 	EventBus.antibiotic_given.connect(func() -> void: _log("antibiotics given"))
 	EventBus.match_ended.connect(func(r: StringName, why: StringName) -> void:
 		_result = "%s (%s)" % [r, why]
@@ -93,7 +96,7 @@ func _physics_process(delta: float) -> void:
 	var goal := _target
 	# Not in the front region yet: walk through the passage that leads into it first.
 	var gi := _route.front_index - 1
-	if gi >= 0 and gi < _route.gates.size() and not front.contains(_commander.global_position):
+	if not _fetching and gi >= 0 and gi < _route.gates.size() and not front.contains(_commander.global_position):
 		var gate := _route.gates[gi].global_position
 		goal = gate + Vector2(160, 0) if _commander.global_position.x > gate.x - 40.0 else gate
 	var to := goal - _commander.global_position
@@ -115,19 +118,40 @@ func _physics_process(delta: float) -> void:
 	_press("move_down", maxf(move.y, 0.0))
 	_press("move_up", maxf(-move.y, 0.0))
 	# Throw at the target when it's in range.
-	if _commander.global_position.distance_to(_target) < 200.0:
-		for i in _swarm.config.form_slots.size():
+	if not _fetching and _commander.global_position.distance_to(_target) < 200.0:
+		var n := _swarm.config.form_slots.size()
+		for k in n:
+			var i := n - 1 - k if front.control_mode == Region.ControlMode.CELLS else k
 			_swarm.select_slot(i)
 			if _swarm.throw_selected(_target + Vector2(randf_range(-40, 40), randf_range(-40, 40))):
 				break
+	# Out of followers: whistle back the ones lying around nearby (not settled colonies).
+	_whistle -= delta
+	if _whistle <= 0.0:
+		_whistle = 1.5
+		var following := 0
+		for u in _swarm.units:
+			if u.state == Unit.State.FOLLOW:
+				following += 1
+		if following < 3:
+			for u in _swarm.units:
+				if u.state == Unit.State.IDLE and u.global_position.distance_to(_commander.global_position) < 260.0:
+					u.recall()
 	# Spear nearby immune cells.
 	for enemy in Combatant.find_hostiles(get_tree(), UnitTags.Team.RED):
 		if enemy.body.global_position.distance_to(_commander.global_position) < 30.0:
 			_commander.aim_direction = _commander.global_position.direction_to(enemy.body.global_position)
 			_commander.melee()
 			break
-	if front.control_mode == Region.ControlMode.COLONY:
+	if front.control_mode == Region.ControlMode.COLONY and _commander.special_unlocked():
 		_commander.use_special()
+	# Buy mutations as soon as there are points, like a player would.
+	var shop := get_tree().get_first_node_in_group(MutationShop.GROUP) as MutationShop
+	if shop:
+		for upgrade in shop.upgrades:
+			if shop.can_buy(upgrade):
+				shop.buy(upgrade)
+				_log("bought %s" % upgrade.display_name)
 
 
 func _press(action: String, strength: float) -> void:
@@ -138,9 +162,28 @@ func _press(action: String, strength: float) -> void:
 
 
 func _pick_target(front: Region) -> Vector2:
+	# No army with us: go and fetch idle units first, like a player walking back to whistle.
+	var following := 0
+	var nearest: Unit = null
+	for u in _swarm.units:
+		if u.state == Unit.State.FOLLOW:
+			following += 1
+		elif u.state == Unit.State.IDLE and (nearest == null or u.global_position.distance_to(_commander.global_position) < nearest.global_position.distance_to(_commander.global_position)):
+			nearest = u
+	if following < 3 and nearest and nearest.global_position.distance_to(_commander.global_position) > 200.0:
+		_fetching = true
+		return nearest.global_position
+	_fetching = false
 	if front.control_mode == Region.ControlMode.TRANSIT:
 		return front.global_position + front.exit_rect.get_center()
-	# Colony / cells: a random open spot in the region, away from walls.
+	if front.control_mode == Region.ControlMode.CELLS:
+		var best: HostCell = null
+		for cell in front.cells:
+			if cell.can_be_infected() and (best == null or cell.global_position.distance_to(_commander.global_position) < best.global_position.distance_to(_commander.global_position)):
+				best = cell
+		if best:
+			return best.global_position
+	# Colony: a random open spot in the region, away from walls.
 	var rect := front.get_rect().grow(-120.0)
 	for i in 20:
 		var p := Vector2(randf_range(rect.position.x, rect.end.x), randf_range(rect.position.y, rect.end.y))

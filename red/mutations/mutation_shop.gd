@@ -29,12 +29,25 @@ func buy(upgrade: MutationUpgrade) -> bool:
 	bought.append(upgrade.id)
 	match upgrade.kind:
 		MutationUpgrade.Kind.UNLOCK_FORM:
-			swarm.unlock_form(upgrade.form)
+			var stats := swarm.slot_for_form(upgrade.form)
+			var changed := swarm.add_mutation(upgrade.form)
+			if stats and stats.is_structure:
+				EventBus.radio.emit("%s unlocked: press E where bacteria settle" % upgrade.display_name)
+			elif changed > 0:
+				EventBus.radio.emit("%d of your followers became %s!" % [changed, stats.display_name])
+			else:
+				EventBus.radio.emit("New %s will be born from now on" % upgrade.display_name)
 		MutationUpgrade.Kind.FASTER_REPLICATION:
 			swarm.production_interval_multiplier *= upgrade.value
+			EventBus.radio.emit("New units now come %d%% faster" % roundi((1.0 / upgrade.value - 1.0) * 100.0))
 		MutationUpgrade.Kind.TOUGHER_FORM:
 			var stats := swarm.slot_for_form(upgrade.form)
 			if stats:
 				stats.max_hp *= upgrade.value
+				# The ones already alive get tougher too, not just the newborn.
+				for unit in swarm.units:
+					if unit.stats == stats:
+						unit.combatant.hp *= upgrade.value
+				EventBus.radio.emit("%s are now %d%% tougher" % [stats.display_name, roundi((upgrade.value - 1.0) * 100.0)])
 	EventBus.upgrade_bought.emit(upgrade.id)
 	return true

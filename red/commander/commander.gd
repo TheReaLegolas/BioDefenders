@@ -111,6 +111,9 @@ func use_special() -> bool:
 			if not defense.give_antibiotic():
 				return false
 		CommanderStats.Special.BUILD_BIOFILM:
+			if not special_unlocked():
+				EventBus.radio.emit("Unlock Biofilm in the Tab menu first")
+				return false
 			var region := swarm.route.region_at(global_position) if swarm.route else null
 			if swarm.route and (region == null or region.control_mode != Region.ControlMode.COLONY):
 				EventBus.radio.emit("Biofilms only grow where bacteria can settle!")
@@ -130,6 +133,13 @@ func use_special() -> bool:
 
 
 const NO_SPECIAL_TEXT := "No E ability for this microbe"
+
+
+## Biofilm must be bought as a mutation first; antibiotics are always there.
+func special_unlocked() -> bool:
+	if stats.special == CommanderStats.Special.BUILD_BIOFILM and stats.special_form:
+		return swarm.unlocked_forms.has(stats.special_form.form)
+	return stats.special != CommanderStats.Special.NONE
 
 
 ## Short name of the E ability for the HUD ("" when there is none).

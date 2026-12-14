@@ -70,6 +70,9 @@ func infect(virus: UnitStats) -> bool:
 	virus_stats = virus
 	state = CellState.INCUBATING
 	_timer = incubation_override if incubation_override > 0.0 else rules.incubation_time
+	var swarm := get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
+	if swarm:
+		_timer *= swarm.production_interval_multiplier # faster copying / faster cycle upgrades
 	combatant.set_stats(infected_stats)
 	combatant.team = UnitTags.Team.RED
 	EventBus.cell_infected.emit(self, virus.form)
@@ -119,7 +122,7 @@ func _produce() -> void:
 		_burst(swarm, offspring)
 		return
 	var spot := global_position + Vector2.from_angle(randf() * TAU) * (combatant.stats.radius + 6.0)
-	if swarm.spawn_unit(offspring, spot, false) != null:
+	if swarm.spawn_unit(swarm.offspring_form(offspring), spot, false) != null:
 		_timer = rules.production_interval * swarm.production_interval_multiplier
 	else:
 		_timer = 1.0 # unit cap reached: try again soon

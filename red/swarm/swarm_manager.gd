@@ -30,6 +30,12 @@ var selected_slot: int = 0
 var unlocked_forms: Array[StringName] = []
 ## Lower = faster virus production (mutation upgrade).
 var production_interval_multiplier: float = 1.0
+## Bought mutations: part of new offspring come out as these (see add_mutation).
+var _mutations: Array[UnitStats] = []
+## Share of new offspring that carry a bought mutation.
+const MUTATION_SHARE := 0.25
+## Followers that change at once when a mutation is bought.
+const FIRST_MUTANTS := 5
 ## Every form thrown, counted (for logging and the immune system's antibody choice).
 var throws_by_form: Dictionary[StringName, int] = {}
 
@@ -110,6 +116,36 @@ func consume_unit(unit: Unit) -> void:
 
 func is_unlocked(stats: UnitStats) -> bool:
 	return unlocked_forms.has(stats.form)
+
+
+## A bought mutation (design doc 8.4): a few followers change at once, and from now on a share
+## of new offspring come out as the new form. Offspring of a mutant stay mutants.
+## Returns how many followers changed. Structures (biofilm) aren't born: they unlock E instead.
+func add_mutation(form: StringName) -> int:
+	unlock_form(form)
+	var stats := slot_for_form(form)
+	if stats == null or stats.is_structure:
+		return 0
+	if not _mutations.has(stats):
+		_mutations.append(stats)
+	var changed := 0
+	for unit in _get_followers().duplicate():
+		if changed >= FIRST_MUTANTS:
+			break
+		if unit.stats == config.form_slots[0]:
+			unit.combatant.set_stats(stats)
+			unit.queue_redraw()
+			changed += 1
+	_followers_dirty = true
+	counts_changed.emit()
+	return changed
+
+
+## The form a newborn unit gets: usually its parent's, sometimes a bought mutation.
+func offspring_form(parent: UnitStats) -> UnitStats:
+	if _mutations.is_empty() or _mutations.has(parent) or parent != config.form_slots[0]:
+		return parent
+	return _mutations.pick_random() if randf() < MUTATION_SHARE else parent
 
 
 func unlock_form(form: StringName) -> void:

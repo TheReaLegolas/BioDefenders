@@ -226,7 +226,7 @@ func _update_settled(delta: float) -> void:
 		if swarm.can_reach(global_position, spot):
 			# A taken region with a big enough colony sends its new bacteria on to the army,
 			# so the colony doesn't fill the whole army and leave nothing to spread further.
-			swarm.spawn_unit(stats, spot, _colony_is_full())
+			swarm.spawn_unit(swarm.offspring_form(stats), spot, _colony_is_full())
 
 
 func _update_toxin(delta: float) -> void:

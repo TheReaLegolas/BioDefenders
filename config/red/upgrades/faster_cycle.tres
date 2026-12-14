@@ -9,4 +9,4 @@ display_name = "Faster cycle"
 description = "Infected cells burst open sooner."
 cost = 5
 kind = 1
-value = 0.75
+value = 0.6

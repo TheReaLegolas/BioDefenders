@@ -9,4 +9,4 @@ display_name = "Faster division"
 description = "Settled bacteria divide sooner."
 cost = 5
 kind = 1
-value = 0.75
+value = 0.6

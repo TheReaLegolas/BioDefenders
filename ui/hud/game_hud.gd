@@ -241,6 +241,8 @@ func _special_line() -> String:
 	if commander == null or commander.special_name() == "":
 		return ""
 	var state := "ready" if commander.special_cooldown <= 0.0 else "%d s" % ceili(commander.special_cooldown)
+	if not commander.special_unlocked():
+		state = "locked (Tab)"
 	return "[E] %s: %s\n" % [commander.special_name(), state]
 
 
