@@ -362,7 +362,7 @@ func _refresh_tab() -> void:
 	if shop:
 		var sorted := shop.upgrades.duplicate()
 		sorted.sort_custom(func(x: MutationUpgrade, y: MutationUpgrade) -> bool: return x.tier < y.tier)
-		var is_tree := sorted.size() > 0 and sorted[-1].tier > 1
+		var is_tree: bool = sorted.size() > 0 and (sorted[-1] as MutationUpgrade).tier > 1
 		var row := 0
 		for upgrade: MutationUpgrade in sorted:
 			if is_tree and upgrade.tier != row:
