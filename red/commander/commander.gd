@@ -92,22 +92,32 @@ func _physics_process(delta: float) -> void:
 
 
 ## E: the microbe's special ability (design doc 8.5). Returns true if it happened.
+## Every way E can fail says why on the radio, so the key never seems dead.
 func use_special() -> bool:
-	if special_cooldown > 0.0 or stats.special == CommanderStats.Special.NONE:
+	if stats.special == CommanderStats.Special.NONE:
+		EventBus.radio.emit(NO_SPECIAL_TEXT)
+		return false
+	if special_cooldown > 0.0:
+		EventBus.radio.emit("%s ready in %d s" % [special_name(), ceili(special_cooldown)])
 		return false
 	match stats.special:
 		CommanderStats.Special.GIVE_ANTIBIOTIC:
 			var defense := get_tree().get_first_node_in_group(DefenseController.GROUP) as DefenseController
-			if defense == null or not defense.give_antibiotic():
+			if defense == null:
+				return false
+			if defense.antibiotic_active():
+				EventBus.radio.emit("Antibiotics are still working!")
+				return false
+			if not defense.give_antibiotic():
 				return false
 		CommanderStats.Special.BUILD_BIOFILM:
-			var helpers := swarm.take_followers(stats.special_unit_cost)
-			if helpers.size() < stats.special_unit_cost:
-				EventBus.radio.emit("Not enough bacteria for a biofilm!")
-				return false
 			var region := swarm.route.region_at(global_position) if swarm.route else null
 			if swarm.route and (region == null or region.control_mode != Region.ControlMode.COLONY):
-				EventBus.radio.emit("Can't build a biofilm here!")
+				EventBus.radio.emit("Biofilms only grow where bacteria can settle!")
+				return false
+			var helpers := swarm.take_followers(stats.special_unit_cost)
+			if helpers.size() < stats.special_unit_cost:
+				EventBus.radio.emit("A biofilm needs %d bacteria following you!" % stats.special_unit_cost)
 				return false
 			for unit in helpers:
 				swarm.consume_unit(unit)
@@ -117,6 +127,19 @@ func use_special() -> bool:
 				EventBus.card_requested.emit(&"biofilm")
 	special_cooldown = stats.special_cooldown
 	return true
+
+
+const NO_SPECIAL_TEXT := "No E ability for this microbe"
+
+
+## Short name of the E ability for the HUD ("" when there is none).
+func special_name() -> String:
+	match stats.special:
+		CommanderStats.Special.BUILD_BIOFILM:
+			return "Biofilm"
+		CommanderStats.Special.GIVE_ANTIBIOTIC:
+			return "Antibiotics"
+	return ""
 
 
 ## Spear swing toward the aim direction. Returns how many targets were hit.

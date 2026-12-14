@@ -122,7 +122,16 @@ static func run(t: Node) -> void:
 	t.check(biofilm != null and biofilm.state == Unit.State.SETTLED and swarm.units.size() == count_before - 2,
 		"the biofilm is settled and used up three followers")
 	t.check(biofilm != null and float(biofilm.stats.resistances.get(DamageType.ANTIBIOTIC, 1.0)) < 1.0, "biofilm resists antibiotics")
+	var radio: Array[String] = []
+	var on_radio := func(text: String) -> void: radio.append(text)
+	EventBus.radio.connect(on_radio)
 	t.check(not commander.use_special(), "E has a cooldown")
+	t.check(not radio.is_empty() and radio[-1].begins_with("Biofilm ready in"), "E on cooldown says when it's ready")
+	commander.special_cooldown = 0.0
+	commander.teleport(small.global_position + Vector2(-400, 360)) # back in the stomach
+	await RouteTests.frames(t, 2)
+	t.check(not commander.use_special() and radio[-1].begins_with("Biofilms only grow"), "E where bacteria can't settle says why")
+	EventBus.radio.disconnect(on_radio)
 
 	# Mutation: thicker capsule changes this match's copy, not the saved file.
 	var shop: MutationShop = scene.get_node("Shop")

@@ -231,8 +231,17 @@ func _update_info() -> void:
 	var fever := "   FEVER" if GameState.red_speed_multiplier < 1.0 else ""
 	var minutes := int(GameState.match_time) / 60
 	var seconds := int(GameState.match_time) % 60
-	_info_label.text = "Day %d%s   %d:%02d\nMutation points: %d  [Tab]\n%d FPS" % [
-		GameState.day, fever, minutes, seconds, GameState.mutation_points, Engine.get_frames_per_second()]
+	_info_label.text = "Day %d%s   %d:%02d\nMutation points: %d  [Tab]\n%s%d FPS" % [
+		GameState.day, fever, minutes, seconds, GameState.mutation_points, _special_line(), Engine.get_frames_per_second()]
+
+
+## "[E] Biofilm: ready" (or seconds left); empty for microbes without an E ability.
+func _special_line() -> String:
+	var commander := swarm.commander
+	if commander == null or commander.special_name() == "":
+		return ""
+	var state := "ready" if commander.special_cooldown <= 0.0 else "%d s" % ceili(commander.special_cooldown)
+	return "[E] %s: %s\n" % [commander.special_name(), state]
 
 
 ## One short line saying what the front region needs, with a live count (attack mode).
