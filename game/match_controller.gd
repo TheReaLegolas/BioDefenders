@@ -120,6 +120,22 @@ func _on_all_captured() -> void:
 
 func _on_region_captured(_region_id: StringName) -> void:
 	GameState.add_mutation_points(points_per_capture)
+	_move_up_idle.call_deferred() # after the route has moved its front on
+
+
+## Long organ maps: viruses idle in areas already taken march up to the new front, so the
+## army isn't left behind several doors back. (Settled colonies stay; only on maps with acts.)
+func _move_up_idle() -> void:
+	var front := route.front_region()
+	if acts == null or not acts.has_acts() or front == null:
+		return
+	var rally := front.rally_point()
+	for unit in swarm.units:
+		if unit.state != Unit.State.IDLE:
+			continue
+		var here := route.region_at(unit.global_position)
+		if here and here.state == Region.State.CAPTURED:
+			unit.march_to(rally)
 
 
 # --- Commander ------------------------------------------------------------------

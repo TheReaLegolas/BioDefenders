@@ -37,13 +37,25 @@ static func run(t: Node) -> void:
 			if not region.contains(c.global_position):
 				cells_inside = false
 	t.check(cells_inside, "every cell sits inside its own body area")
+	var on_obstacle := 0
+	for o in (load("res://maps/droplet/flu_layout.gd").build().obstacles as Array):
+		var rect: Rect2 = (o.rect as Rect2).grow(18.0)
+		for region in route.regions:
+			for c in region.cells:
+				if rect.has_point(c.global_position):
+					on_obstacle += 1
+	t.check(on_obstacle == 0, "no cell sits on a nose hair, ridge or vocal fold (%d do)" % on_obstacle)
 	t.check(not route.gates[0].is_open, "the way into the nasal cavity starts closed")
 	var in_nose := 0
 	for u in director.units:
 		if nose.contains(u.global_position):
 			in_nose += 1
-	t.check(in_nose == 1 and director.units.size() == 14, "resident macrophages: 1 in the nostril (first enemy alone), 14 in all (%d)" % director.units.size())
+	t.check(in_nose == 1 and director.units.size() == 18, "resident macrophages: 1 in the nostril (first enemy alone), 18 in all (%d)" % director.units.size())
 	t.check(swarm.is_unlocked(VIRUS) and not swarm.is_unlocked(swarm.config.form_slots[1]), "normal virus unlocked, mutant locked")
+
+	# The structural checks below infect many cells at once; interferon warnings (FluTests)
+	# would refuse neighbors, so switch them off here as the NS1 mutation does.
+	swarm.blocks_alerts = true
 
 	# A virus unit next to a healthy cell enters it.
 	var cell: HostCell = nose.cells[0]
@@ -55,10 +67,6 @@ static func run(t: Node) -> void:
 	t.check(cell.combatant.team == UnitTags.Team.RED, "infected cell is on the red team")
 	t.check(not cell.combatant.can_be_hurt_by(DamageType.PHAGOCYTOSIS), "macrophages can't hurt an infected cell")
 	t.check(cell.combatant.can_be_hurt_by(DamageType.KILLER_T), "killer T cells can")
-
-	# The structural checks below infect many cells at once; interferon warnings (FluTests)
-	# would refuse neighbors, so switch them off here as the NS1 mutation does.
-	swarm.blocks_alerts = true
 
 	# Factory production.
 	cell.state = HostCell.CellState.FACTORY
@@ -99,8 +107,9 @@ static func run(t: Node) -> void:
 	route.evaluate()
 	t.check(throat.state == Region.State.CONTESTED, "foothold makes the throat contested")
 	var far_unit := swarm.spawn_unit(VIRUS, throat.rally_point() + Vector2(100, 0), false)
-	for i in 3:
-		throat.cells[i].heal()
+	for c in throat.cells: # all of them: viruses marching up may have infected others too
+		if c.is_infected():
+			c.heal()
 	for i in nose.cells.size():
 		if not nose.cells[i].is_infected() and nose.cells[i].state != HostCell.CellState.DEAD:
 			nose.cells[i].infect(VIRUS) # keep the nose safely held

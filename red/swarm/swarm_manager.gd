@@ -189,10 +189,18 @@ func can_reach(a: Vector2, b: Vector2) -> bool:
 
 
 ## Where a unit at `from` should walk to reach `goal`: the goal itself if it is in sight,
-## otherwise the newest point of the commander's trail that is in sight.
+## otherwise the next corner of the navigation mesh path (organ maps), otherwise the newest
+## point of the commander's trail that is in sight.
 func find_waypoint(from: Vector2, goal: Vector2) -> Vector2:
 	if can_reach(from, goal):
 		return Vector2.INF
+	# Organ maps carry a navigation mesh: follow it around ridges and through open doors.
+	var map := get_viewport().world_2d.navigation_map
+	if NavigationServer2D.map_get_iteration_id(map) > 0:
+		var path := NavigationServer2D.map_get_path(map, from, goal, true)
+		for point in path:
+			if point.distance_to(from) > 6.0:
+				return point
 	var i := _trail.size() - 1
 	while i >= 0:
 		if can_reach(from, _trail[i]):

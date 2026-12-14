@@ -27,6 +27,10 @@ func _ready() -> void:
 			path = arg.trim_prefix("--scene=")
 		elif arg.begins_with("--speed="):
 			speed = float(arg.trim_prefix("--speed="))
+		elif arg.begins_with("--minutes="):
+			GIVE_UP = float(arg.trim_prefix("--minutes=")) * 60.0
+		elif arg == "--report":
+			_report = true
 	Engine.time_scale = speed
 	Engine.physics_ticks_per_second = 60
 	var scene: Node = load(path).instantiate()
@@ -39,6 +43,10 @@ func _ready() -> void:
 		_log("captured %s, army %d" % [id, _swarm.units.size()])
 		if _route.region_by_id(id).control_mode == Region.ControlMode.TRANSIT:
 			_swarm.recall_in_radius(_commander.global_position, 450.0)) # whistle the army on
+	EventBus.act_started.connect(func(act: int) -> void:
+		_act_starts.append(GameState.match_time)
+		_log("ACT %d" % act))
+	EventBus.cough.connect(func(id: StringName) -> void: _log("cough in %s" % id))
 	EventBus.region_lost.connect(func(id: StringName) -> void: _log("LOST %s" % id))
 	EventBus.day_changed.connect(func(d: int) -> void: _log("day %d" % d))
 	EventBus.radio.connect(func(t: String) -> void: _log("radio: " + t))
@@ -49,6 +57,18 @@ func _ready() -> void:
 
 
 var _status_timer := 0.0
+var _report := false
+var _act_starts: Array[float] = [0.0]
+var GIVE_UP := 45.0 * 60.0
+
+
+## Minutes spent in each act (with --report).
+func _print_report() -> void:
+	var ends := _act_starts.slice(1)
+	ends.append(GameState.match_time)
+	for i in _act_starts.size():
+		print("REPORT act %d: %.1f min" % [i + 1, (ends[i] - _act_starts[i]) / 60.0])
+	print("REPORT total: %.1f min, %s" % [GameState.match_time / 60.0, _result if _result != "" else "gave up"])
 
 
 func _status() -> String:
@@ -62,7 +82,26 @@ func _status() -> String:
 	var parts: PackedStringArray = []
 	for r in _route.regions:
 		parts.append("%s %d%%" % [r.region_id, int(r.control)])
-	return "army %d (following %d, settled %d) | %s" % [_swarm.units.size(), followers, settled, ", ".join(parts)]
+	var front := _route.front_region()
+	var cells := ""
+	if front:
+		var n := {"healthy": 0, "warned": 0, "infected": 0, "dead": 0}
+		for c in front.cells:
+			if c.is_infected(): n.infected += 1
+			elif c.state == HostCell.CellState.DEAD: n.dead += 1
+			elif c.is_alerted(): n.warned += 1
+			else: n.healthy += 1
+		cells = " | front %s cells %s, commander %s" % [front.region_id, n, _commander.global_position.round()]
+		var states := {}
+		var inside := 0
+		for u in _swarm.units:
+			states[Unit.State.keys()[u.state]] = states.get(Unit.State.keys()[u.state], 0) + 1
+			if front.contains(u.global_position):
+				inside += 1
+		cells += " states %s, in front %d" % [states, inside]
+		if front.control_mode == Region.ControlMode.TRANSIT:
+			cells += ", at exit %d/%d" % [front.units_at_exit(), front.required_transit]
+	return "army %d (following %d, settled %d) | %s%s" % [_swarm.units.size(), followers, settled, ", ".join(parts), cells]
 
 
 func _log(text: String) -> void:
@@ -72,9 +111,11 @@ func _log(text: String) -> void:
 func _physics_process(delta: float) -> void:
 	if _route == null:
 		return
-	if _result != "" or GameState.match_time > 900.0:
+	if _result != "" or GameState.match_time > GIVE_UP:
 		if _result == "":
-			_log("gave up after 15 minutes, army %d" % _swarm.units.size())
+			_log("gave up after 45 minutes, army %d" % _swarm.units.size())
+		if _report:
+			_print_report()
 		for a in ["move_left", "move_right", "move_up", "move_down"]:
 			Input.action_release(a)
 		Engine.time_scale = 1.0
@@ -83,7 +124,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_status_timer -= delta
 	if _status_timer <= 0.0:
-		_status_timer = 20.0
+		_status_timer = 60.0
 		_log(_status())
 	var front := _route.front_region()
 	if front == null:
@@ -95,10 +136,17 @@ func _physics_process(delta: float) -> void:
 	# Walk toward the target, stop a little before it.
 	var goal := _target
 	# Not in the front region yet: walk through the passage that leads into it first.
-	var gi := _route.front_index - 1
-	if not _fetching and gi >= 0 and gi < _route.gates.size() and not front.contains(_commander.global_position):
-		var gate := _route.gates[gi].global_position
-		goal = gate + Vector2(160, 0) if _commander.global_position.x > gate.x - 40.0 else gate
+	if not _fetching and not front.contains(_commander.global_position):
+		# The nearest open door out of the area before the front; once at it, step on through
+		# toward the front's rally point (doors face any way on organ maps).
+		var best := INF
+		for g in _route.gates:
+			var d := _commander.global_position.distance_to(g.global_position)
+			if g.from_index == _route.front_index - 1 and g.is_open and d < best:
+				best = d
+				goal = g.global_position
+		if best < 60.0:
+			goal += (front.rally_point() - goal).normalized() * 160.0
 	var to := goal - _commander.global_position
 	var move := to.normalized() if to.length() > (110.0 if goal == _target else 8.0) else Vector2.ZERO
 	# Stuck on a wall: step sideways for a moment.
@@ -133,9 +181,10 @@ func _physics_process(delta: float) -> void:
 		for u in _swarm.units:
 			if u.state == Unit.State.FOLLOW:
 				following += 1
-		if following < 3:
+		var gathering := front.control_mode == Region.ControlMode.TRANSIT and following < front.required_transit + 4
+		if following < 3 or gathering:
 			for u in _swarm.units:
-				if u.state == Unit.State.IDLE and u.global_position.distance_to(_commander.global_position) < 260.0:
+				if u.state == Unit.State.IDLE and u.global_position.distance_to(_commander.global_position) < 260.0 and not _at_exit(front, u):
 					u.recall()
 	# Spear nearby immune cells.
 	for enemy in Combatant.find_hostiles(get_tree(), UnitTags.Team.RED):
@@ -152,6 +201,10 @@ func _physics_process(delta: float) -> void:
 			if shop.can_buy(upgrade):
 				shop.buy(upgrade)
 				_log("bought %s" % upgrade.display_name)
+
+
+func _at_exit(front: Region, u: Unit) -> bool:
+	return front.control_mode == Region.ControlMode.TRANSIT and Rect2(front.global_position + front.exit_rect.position, front.exit_rect.size).has_point(u.global_position)
 
 
 func _press(action: String, strength: float) -> void:
@@ -173,6 +226,15 @@ func _pick_target(front: Region) -> Vector2:
 	if following < 3 and nearest and nearest.global_position.distance_to(_commander.global_position) > 200.0:
 		_fetching = true
 		return nearest.global_position
+	# Crossing areas: gather a crowd first (idle units not already at the finish), then lead it.
+	if front.control_mode == Region.ControlMode.TRANSIT and following < front.required_transit + 4:
+		var far: Unit = null
+		for u in _swarm.units:
+			if u.state == Unit.State.IDLE and not _at_exit(front, u) and (far == null or u.global_position.distance_to(_commander.global_position) < far.global_position.distance_to(_commander.global_position)):
+				far = u
+		if far:
+			_fetching = true
+			return far.global_position
 	_fetching = false
 	if front.control_mode == Region.ControlMode.TRANSIT:
 		return front.global_position + front.exit_rect.get_center()

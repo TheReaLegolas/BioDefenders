@@ -17,6 +17,7 @@ static func run(t: Node) -> void:
 	await _interferon(t, scene, swarm)
 	_irritation(t, director, route)
 	await _escalator(t, scene, swarm)
+	await _paths(t, scene, swarm, route)
 	GameState.end_match(&"loss", &"gave_up")
 	t.get_tree().paused = false
 	scene.queue_free()
@@ -75,3 +76,27 @@ static func _escalator(t: Node, scene: Node, swarm: SwarmManager) -> void:
 	t.check(unit.global_position.y > y_before, "with neuraminidase the escalator carries you less far")
 	swarm.mucus_multiplier = 1.0
 	belt.queue_free()
+
+
+## Organ maps wind: units find their way around ridges and through doors, and when an area
+## falls, the viruses idle behind march up to the new front.
+static func _paths(t: Node, scene: Node, swarm: SwarmManager, route: Route) -> void:
+	await RouteTests.frames(t, 2)
+	var from := Vector2(1300, 360) # nasal cavity, between the top and middle ridges
+	var goal := Vector2(1300, 540) # same cavity, below the middle ridge
+	t.check(not swarm.can_reach(from, goal), "a ridge blocks the straight line")
+	var wp := swarm.find_waypoint(from, goal)
+	t.check(wp != Vector2.INF and swarm.can_reach(from, wp), "a unit gets a reachable waypoint around the ridge")
+	var nose := route.regions[0]
+	var unit := swarm.spawn_unit(VIRUS, Vector2(600, 300), false) # in the nostril, away from the commander
+	unit.recall() # placed units start following: make it an idle one left behind
+	unit._set_state(Unit.State.IDLE)
+	swarm.blocks_alerts = true # interferon would refuse the neighbors (checked above)
+	for c in nose.cells:
+		c.infect(VIRUS)
+	route.evaluate()
+	swarm.blocks_alerts = false
+	await RouteTests.frames(t, 1)
+	t.check(unit.state == Unit.State.MARCHING and unit._march_target.distance_to(route.front_region().rally_point()) < 1.0,
+		"taking an area sends the viruses idle behind marching to the new front")
+	unit.queue_free()

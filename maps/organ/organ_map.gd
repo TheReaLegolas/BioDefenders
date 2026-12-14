@@ -43,12 +43,15 @@ func _ready() -> void:
 	var wall := OrganWall.new()
 	walls.add_child(wall)
 	wall.boundary = data.boundary if data.has("boundary") else outer_boundary(data.get("areas", []))
+	_blocked.clear()
 	for o in data.get("obstacles", []):
+		_blocked.append(o.rect)
 		var block := Wall.new()
 		block.position = (o.rect as Rect2).get_center()
 		block.size = (o.rect as Rect2).size
 		block.blocks_throws = o.get("blocks_throws", false)
 		walls.add_child(block)
+	_build_navigation(wall.boundary)
 
 	for area in data.get("areas", []):
 		regions.add_child(_build_area(area))
@@ -80,6 +83,28 @@ func _child_of(parent: Node, child_name: String) -> Node2D:
 	var node := parent.get_node_or_null(child_name) as Node2D
 	assert(node != null, "OrganMap: the Route needs an empty %s node" % child_name)
 	return node
+
+
+var _blocked: Array[Rect2] = []
+
+## How far paths keep from walls (about a unit's radius).
+const NAV_AGENT_RADIUS := 8.0
+
+
+## A navigation mesh over the whole organ (walls and ridges cut out), so units can find their
+## way through winding passages. Doors are left out: units only march where doors are open.
+func _build_navigation(boundary: PackedVector2Array) -> void:
+	var nav := NavigationPolygon.new()
+	nav.agent_radius = NAV_AGENT_RADIUS
+	var source := NavigationMeshSourceGeometryData2D.new()
+	source.add_traversable_outline(boundary)
+	for r in _blocked:
+		source.add_obstruction_outline(PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]))
+	NavigationServer2D.bake_from_source_geometry_data(nav, source)
+	var region := NavigationRegion2D.new()
+	region.name = "Navigation"
+	region.navigation_polygon = nav
+	add_child(region)
 
 
 func _build_area(area: Dictionary) -> Region:
@@ -125,7 +150,7 @@ func _build_area(area: Dictionary) -> Region:
 	cells.name = "Cells"
 	cells.y_sort_enabled = true
 	region.add_child(cells)
-	for p in _cell_spots(area.outline, area.get("cells", 0), hash(area.id)):
+	for p in _cell_spots(area.outline, area.get("cells", 0), hash(area.id), _blocked):
 		var cell := HOST_CELL.instantiate()
 		cell.rules = region.rules
 		cell.position = p
@@ -134,7 +159,11 @@ func _build_area(area: Dictionary) -> Region:
 
 
 ## Spread-out spots inside an outline (same every time for an area: seeded by its id).
-static func _cell_spots(outline: PackedVector2Array, count: int, seed_value: int) -> Array[Vector2]:
+## Cells keep this far from walls inside an area (nose hairs, ridges), so units can reach them.
+const OBSTACLE_MARGIN := 24.0
+
+
+static func _cell_spots(outline: PackedVector2Array, count: int, seed_value: int, blocked: Array[Rect2] = []) -> Array[Vector2]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var box := _bounds(outline)
@@ -144,6 +173,8 @@ static func _cell_spots(outline: PackedVector2Array, count: int, seed_value: int
 		tries += 1
 		var p := Vector2(rng.randf_range(box.position.x, box.end.x), rng.randf_range(box.position.y, box.end.y))
 		if not Geometry2D.is_point_in_polygon(p, outline) or _edge_distance(p, outline) < CELL_MARGIN:
+			continue
+		if blocked.any(func(r: Rect2) -> bool: return r.grow(OBSTACLE_MARGIN).has_point(p)):
 			continue
 		var crowded := false
 		for s in spots:
