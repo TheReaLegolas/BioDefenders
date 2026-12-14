@@ -69,6 +69,22 @@ static func run(t: Node) -> void:
 		var before := swarm.units.size()
 		await RouteTests.frames(t, 2)
 		t.check(swarm.units.size() == before + 1, "a settled bacterium divides in two")
+		t.check(swarm.units[-1].state != Unit.State.FOLLOW, "while the region isn't taken, new bacteria stay in the colony")
+		# A taken region with a big colony sends new bacteria on to the army instead
+		# (otherwise the colony fills the whole army and nothing is left to move on with).
+		small.state = Region.State.CAPTURED
+		var extra: Array[Unit] = []
+		for i in int(ceil(small.required_colony * Unit.COLONY_SPARE)):
+			var u := swarm.spawn_unit(flagellated, settler.global_position + Vector2(randf_range(-30, 30), randf_range(-30, 30)), false)
+			u.settle_now()
+			extra.append(u)
+		settler._division_timer = 0.0
+		await RouteTests.frames(t, 2)
+		t.check(swarm.units[-1].state == Unit.State.FOLLOW, "a full colony in a taken region sends new bacteria to the army")
+		for u in extra:
+			swarm.consume_unit(u)
+		swarm.consume_unit(swarm.units[-1])
+		small.state = Region.State.ENEMY
 	t.check(small.colony_points() >= 1, "settled bacteria count toward control")
 
 	# Good bacteria take up space: no settling right next to them.

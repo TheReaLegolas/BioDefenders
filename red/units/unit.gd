@@ -16,6 +16,8 @@ signal died(unit: Unit)
 enum State { FOLLOW, THROWN, IDLE, ATTACKING, RETURNING, SETTLED, MARCHING }
 
 const PATH_CHECK_INTERVAL := 0.25
+## A taken colony keeps this many times what it needs; past that, new bacteria join the army.
+const COLONY_SPARE := 1.5
 ## Bacteria can't settle closer than this to good gut bacteria.
 const GOOD_BACTERIA_SPACE := 30.0
 
@@ -222,7 +224,9 @@ func _update_settled(delta: float) -> void:
 		# Binary fission: one bacterium becomes two.
 		var spot := global_position + Vector2.from_angle(randf() * TAU) * (stats.radius * 2.0 + 4.0)
 		if swarm.can_reach(global_position, spot):
-			swarm.spawn_unit(stats, spot, false)
+			# A taken region with a big enough colony sends its new bacteria on to the army,
+			# so the colony doesn't fill the whole army and leave nothing to spread further.
+			swarm.spawn_unit(stats, spot, _colony_is_full())
 
 
 func _update_toxin(delta: float) -> void:
@@ -235,6 +239,14 @@ func _update_toxin(delta: float) -> void:
 		if enemy.body.global_position.distance_squared_to(global_position) <= radius_sq:
 			Damage.apply(enemy, DamageInfo.create(stats.toxin_damage, DamageType.TOXIN, self))
 
+
+## True when this bacterium sits in a taken region whose colony is well past what it needs.
+func _colony_is_full() -> bool:
+	if swarm.route == null:
+		return false
+	var region := swarm.route.region_at(global_position)
+	return region != null and region.state == Region.State.CAPTURED \
+			and region.colony_points() >= region.required_colony * COLONY_SPARE
 
 ## Bacteria only settle where they can really live (a colony region) and not on top of
 ## good gut bacteria, which already hold the space (design doc 9.1).

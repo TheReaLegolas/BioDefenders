@@ -19,6 +19,7 @@ const RADIO_TIME := 2.2
 
 var _forms_label: Label
 var _info_label: Label
+var _goal_label: Label
 var _radio_label: Label
 var _banner_label: Label
 var _hint_label: Label
@@ -105,6 +106,14 @@ func _build() -> void:
 	bar.offset_top = 4
 	root.add_child(bar)
 
+	_goal_label = UiKit.label("", UiKit.FONT_SMALL, Color(1.0, 0.95, 0.75))
+	_goal_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal_label.offset_left = -300
+	_goal_label.offset_right = 300
+	_goal_label.offset_top = 38
+	root.add_child(_goal_label)
+
 	_forms_label = UiKit.label("", UiKit.FONT_SMALL)
 	_forms_label.position = Vector2(10, 46)
 	root.add_child(_forms_label)
@@ -122,7 +131,7 @@ func _build() -> void:
 	_radio_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_radio_label.offset_left = -250
 	_radio_label.offset_right = 250
-	_radio_label.offset_top = 48
+	_radio_label.offset_top = 62
 	_radio_label.modulate.a = 0.0
 	root.add_child(_radio_label)
 
@@ -218,11 +227,36 @@ func _update_info() -> void:
 	if defense:
 		_update_defense_info(defense)
 		return
+	_goal_label.text = goal_text()
 	var fever := "   FEVER" if GameState.red_speed_multiplier < 1.0 else ""
 	var minutes := int(GameState.match_time) / 60
 	var seconds := int(GameState.match_time) % 60
 	_info_label.text = "Day %d%s   %d:%02d\nMutation points: %d  [Tab]\n%d FPS" % [
 		GameState.day, fever, minutes, seconds, GameState.mutation_points, Engine.get_frames_per_second()]
+
+
+## One short line saying what the front region needs, with a live count (attack mode).
+func goal_text() -> String:
+	var front := route.front_region() if route else null
+	if front == null or not swarm.is_pathogen:
+		return ""
+	var free := 0 # bacteria not stuck in a colony (following, thrown, waiting)
+	for unit in swarm.units:
+		if unit.state != Unit.State.SETTLED:
+			free += 1
+	match front.control_mode:
+		Region.ControlMode.TRANSIT:
+			if not front.exit_open:
+				return "Goal: wait at the marked exit until it opens"
+			return "Goal: get %d into the marked exit   %d / %d" % [
+				front.required_transit, front.units_at_exit(), front.required_transit]
+		Region.ControlMode.COLONY:
+			var text := "Goal: throw bacteria here and leave them to settle   colony %d / %d" % [
+				front.colony_points(), front.required_colony]
+			if free == 0:
+				text += "\nNo free bacteria: hold right click to whistle some back"
+			return text
+	return "Goal: infect cells here   %d / %d" % [front.taken_count(), front.required_cells()]
 
 
 func _update_defense_info(defense: DefenseController) -> void:
