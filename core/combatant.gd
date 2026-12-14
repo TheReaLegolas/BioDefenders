@@ -102,6 +102,7 @@ func take_damage(info: DamageInfo) -> float:
 	var amount := info.amount * float(stats.resistances.get(info.type, 1.0))
 	if info.type == DamageType.ANTIBODY and info.target_form != antigen:
 		amount *= info.mismatch_multiplier
+	amount *= Shelter.multiplier(self, info.type) # inside a biofilm's slime
 	if amount <= 0.0:
 		damage_ignored.emit(info)
 		return 0.0

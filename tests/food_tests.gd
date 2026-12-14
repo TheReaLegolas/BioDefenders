@@ -124,6 +124,17 @@ static func run(t: Node) -> void:
 	t.check(biofilm != null and biofilm.state == Unit.State.SETTLED and swarm.units.size() == count_before - 2,
 		"the biofilm is settled and used up three followers")
 	t.check(biofilm != null and float(biofilm.stats.resistances.get(DamageType.ANTIBIOTIC, 1.0)) < 1.0, "biofilm resists antibiotics")
+	if biofilm:
+		# Bacteria inside the slime are sheltered from phagocytes and antibiotics, not from spears.
+		var inside := swarm.spawn_unit(flagellated, biofilm.global_position + Vector2(20, 0), false)
+		var outside := swarm.spawn_unit(flagellated, biofilm.global_position + Vector2(biofilm.stats.shelter_radius + 40.0, 0), false)
+		var hit_in := Damage.apply(inside, DamageInfo.create(1.0, DamageType.PHAGOCYTOSIS))
+		var hit_out := Damage.apply(outside, DamageInfo.create(1.0, DamageType.PHAGOCYTOSIS))
+		t.check(hit_in < hit_out * 0.5, "a biofilm shelters bacteria inside it from phagocytes (%.2f vs %.2f)" % [hit_in, hit_out])
+		t.check(Damage.apply(inside, DamageInfo.create(1.0, DamageType.ANTIBIOTIC)) < 0.5, "a biofilm shelters bacteria from antibiotics")
+		t.check(is_equal_approx(Damage.apply(inside, DamageInfo.create(1.0, DamageType.PHYSICAL)), 1.0), "a biofilm doesn't block plain hits")
+		swarm.consume_unit(inside)
+		swarm.consume_unit(outside)
 	var radio: Array[String] = []
 	var on_radio := func(text: String) -> void: radio.append(text)
 	EventBus.radio.connect(on_radio)

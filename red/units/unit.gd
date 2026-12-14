@@ -144,7 +144,19 @@ func _update_marching(delta: float) -> void:
 func settle_now() -> void:
 	_division_timer = stats.division_interval
 	_set_state(State.SETTLED)
+	if stats.shelter_radius > 0.0:
+		add_to_group(Shelter.GROUP)
+		z_index = -1 # the slime lies under the bacteria it protects
 	EventBus.unit_settled.emit(self)
+
+
+## Read by Shelter (a settled biofilm protects the bacteria around it).
+var shelter_radius: float:
+	get:
+		return stats.shelter_radius if state == State.SETTLED else 0.0
+var shelter_multiplier: float:
+	get:
+		return stats.shelter_multiplier
 
 
 func rejoin() -> void:
@@ -420,6 +432,10 @@ func _draw() -> void:
 	if airborne:
 		Art.shadow(self, Vector2.ZERO, r * 0.9, 0.18)
 	# One cached picture per look (see Art.sprite): far cheaper than drawing every shape.
+	if state == State.SETTLED and stats.shelter_radius > 0.0:
+		# The biofilm's slime: everything inside is sheltered.
+		Art.disc(self, Vector2.ZERO, stats.shelter_radius, Color(stats.color, 0.22))
+		draw_arc(Vector2.ZERO, stats.shelter_radius, 0.0, TAU, 40, Color(stats.color.lightened(0.2), 0.7), 1.5)
 	draw_texture_rect(Art.sprite(stats, _facing_left, not airborne), Art.sprite_rect(Vector2(0, -height)), false)
 	if state == State.SETTLED and not stats.is_structure:
 		# Settled colony: a faint ring of slime around it.

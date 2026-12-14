@@ -45,6 +45,10 @@ extends Resource
 @export var division_interval: float = 0.0
 ## Biofilm: settles the moment it lands and never walks again.
 @export var is_structure: bool = false
+## Settled structures only: own-team units within this radius are sheltered (see Shelter).
+@export var shelter_radius: float = 0.0
+## Damage multiplier for sheltered units (phagocytosis and antibiotics only).
+@export var shelter_multiplier: float = 1.0
 ## How much one settled unit counts toward a region's control.
 @export var control_points: int = 1
 ## Toxin producers: damage to enemies around them while settled or fighting.
