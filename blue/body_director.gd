@@ -124,8 +124,7 @@ func most_common_antigen() -> StringName:
 
 
 func _random_point(region: Region) -> Vector2:
-	var r := region.get_rect().grow(-40.0)
-	return Vector2(randf_range(r.position.x, r.end.x), randf_range(r.position.y, r.end.y))
+	return region.random_point(40.0)
 
 
 func _spawn(stats: ImmuneStats, region: Region, at: Vector2 = Vector2.INF) -> ImmuneUnit:

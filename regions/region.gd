@@ -18,6 +18,10 @@ enum ControlMode { CELLS, COLONY, TRANSIT }
 @export var region_id: StringName = &"region"
 @export var display_name: String = "Region"
 @export var size: Vector2 = Vector2(1000, 640)
+## Body-shaped area (region-local polygon). Empty = the `size` rectangle.
+@export var outline: PackedVector2Array = PackedVector2Array()
+## Which act of the run this area belongs to (1-3).
+@export var act: int = 1
 @export var rules: RegionRules
 ## Airways: mucus and the cough event apply here.
 @export var is_airway: bool = false
@@ -70,16 +74,53 @@ func _ready() -> void:
 
 
 func get_rect() -> Rect2:
-	return Rect2(global_position, size)
+	if outline.is_empty():
+		return Rect2(global_position, size)
+	var box := Rect2(outline[0], Vector2.ZERO)
+	for p in outline:
+		box = box.expand(p)
+	return Rect2(global_position + box.position, box.size)
 
 
 func contains(point: Vector2) -> bool:
-	return get_rect().has_point(point)
+	if outline.is_empty():
+		return get_rect().has_point(point)
+	return Geometry2D.is_point_in_polygon(point - global_position, outline)
+
+
+## A random point inside the area (global), `margin` away from its edges where possible.
+func random_point(margin: float = 30.0) -> Vector2:
+	var box := get_rect()
+	for i in 40:
+		var p := Vector2(randf_range(box.position.x, box.end.x), randf_range(box.position.y, box.end.y))
+		if contains(p) and _edge_distance(p) >= margin:
+			return p
+	for i in 40:
+		var p := Vector2(randf_range(box.position.x, box.end.x), randf_range(box.position.y, box.end.y))
+		if contains(p):
+			return p
+	return box.get_center()
+
+
+## Distance from a global point to the area's nearest edge.
+func _edge_distance(point: Vector2) -> float:
+	if outline.is_empty():
+		var r := get_rect()
+		return minf(minf(point.x - r.position.x, r.end.x - point.x), minf(point.y - r.position.y, r.end.y - point.y))
+	var local := point - global_position
+	var best := INF
+	for i in outline.size():
+		var a := outline[i]
+		var b := outline[(i + 1) % outline.size()]
+		best = minf(best, local.distance_to(Geometry2D.get_closest_point_to_segment(local, a, b)))
+	return best
 
 
 func rally_point() -> Vector2:
 	var rally := get_node_or_null("Rally") as Node2D
-	return rally.global_position if rally else get_rect().get_center()
+	if rally:
+		return rally.global_position
+	return get_rect().get_center() if outline.is_empty() else random_point(60.0)
 
 
 func spawn_points() -> Array[Vector2]:
@@ -89,7 +130,7 @@ func spawn_points() -> Array[Vector2]:
 		for marker in spawns.get_children():
 			result.append((marker as Node2D).global_position)
 	if result.is_empty():
-		result.append(get_rect().get_center())
+		result.append(get_rect().get_center() if outline.is_empty() else random_point(40.0))
 	return result
 
 
@@ -194,6 +235,9 @@ func heal_all_cells() -> void:
 
 
 func _draw_floor(floor: Node2D) -> void:
+	if not outline.is_empty():
+		_draw_shaped_floor(floor)
+		return
 	var rect := Rect2(Vector2.ZERO, size)
 	floor.draw_rect(rect, floor_color)
 	# Organic tissue texture, the same every time for a region (seeded by its id).
@@ -236,3 +280,28 @@ func _draw_floor(floor: Node2D) -> void:
 		var c := exit_rect.get_center()
 		floor.draw_line(c + Vector2(-12, -10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)
 		floor.draw_line(c + Vector2(-12, 10), c + Vector2(4, 0), Color(1, 1, 1, 0.6), 3.0)
+
+
+## Floor of a body-shaped area: the polygon, tissue texture inside it, and the overlays.
+func _draw_shaped_floor(floor: Node2D) -> void:
+	floor.draw_colored_polygon(outline, floor_color)
+	var box := get_rect()
+	var origin := box.position - global_position
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(region_id)
+	var area := box.size.x * box.size.y
+	var ring := Color(floor_color.darkened(0.08), 0.35)
+	for i in int(area / 4200.0):
+		var p := origin + Vector2(rng.randf() * box.size.x, rng.randf() * box.size.y)
+		if not Geometry2D.is_point_in_polygon(p, outline):
+			continue
+		var r := rng.randf_range(10.0, 18.0)
+		floor.draw_arc(p, r, 0.0, TAU, 10, ring, 1.0)
+		if rng.randf() < 0.3:
+			floor.draw_circle(p, r * 0.22, Color(floor_color.darkened(0.12), 0.5))
+	if state == State.CAPTURED:
+		floor.draw_colored_polygon(outline, Color(0.55, 0.2, 0.7, 0.10))
+	if control_mode == ControlMode.TRANSIT and exit_rect.size.x > 0.0 and exit_rect.size.y > 0.0:
+		var alpha := 1.0 if exit_open else 0.35
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.12 * alpha))
+		floor.draw_rect(exit_rect, Color(1, 1, 1, 0.5 * alpha), false, 2.0)
