@@ -10,6 +10,7 @@ static func run(t: Node) -> void:
 	print("Organ maps")
 	await _polygon_regions(t)
 	await _organ_walls(t)
+	await _map_builder(t)
 	t.finished()
 
 
@@ -67,4 +68,40 @@ static func _organ_walls(t: Node) -> void:
 		"a throw past the organ wall is stopped inside the map")
 	walker.queue_free()
 	wall.queue_free()
+	await RouteTests.frames(t, 1)
+
+
+static func _map_builder(t: Node) -> void:
+	var route := Route.new()
+	route.name = "Route"
+	var map := OrganMap.new()
+	map.layout = load("res://tests/fixtures/two_area_layout.gd")
+	route.add_child(map)
+	for part in ["Regions", "Gates", "Hazards"]:
+		var node := Node2D.new()
+		node.name = part
+		route.add_child(node)
+	var commander := Node2D.new()
+	commander.name = "Commander"
+	route.add_child(commander)
+	var holder := Node2D.new()
+	holder.position = Vector2(20000, 0) # well away from anything else in the test tree
+	t.add_child(holder)
+	holder.add_child(route)
+	await RouteTests.frames(t, 2)
+	t.check(route.regions.size() == 2 and route.regions[0].region_id == &"first" and route.regions[1].index == 1,
+		"the builder makes both areas in order")
+	t.check(route.regions[0].cells.size() == 8 and route.regions[1].cells.size() == 6, "each area gets its number of cells")
+	var all_inside := true
+	for region in route.regions:
+		for cell in region.cells:
+			if not region.contains(cell.global_position):
+				all_inside = false
+	t.check(all_inside, "every cell sits inside its own area")
+	t.check(route.regions[1].act == 2, "areas keep their act")
+	t.check(route.gates.size() == 1 and not route.gates[0].is_open, "the door between the areas starts closed")
+	t.check(commander.global_position.is_equal_approx(holder.global_position + Vector2(120, 300)), "the commander starts at the layout's start")
+	t.check(route.get_node("Hazards").get_child_count() == 1 and map.get_node("Walls").get_child_count() == 2,
+		"hazards, the organ wall and obstacles are built")
+	holder.queue_free()
 	await RouteTests.frames(t, 1)
