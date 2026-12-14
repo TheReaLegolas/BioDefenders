@@ -30,6 +30,9 @@ var selected_slot: int = 0
 var unlocked_forms: Array[StringName] = []
 ## Lower = faster virus production (mutation upgrade).
 var production_interval_multiplier: float = 1.0
+## Mutation tree effects read by the map (flu): no interferon warnings; how much mucus holds you.
+var blocks_alerts: bool = false
+var mucus_multiplier: float = 1.0
 ## Bought mutations: part of new offspring come out as these (see add_mutation).
 var _mutations: Array[UnitStats] = []
 ## Share of new offspring that carry a bought mutation.

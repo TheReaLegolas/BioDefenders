@@ -19,7 +19,29 @@ func is_bought(upgrade: MutationUpgrade) -> bool:
 
 
 func can_buy(upgrade: MutationUpgrade) -> bool:
-	return not is_bought(upgrade) and GameState.mutation_points >= upgrade.cost
+	return why_not(upgrade) == ""
+
+
+## "" when the upgrade can be bought now, otherwise a short reason for the Tab menu.
+func why_not(upgrade: MutationUpgrade) -> String:
+	if is_bought(upgrade):
+		return "Already have it"
+	for id in upgrade.requires:
+		if not bought.has(id):
+			return "Needs " + _name_of(id)
+	for id in upgrade.excludes:
+		if bought.has(id):
+			return "Can't with " + _name_of(id)
+	if GameState.mutation_points < upgrade.cost:
+		return "Not enough points"
+	return ""
+
+
+func _name_of(id: StringName) -> String:
+	for upgrade in upgrades:
+		if upgrade.id == id:
+			return upgrade.display_name
+	return String(id)
 
 
 func buy(upgrade: MutationUpgrade) -> bool:
@@ -49,5 +71,19 @@ func buy(upgrade: MutationUpgrade) -> bool:
 					if unit.stats == stats:
 						unit.combatant.hp *= upgrade.value
 				EventBus.radio.emit("%s are now %d%% tougher" % [stats.display_name, roundi((upgrade.value - 1.0) * 100.0)])
+		MutationUpgrade.Kind.MOVE_SPEED:
+			for stats in swarm.config.form_slots:
+				stats.move_speed *= upgrade.value
+			EventBus.radio.emit("Your army moves %d%% faster" % roundi((upgrade.value - 1.0) * 100.0))
+		MutationUpgrade.Kind.RESIST:
+			for stats in swarm.config.form_slots:
+				stats.resistances[upgrade.form] = float(stats.resistances.get(upgrade.form, 1.0)) * upgrade.value
+			EventBus.radio.emit("%s hurts you %d%% less" % [String(upgrade.form).capitalize(), roundi((1.0 - upgrade.value) * 100.0)])
+		MutationUpgrade.Kind.BLOCK_ALERT:
+			swarm.blocks_alerts = true
+			EventBus.radio.emit("Infected cells can't warn their neighbors now")
+		MutationUpgrade.Kind.MUCUS_GRIP:
+			swarm.mucus_multiplier *= upgrade.value
+			EventBus.radio.emit("Mucus holds you back %d%% less" % roundi((1.0 - upgrade.value) * 100.0))
 	EventBus.upgrade_bought.emit(upgrade.id)
 	return true

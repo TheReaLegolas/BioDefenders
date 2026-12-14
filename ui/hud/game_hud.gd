@@ -360,7 +360,14 @@ func _refresh_tab() -> void:
 		return
 	_tab_content.add_child(UiKit.label("Mutation points: %d" % GameState.mutation_points, UiKit.FONT_NORMAL, Color(0.85, 0.6, 1.0)))
 	if shop:
-		for upgrade in shop.upgrades:
+		var sorted := shop.upgrades.duplicate()
+		sorted.sort_custom(func(x: MutationUpgrade, y: MutationUpgrade) -> bool: return x.tier < y.tier)
+		var is_tree := sorted.size() > 0 and sorted[-1].tier > 1
+		var row := 0
+		for upgrade: MutationUpgrade in sorted:
+			if is_tree and upgrade.tier != row:
+				row = upgrade.tier
+				_tab_content.add_child(UiKit.label("Step %d" % row, UiKit.FONT_SMALL, Color(1.0, 0.85, 0.5)))
 			var text := "%s  (%d)" % [upgrade.display_name, upgrade.cost]
 			if shop.is_bought(upgrade):
 				text = upgrade.display_name + "  (done)"
@@ -370,6 +377,9 @@ func _refresh_tab() -> void:
 			b.disabled = not shop.can_buy(upgrade)
 			b.tooltip_text = upgrade.description
 			_tab_content.add_child(b)
+			var reason := shop.why_not(upgrade)
+			if reason != "" and reason != "Already have it" and reason != "Not enough points":
+				_tab_content.add_child(UiKit.label(reason, 10, Color(1.0, 0.6, 0.5)))
 			var d := UiKit.label(upgrade.description, 10, Color(1, 1, 1, 0.7))
 			d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			d.custom_minimum_size = Vector2(370, 0)

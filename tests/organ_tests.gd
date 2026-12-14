@@ -12,6 +12,7 @@ static func run(t: Node) -> void:
 	await _organ_walls(t)
 	await _map_builder(t)
 	await _acts(t)
+	await _mutation_tree(t)
 	t.finished()
 
 
@@ -148,3 +149,52 @@ static func _acts(t: Node) -> void:
 	EventBus.act_started.disconnect(on_act)
 	holder.queue_free()
 	await RouteTests.frames(t, 1)
+
+
+static func _upgrade(id: StringName, kind: MutationUpgrade.Kind, requires: Array[StringName] = [], excludes: Array[StringName] = []) -> MutationUpgrade:
+	var u := MutationUpgrade.new()
+	u.id = id
+	u.display_name = String(id)
+	u.cost = 1
+	u.kind = kind
+	u.value = 0.9
+	u.requires = requires
+	u.excludes = excludes
+	return u
+
+
+static func _mutation_tree(t: Node) -> void:
+	var scene: Node2D = load("res://maps/droplet/droplet_route.tscn").instantiate()
+	t.add_child(scene)
+	await RouteTests.frames(t, 3)
+	var shop: MutationShop = scene.get_node("Shop")
+	var swarm: SwarmManager = scene.get_node("Swarm")
+	var a := _upgrade(&"A", MutationUpgrade.Kind.FASTER_REPLICATION)
+	var b := _upgrade(&"B", MutationUpgrade.Kind.FASTER_REPLICATION, [&"A"])
+	var c := _upgrade(&"C", MutationUpgrade.Kind.FASTER_REPLICATION, [], [&"B"])
+	shop.upgrades = [a, b, c]
+	GameState.add_mutation_points(10)
+	t.check(not shop.buy(b) and shop.why_not(b) == "Needs A", "a tree upgrade needs its prerequisite first")
+	t.check(shop.buy(a) and shop.buy(b), "after its prerequisite it can be bought")
+	t.check(not shop.buy(c) and shop.why_not(c) == "Can't with B", "an upgrade excluded by an earlier pick is refused")
+	var resist := _upgrade(&"R", MutationUpgrade.Kind.RESIST)
+	resist.form = DamageType.PHAGOCYTOSIS
+	resist.value = 0.7
+	shop.upgrades.append(resist)
+	var unit := swarm.spawn_unit(swarm.config.form_slots[0], Vector2(300, 300), false)
+	var before := Damage.apply(unit, DamageInfo.create(1.0, DamageType.PHAGOCYTOSIS))
+	unit.combatant.hp = unit.stats.max_hp
+	shop.buy(resist)
+	var after := Damage.apply(unit, DamageInfo.create(1.0, DamageType.PHAGOCYTOSIS))
+	t.check(is_equal_approx(after, before * 0.7), "a resistance mutation cuts that damage by 30%% (%.2f to %.2f)" % [before, after])
+	var speed := _upgrade(&"S", MutationUpgrade.Kind.MOVE_SPEED)
+	speed.value = 1.25
+	shop.upgrades.append(speed)
+	var old_speed := swarm.config.form_slots[0].move_speed
+	shop.buy(speed)
+	t.check(is_equal_approx(swarm.config.form_slots[0].move_speed, old_speed * 1.25), "a speed mutation speeds up every form")
+	t.check(shop.why_not(a) == "Already have it" and GameState.mutation_points >= 0, "a bought upgrade says so")
+	GameState.end_match(&"loss", &"gave_up")
+	t.get_tree().paused = false
+	scene.queue_free()
+	await RouteTests.frames(t, 2)
