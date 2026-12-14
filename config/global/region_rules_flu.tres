@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="RegionRules" format=3]
+
+[ext_resource type="Script" path="res://regions/region_rules.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+capture_ratio = 0.7
+alert_radius = 120.0
+alert_time = 20.0

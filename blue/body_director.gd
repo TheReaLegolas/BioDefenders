@@ -209,8 +209,21 @@ func _update_coughs(delta: float) -> void:
 		_cough_timers[region.region_id] -= delta
 		if _cough_timers[region.region_id] > 0.0:
 			continue
-		_cough_timers[region.region_id] = randf_range(config.cough_min_interval, config.cough_max_interval)
+		_cough_timers[region.region_id] = cough_interval(_airway_infected()) * randf_range(0.85, 1.15)
 		cough(region)
+
+
+## Seconds to the next cough: an irritated airway (many infected cells) coughs more often.
+func cough_interval(infected_airway_cells: int) -> float:
+	return lerpf(config.cough_max_interval, config.cough_min_interval, clampf(infected_airway_cells / 20.0, 0.0, 1.0))
+
+
+func _airway_infected() -> int:
+	var n := 0
+	for region in route.regions:
+		if region.is_airway:
+			n += region.infected_count()
+	return n
 
 
 ## Throws a share of the free pathogens in the region out of the body.

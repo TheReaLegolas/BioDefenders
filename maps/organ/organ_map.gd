@@ -11,7 +11,7 @@ extends Node2D
 ##             is_airway?, residents, floor_color?, spawns: Array[Vector2], rally: Vector2,
 ##             good_bacteria?, keep_when_captured?, immune_privileged?, outside_body?}
 ##   gates     Array of {from, position, size, rotation}
-##   hazards   Array of {type: "mucus" | "damage", rect: Rect2, ...zone properties}
+##   hazards   Array of {type: "mucus" | "conveyor" | "damage", rect: Rect2, ...zone properties}
 ##   obstacles Array of {rect: Rect2, blocks_throws: bool}
 
 const HOST_CELL := preload("res://regions/host_cell.tscn")
@@ -171,6 +171,8 @@ func _make_hazard(h: Dictionary) -> Node2D:
 	match h.type:
 		"mucus":
 			zone = MucusZone.new()
+		"conveyor":
+			zone = ConveyorZone.new()
 		"damage":
 			zone = DamageZone.new()
 	if zone == null:

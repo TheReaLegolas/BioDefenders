@@ -20,6 +20,7 @@ extends Area2D
 
 var _phase := 0.0
 var _announced := false
+var _swarm: SwarmManager
 
 
 func _ready() -> void:
@@ -50,13 +51,17 @@ func _rebuild() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if _swarm == null and not Engine.is_editor_hint():
+		_swarm = get_tree().get_first_node_in_group(SwarmManager.GROUP) as SwarmManager
 	_phase = fmod(_phase + delta * flow.length() / 16.0, 1.0)
 	queue_redraw()
 	if Engine.is_editor_hint():
 		return
+	# Neuraminidase (flu mutation) lets the virus slip through: less sweep, less slow-down.
+	var grip := _swarm.mucus_multiplier if is_instance_valid(_swarm) else 1.0
 	for body in get_overlapping_bodies():
 		if body.has_method("apply_zone"):
-			body.apply_zone(flow, slow)
+			body.apply_zone(flow * grip, 1.0 - (1.0 - slow) * grip)
 
 
 func _draw() -> void:

@@ -30,6 +30,7 @@ var burst_open: bool = false
 var state: CellState = CellState.HEALTHY
 ## The form this cell was infected with; new units are the same form.
 var virus_stats: UnitStats = null
+var _alert_left := 0.0
 var region: Region = null
 
 var _timer := 0.0
@@ -47,7 +48,29 @@ func _ready() -> void:
 
 
 func can_be_infected() -> bool:
-	return state == CellState.HEALTHY
+	return state == CellState.HEALTHY and _alert_left <= 0.0
+
+
+## Interferon: warned by an infected neighbor, this cell resists infection for a while.
+func is_alerted() -> bool:
+	return _alert_left > 0.0
+
+
+func alert(seconds: float) -> void:
+	if state == CellState.HEALTHY:
+		_alert_left = maxf(_alert_left, seconds)
+		queue_redraw()
+
+
+## A newly infected cell releases interferon: healthy cells nearby are warned (design: flu).
+func _warn_neighbors(swarm: SwarmManager) -> void:
+	if rules.alert_radius <= 0.0 or (swarm and swarm.blocks_alerts):
+		return
+	var radius_sq := rules.alert_radius * rules.alert_radius
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var cell := node as HostCell
+		if cell != self and cell.global_position.distance_squared_to(global_position) <= radius_sq:
+			cell.alert(rules.alert_time)
 
 
 ## Can this pathogen form infect this cell right now?
@@ -75,6 +98,7 @@ func infect(virus: UnitStats) -> bool:
 		_timer *= swarm.production_interval_multiplier # faster copying / faster cycle upgrades
 	combatant.set_stats(infected_stats)
 	combatant.team = UnitTags.Team.RED
+	_warn_neighbors(swarm)
 	EventBus.cell_infected.emit(self, virus.form)
 	queue_redraw()
 	return true
@@ -93,6 +117,10 @@ func heal() -> void:
 
 func _process(delta: float) -> void:
 	_pulse += delta * 3.0
+	if _alert_left > 0.0:
+		_alert_left -= delta
+		if _alert_left <= 0.0:
+			queue_redraw()
 	if _flash > 0.0:
 		_flash -= delta
 	match state:
@@ -177,6 +205,9 @@ func _draw() -> void:
 		body = Color.WHITE
 	Art.shadow(self, Vector2.ZERO, r, 0.18)
 	var center := Vector2(0, -r * 0.8)
+	if _alert_left > 0.0 and state == CellState.HEALTHY:
+		# Warned by interferon: a pale blue ring.
+		draw_arc(center, r * 1.45, 0.0, TAU, 20, Color(0.55, 0.8, 1.0, 0.8), 2.0)
 	if look == Look.RED_BLOOD_CELL:
 		var rbc := Color(0.86, 0.2, 0.22)
 		match state:

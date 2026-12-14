@@ -18,3 +18,7 @@ extends Resource
 @export var production_interval: float = 7.0
 ## Seconds for a destroyed cell to grow back as a healthy cell.
 @export var regrow_time: float = 25.0
+## Interferon: a newly infected cell warns healthy cells this close (0 = off). Flu only so far.
+@export var alert_radius: float = 0.0
+## Seconds a warned cell resists infection.
+@export var alert_time: float = 20.0
