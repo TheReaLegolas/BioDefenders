@@ -5,11 +5,12 @@ extends Node2D
 ## fills the Route's empty Regions, Gates and Hazards nodes and adds its own Walls.
 ##
 ## The layout script has `static func build() -> Dictionary` with, in map coordinates:
-##   boundary  PackedVector2Array  outer edge of the whole map (an OrganWall)
+##   boundary  PackedVector2Array  outer edge (optional: defaults to the union of the areas)
 ##   start     Vector2             where the commander starts
 ##   areas     Array of {id, name, act, outline, cells, control_mode, required?, exit_rect?,
 ##             is_airway?, residents, floor_color?, spawns: Array[Vector2], rally: Vector2,
-##             good_bacteria?, keep_when_captured?, immune_privileged?, outside_body?}
+##             good_bacteria?, keep_when_captured?, immune_privileged?, outside_body?,
+##             rules?: path to RegionRules, card?: card shown when the front reaches it}
 ##   gates     Array of {from, position, size, rotation}
 ##   hazards   Array of {type: "mucus" | "conveyor" | "damage", rect: Rect2, ...zone properties}
 ##   obstacles Array of {rect: Rect2, blocks_throws: bool}
@@ -41,7 +42,7 @@ func _ready() -> void:
 
 	var wall := OrganWall.new()
 	walls.add_child(wall)
-	wall.boundary = data.get("boundary", PackedVector2Array())
+	wall.boundary = data.boundary if data.has("boundary") else outer_boundary(data.get("areas", []))
 	for o in data.get("obstacles", []):
 		var block := Wall.new()
 		block.position = (o.rect as Rect2).get_center()
@@ -88,8 +89,9 @@ func _build_area(area: Dictionary) -> Region:
 	region.region_id = area.id
 	region.display_name = area.name
 	region.act = area.get("act", 1)
-	region.rules = RULES
+	region.rules = load(area.rules) if area.has("rules") else RULES
 	region.outline = area.outline
+	region.entry_card = area.get("card", &"")
 	var box := _bounds(area.outline)
 	region.size = box.size
 	region.control_mode = area.get("control_mode", Region.ControlMode.CELLS)
@@ -125,6 +127,7 @@ func _build_area(area: Dictionary) -> Region:
 	region.add_child(cells)
 	for p in _cell_spots(area.outline, area.get("cells", 0), hash(area.id)):
 		var cell := HOST_CELL.instantiate()
+		cell.rules = region.rules
 		cell.position = p
 		cells.add_child(cell)
 	return region
@@ -157,6 +160,25 @@ static func _edge_distance(p: Vector2, outline: PackedVector2Array) -> float:
 	for i in outline.size():
 		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, outline[i], outline[(i + 1) % outline.size()])))
 	return best
+
+
+## The outer edge around all areas: their union (each grown a pixel so touching edges merge).
+## Passages between areas are left open here; the doors (gates) close them.
+static func outer_boundary(areas: Array) -> PackedVector2Array:
+	var merged := PackedVector2Array()
+	for area in areas:
+		var grown := Geometry2D.offset_polygon(area.outline, 1.0)
+		if grown.is_empty():
+			continue
+		if merged.is_empty():
+			merged = grown[0]
+			continue
+		var union := Geometry2D.merge_polygons(merged, grown[0])
+		for poly in union:
+			if not Geometry2D.is_polygon_clockwise(poly): # skip holes, keep the outer edge
+				merged = poly
+				break
+	return merged
 
 
 static func _bounds(outline: PackedVector2Array) -> Rect2:

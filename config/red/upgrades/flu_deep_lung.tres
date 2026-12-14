@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_deep_lung"
+display_name = "Deep-lung grip"
+description = "A surface that fits the cells deep in the lungs: infected cells make viruses 25% faster."
+cost = 5
+kind = 1
+tier = 3
+value = 0.75
+excludes = Array[StringName]([&"flu_quick_release"])

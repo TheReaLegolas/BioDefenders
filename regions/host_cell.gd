@@ -66,6 +66,7 @@ func alert(seconds: float) -> void:
 func _warn_neighbors(swarm: SwarmManager) -> void:
 	if rules.alert_radius <= 0.0 or (swarm and swarm.blocks_alerts):
 		return
+	EventBus.card_requested.emit(&"interferon")
 	var radius_sq := rules.alert_radius * rules.alert_radius
 	for node in get_tree().get_nodes_in_group(GROUP):
 		var cell := node as HostCell

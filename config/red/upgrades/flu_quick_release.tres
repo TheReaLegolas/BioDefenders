@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_quick_release"
+display_name = "Quick release"
+description = "Neuraminidase also cuts new viruses free from the cell, so they spread faster: move 25% faster."
+cost = 4
+kind = 3
+tier = 2
+value = 1.25
+requires = Array[StringName]([&"flu_neuraminidase"])

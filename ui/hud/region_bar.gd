@@ -48,7 +48,10 @@ func _draw() -> void:
 		draw_string(font, Vector2(x, 13), name_text, HORIZONTAL_ALIGNMENT_LEFT, BOX.x, 11, text_color)
 		x += BOX.x
 		if region != shown[-1]:
-			var gate_open := route.gates.size() > region.index and route.gates[region.index].is_open
+			var gate_open := false
+			for gate in route.gates:
+				if gate.from_index == region.index and gate.is_open:
+					gate_open = true
 			var c := Color(1, 1, 1, 0.8) if gate_open else Color(1, 1, 1, 0.25)
 			var mid := Vector2(x + GAP * 0.5, rect.get_center().y)
 			draw_line(mid + Vector2(-5, -4), mid + Vector2(1, 0), c, 2.0)

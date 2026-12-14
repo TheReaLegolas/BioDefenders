@@ -8,6 +8,9 @@ const SIZE := Vector2(200, 300)
 
 ## Where each region sits on the body (in the 200x300 drawing, Ali facing you).
 const SPOTS := {
+	&"nostril": Vector2(104, 42), &"nasal_cavity": Vector2(98, 37), &"nasopharynx": Vector2(92, 48),
+	&"pharynx": Vector2(100, 62), &"larynx": Vector2(100, 72), &"trachea": Vector2(100, 86),
+	&"bronchi": Vector2(100, 99), &"bronchioles": Vector2(90, 110), &"alveoli": Vector2(112, 116),
 	&"nose": Vector2(100, 44), &"mouth": Vector2(100, 55), &"throat": Vector2(100, 74), &"lungs": Vector2(100, 108),
 	&"stomach": Vector2(114, 140), &"small_intestine": Vector2(100, 162), &"large_intestine": Vector2(78, 176),
 	&"hand": Vector2(30, 204),

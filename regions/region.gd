@@ -22,6 +22,8 @@ enum ControlMode { CELLS, COLONY, TRANSIT }
 @export var outline: PackedVector2Array = PackedVector2Array()
 ## Which act of the run this area belongs to (1-3).
 @export var act: int = 1
+## Info card shown when the front reaches this area (optional).
+@export var entry_card: StringName = &""
 @export var rules: RegionRules
 ## Airways: mucus and the cough event apply here.
 @export var is_airway: bool = false

@@ -24,6 +24,10 @@ func _ready() -> void:
 	EventBus.retreat_started.connect(func(_from: StringName, _to: StringName) -> void:
 		_news(Texts.get_text("news.retreat")))
 	EventBus.region_captured.connect(_on_region_captured)
+	EventBus.front_changed.connect(func(region_id: StringName) -> void:
+		var region := route.region_by_id(region_id) if route else null
+		if region and region.entry_card != &"":
+			_card(region.entry_card))
 	EventBus.immune_unit_spawned.connect(_on_immune_spawned)
 	EventBus.cell_infected.connect(_on_cell_infected)
 	EventBus.cell_burst.connect(_on_cell_burst)

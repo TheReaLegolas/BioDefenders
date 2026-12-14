@@ -180,6 +180,34 @@
 		"sepsis": {
 			"title": "Sepsis",
 			"text": "When an infection gets into the blood, the whole body can overreact and organs start to fail. It's an emergency."
+		},
+		"nose_hairs": {
+			"title": "Nose hairs",
+			"text": "Short stiff hairs just inside the nostril catch dust and droplets before they get deeper."
+		},
+		"turbinates": {
+			"title": "Turbinates",
+			"text": "Three curled ridges inside the nose. They warm and moisten the air, and their mucus traps what comes in."
+		},
+		"interferon": {
+			"title": "Interferon",
+			"text": "An infected cell sends out interferon, a warning signal. Neighboring cells get ready and are harder to infect for a while."
+		},
+		"escalator": {
+			"title": "Mucus escalator",
+			"text": "Tiny hairs called cilia line the windpipe. They beat together and carry mucus, and anything stuck in it, up to the throat."
+		},
+		"larynx": {
+			"title": "Voice box",
+			"text": "The narrow voice box sits on top of the windpipe. The vocal folds inside it make your voice."
+		},
+		"right_bronchus": {
+			"title": "Bronchi",
+			"text": "The windpipe splits into two bronchi, one for each lung. The right one is wider and steeper, so inhaled things go there more often."
+		},
+		"alveoli": {
+			"title": "Air sacs (alveoli)",
+			"text": "Millions of tiny air sacs where oxygen enters the blood. Special macrophages guard them."
 		}
 	},
 	"news": {
@@ -236,7 +264,16 @@
 		"captured_nerve": "Into the spinal cord. The shots can't reach you here.",
 		"captured_spinal_cord": "Heading for the brain...",
 		"captured_brain": "Ali was rushed to hospital: rabies reached his brain.",
-		"start_superbug": "Ali scraped his knee. This staph has seen a lot of antibiotics."
+		"start_superbug": "Ali scraped his knee. This staph has seen a lot of antibiotics.",
+		"captured_nostril": "Ali sneezes. Something got in.",
+		"captured_nasal_cavity": "Ali's nose is stuffy.",
+		"captured_nasopharynx": "Ali's nose is running.",
+		"captured_pharynx": "Ali's throat is sore.",
+		"captured_larynx": "Ali's voice is hoarse.",
+		"captured_trachea": "Ali has a dry cough.",
+		"captured_bronchi": "Ali's chest feels tight.",
+		"captured_bronchioles": "Ali is short of breath.",
+		"captured_alveoli": "Ali is in bed with the flu."
 	},
 	"radio": {
 		"macrophage": "Macrophage incoming!",
@@ -256,7 +293,8 @@
 		"blood_flow": "Ride the current!",
 		"defense_region_lost": "They took another region!",
 		"tb_hiding": "They swallowed us... perfect.",
-		"nerve": "Slow going. Nobody can follow us here."
+		"nerve": "Slow going. Nobody can follow us here.",
+		"escalator": "The cilia are pushing us back up!"
 	},
 	"defeat": {
 		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
@@ -317,5 +355,21 @@
 		"superbug": "Ali scrapes his knee. Time for a tough one.",
 		"defense_droplet": "Flu viruses landed in Ali's nose. Defend him!",
 		"defense_food": "Salmonella got past the stomach. Defend Ali's gut!"
+	},
+	"acts": {
+		"droplet": {
+			"1": {
+				"title": "The nose",
+				"news": "A droplet from a sneeze landed in Ali's nose."
+			},
+			"2": {
+				"title": "The throat",
+				"news": "The infection is moving down into Ali's throat."
+			},
+			"3": {
+				"title": "The lungs",
+				"news": "The virus is heading for Ali's lungs. His body is fighting back hard now."
+			}
+		}
 	}
 }

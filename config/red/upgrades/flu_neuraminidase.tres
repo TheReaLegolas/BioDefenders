@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_neuraminidase"
+display_name = "Neuraminidase boost"
+description = "More of the enzyme that cuts through mucus: mucus slows and sweeps you half as much."
+cost = 3
+kind = 6
+tier = 1
+value = 0.5

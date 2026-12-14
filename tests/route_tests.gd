@@ -26,13 +26,23 @@ static func run(t: Node) -> void:
 	t.check(swarm.units.size() == 12, "the match starts with an army of 12 viruses")
 	for u in swarm.units.duplicate():
 		swarm.consume_unit(u) # the checks below count units themselves
-	t.check(route.regions.size() == 3 and route.front_index == 0, "3 regions, front is the nose")
-	t.check(not route.gates[0].is_open, "gate to the throat starts closed")
+	var acts: Array[int] = []
+	for region in route.regions:
+		acts.append(region.act)
+	t.check(route.regions.size() == 9 and route.front_index == 0 and nose.region_id == &"nostril", "9 areas, front is the nostril")
+	t.check(acts == [1, 1, 1, 2, 2, 2, 3, 3, 3], "three acts of three areas")
+	var cells_inside := true
+	for region in route.regions:
+		for c in region.cells:
+			if not region.contains(c.global_position):
+				cells_inside = false
+	t.check(cells_inside, "every cell sits inside its own body area")
+	t.check(not route.gates[0].is_open, "the way into the nasal cavity starts closed")
 	var in_nose := 0
 	for u in director.units:
 		if nose.contains(u.global_position):
 			in_nose += 1
-	t.check(in_nose == 1 and director.units.size() == 6, "resident macrophages: 1 in the nose (first enemy alone), 6 in all")
+	t.check(in_nose == 1 and director.units.size() == 14, "resident macrophages: 1 in the nostril (first enemy alone), 14 in all (%d)" % director.units.size())
 	t.check(swarm.is_unlocked(VIRUS) and not swarm.is_unlocked(swarm.config.form_slots[1]), "normal virus unlocked, mutant locked")
 
 	# A virus unit next to a healthy cell enters it.
@@ -45,6 +55,10 @@ static func run(t: Node) -> void:
 	t.check(cell.combatant.team == UnitTags.Team.RED, "infected cell is on the red team")
 	t.check(not cell.combatant.can_be_hurt_by(DamageType.PHAGOCYTOSIS), "macrophages can't hurt an infected cell")
 	t.check(cell.combatant.can_be_hurt_by(DamageType.KILLER_T), "killer T cells can")
+
+	# The structural checks below infect many cells at once; interferon warnings (FluTests)
+	# would refuse neighbors, so switch them off here as the NS1 mutation does.
+	swarm.blocks_alerts = true
 
 	# Factory production.
 	cell.state = HostCell.CellState.FACTORY
@@ -119,7 +133,7 @@ static func run(t: Node) -> void:
 	# Data logging.
 	var last: Dictionary = DataLogger.data.matches.back()
 	t.check(last.participant_code == "T-1" and last.result == "loss", "match was logged with code and result")
-	t.check(last.retreats == 1 and (last.regions_captured as Array).has("nose"), "log has retreats and captured regions")
+	t.check(last.retreats == 1 and (last.regions_captured as Array).has("nostril"), "log has retreats and captured regions")
 	var csv := DataLogger.export_csv()
 	t.check(csv.begins_with("participant_code,") and csv.contains("T-1"), "CSV export has a header and the match")
 	t.check(DataLogger.export_json().contains("\"matches\""), "JSON export works")
