@@ -56,6 +56,9 @@ func _ready() -> void:
 	EventBus.region_captured.connect(func(id: StringName) -> void:
 		var region := route.region_by_id(id)
 		_banner("%s CAPTURED" % (region.display_name.to_upper() if region else "REGION"), Color(0.85, 0.6, 1.0)))
+	EventBus.act_started.connect(func(act: int) -> void:
+		var title := ActDirector.title(route.route_id, act)
+		_banner("ACT %d%s" % [act, (" · " + title.to_upper()) if title != "" else ""], Color(1.0, 0.85, 0.5)))
 	EventBus.adaptive_immunity_started.connect(func() -> void: _banner("ADAPTIVE IMMUNITY", Color(0.6, 0.8, 1.0)))
 	EventBus.mutation_points_changed.connect(func(_p: int) -> void: _refresh_tab())
 	EventBus.match_ended.connect(_on_match_ended)

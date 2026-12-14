@@ -35,6 +35,8 @@ signal retreat_started(from_region: StringName, to_region: StringName)
 signal region_state_changed(region_id: StringName, state: int)
 ## The region the player is currently attacking changed.
 signal front_changed(region_id: StringName)
+## A new act of the run started (1-3), see ActDirector.
+signal act_started(act: int)
 
 # --- Body and global events (Çağan's side emits) ----------------------------
 signal day_changed(day: int)

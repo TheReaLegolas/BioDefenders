@@ -33,6 +33,9 @@ var _check_timer := 1.0
 var _ended := false
 
 
+var acts: ActDirector
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	route.front_lost.connect(_on_front_lost)
@@ -43,6 +46,9 @@ func _ready() -> void:
 	EventBus.factory_destroyed.connect(_on_factory_destroyed)
 	commander.combatant.died.connect(_on_commander_died)
 	_limit_camera()
+	acts = ActDirector.new()
+	acts.route = route
+	add_child(acts)
 	# Deferred: every other node (HUD, teaching) is ready and listening by then.
 	_start.call_deferred()
 
@@ -53,6 +59,7 @@ func _start() -> void:
 	swarm.spawn_starting_army()
 	EntryIntro.play(route, commander.global_position, route.route_id, ENTRY_TINT.get(route.route_id, Color(0.8, 0.9, 1.0, 0.85)))
 	EventBus.front_changed.emit(route.front_region().region_id)
+	acts.announce_first()
 
 
 func _limit_camera() -> void:

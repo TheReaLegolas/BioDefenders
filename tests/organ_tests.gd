@@ -11,6 +11,7 @@ static func run(t: Node) -> void:
 	await _polygon_regions(t)
 	await _organ_walls(t)
 	await _map_builder(t)
+	await _acts(t)
 	t.finished()
 
 
@@ -103,5 +104,47 @@ static func _map_builder(t: Node) -> void:
 	t.check(commander.global_position.is_equal_approx(holder.global_position + Vector2(120, 300)), "the commander starts at the layout's start")
 	t.check(route.get_node("Hazards").get_child_count() == 1 and map.get_node("Walls").get_child_count() == 2,
 		"hazards, the organ wall and obstacles are built")
+	holder.queue_free()
+	await RouteTests.frames(t, 1)
+
+
+static func _acts(t: Node) -> void:
+	var holder := Node2D.new()
+	holder.position = Vector2(30000, 0)
+	var route := Route.new()
+	route.name = "Route"
+	var regions := Node2D.new()
+	regions.name = "Regions"
+	route.add_child(regions)
+	var acts := [1, 1, 2, 3]
+	for i in acts.size():
+		var region := Region.new()
+		region.rules = RULES
+		region.region_id = StringName("area%d" % i)
+		region.position = Vector2(i * 1000, 0)
+		region.size = Vector2(900, 600)
+		region.act = acts[i]
+		regions.add_child(region)
+	holder.add_child(route)
+	var director := ActDirector.new()
+	director.route = route
+	holder.add_child(director)
+	t.add_child(holder)
+	await RouteTests.frames(t, 1)
+	var started: Array[int] = []
+	var on_act := func(act: int) -> void: started.append(act)
+	EventBus.act_started.connect(on_act)
+	route.front_index = 1
+	EventBus.front_changed.emit(&"area1")
+	t.check(started.is_empty() and director.current_act == 1, "moving on inside act 1 starts no act")
+	route.front_index = 2
+	EventBus.front_changed.emit(&"area2")
+	EventBus.front_changed.emit(&"area2")
+	t.check(started == [2] and director.current_act == 2, "reaching an act-2 area starts act 2 once")
+	var bar = load("res://ui/hud/region_bar.gd").new()
+	bar.route = route
+	t.check(bar.visible_regions().size() == 1 and bar.visible_regions()[0].region_id == &"area2", "the region bar shows only the current act's areas")
+	bar.free()
+	EventBus.act_started.disconnect(on_act)
 	holder.queue_free()
 	await RouteTests.frames(t, 1)
