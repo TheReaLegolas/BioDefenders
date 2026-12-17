@@ -1,6 +1,6 @@
 # Decisions log
 
-Decisions made while building, on top of `design.md`. The biology teacher should still review
+Detail behind `design.md`, which is the main document (v3 includes these decisions). The biology teacher should still review
 every in-game text in `config/texts/en.json`.
 
 ## Decided by Kaan
@@ -10,7 +10,9 @@ every in-game text in `config/texts/en.json`.
 | Engine | Godot 4.8, base resolution 960×540 |
 | Whistle | Grows around the commander while held |
 | Throwing | Units fly over low obstacles; region edges block throws |
-| Unit cap | About 100 pathogens |
+| Unit cap | About 100 pathogens (builder set 55 on the new flu route) |
+| Run length | 30–35 minutes for one run, not the whole game; three acts; organ-shaped maps; one main mechanic and a mutation tree per route |
+| Building | Paused on 15 December 2026 |
 | Q attack | In from step 1 |
 | Ownership | Kaan asked Claude Code to build both halves (section 15's split is on hold) |
 | Malaria forms (10.5) | Sporozoite (fast, infects only liver cells) → liver stage (hidden, no immune response) → merozoite (bursts out, infects red blood cells). Map: Blood → Liver → Red blood cells |
@@ -22,7 +24,7 @@ every in-game text in `config/texts/en.json`.
 
 **Front line and losing (section 7)**
 - The front region is the first one not yet captured. It's captured at 100% control.
-- Control for cell regions = infected cells ÷ 70% of the region's cells.
+- Control for cell regions = infected cells ÷ 70% of the region's cells (80% on the new flu route).
 - If the front region had a foothold (≥10% control) and falls to 0%, the army retreats to the previous region.
 - A captured region below 30% control is lost; regions beyond it are cleared by the body.
 - Losing the first region, or losing the whole army (no units, no infected cells), ends the match.
@@ -32,7 +34,7 @@ every in-game text in `config/texts/en.json`.
 - Infected cells can only be destroyed by killer T cells. Healthy cells take no damage.
 - Antibodies match on antigen: a mismatched antigen (the mutant) takes only 20% damage.
 - Antibiotics: damage every bacterium (good gut bacteria too), zero effect on viruses. No antibiotic event on the malaria route.
-- Adaptive immunity: killer T and helper T from day 5, B cells from day 6. Fever from day 2 (flu).
+- Adaptive immunity: killer T and helper T from day 5, B cells from day 6. Fever from day 2 or 3, depending on the route.
 - Bacteria don't need host cells: left alone in a colony region they settle and divide by binary fission. They can't settle on top of good gut bacteria.
 - Staphylococci have no flagella (no long throw). Norovirus resists stomach acid.
 - The hand's skin surface has no immune cells. Hand washing removes most (70%) of the pathogens on the hand.
