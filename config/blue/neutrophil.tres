@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ImmuneStats" format=3]
+
+[ext_resource type="Script" path="res://blue/immune_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Neutrophil"
+form = &"neutrophil"
+microbe_type = 3
+max_hp = 12.0
+immunities = Array[StringName]([&"antibody", &"antibiotic", &"killer_t"])
+move_speed = 85.0
+attack_damage = 3.0
+attack_interval = 0.6
+attack_range = 2.0
+radius = 5.0
+color = Color(0.6, 0.82, 1.0, 1)
+behavior = 0
+damage_type = &"phagocytosis"
+aggro_radius = 170.0
+lifetime = 30.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ImmuneStats" format=3]
+
+[ext_resource type="Script" path="res://blue/immune_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "B cell"
+form = &"b_cell"
+microbe_type = 3
+max_hp = 15.0
+immunities = Array[StringName]([&"antibody", &"antibiotic", &"killer_t"])
+move_speed = 45.0
+attack_damage = 3.0
+attack_interval = 0.9
+attack_range = 2.0
+radius = 6.0
+color = Color(0.45, 0.75, 0.85, 1)
+behavior = 2
+damage_type = &"antibody"
+aggro_radius = 150.0
+shot_range = 110.0
+shot_speed = 160.0

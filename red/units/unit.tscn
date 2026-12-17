@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://red/units/unit.gd" id="1_unit"]
+[ext_resource type="Script" path="res://core/combatant.gd" id="2_combatant"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_unit"]
+radius = 3.5
+
+[node name="Unit" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_unit")
+
+[node name="Shape" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_unit")
+
+[node name="Combatant" type="Node" parent="."]
+script = ExtResource("2_combatant")

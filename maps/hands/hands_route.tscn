@@ -1,0 +1,462 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://regions/route.gd" id="1"]
+[ext_resource type="Script" path="res://regions/region.gd" id="2"]
+[ext_resource type="Resource" path="res://config/global/region_rules.tres" id="3"]
+[ext_resource type="PackedScene" path="res://regions/host_cell.tscn" id="4"]
+[ext_resource type="Script" path="res://maps/test/wall.gd" id="5"]
+[ext_resource type="Script" path="res://regions/gate.gd" id="6"]
+[ext_resource type="Script" path="res://regions/mucus_zone.gd" id="7"]
+[ext_resource type="Script" path="res://regions/damage_zone.gd" id="8"]
+[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="9"]
+[ext_resource type="Resource" path="res://config/red/commander_norovirus.tres" id="10"]
+[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="11"]
+[ext_resource type="Resource" path="res://config/red/swarm_norovirus.tres" id="12"]
+[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="13"]
+[ext_resource type="Script" path="res://blue/body_director.gd" id="14"]
+[ext_resource type="Resource" path="res://config/blue/body_hands.tres" id="15"]
+[ext_resource type="PackedScene" path="res://blue/immune_unit.tscn" id="16"]
+[ext_resource type="Script" path="res://red/mutations/mutation_shop.gd" id="17"]
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="18"]
+[ext_resource type="Script" path="res://game/match_controller.gd" id="19"]
+[ext_resource type="Script" path="res://ui/teaching/teaching_director.gd" id="20"]
+[ext_resource type="Script" path="res://ui/teaching/tutorial_hints.gd" id="21"]
+[ext_resource type="Script" path="res://ui/hud/game_hud.gd" id="22"]
+[ext_resource type="Script" path="res://maps/droplet/blood_vessel.gd" id="23"]
+[ext_resource type="Script" path="res://maps/hands/hand_events.gd" id="24"]
+[ext_resource type="Resource" path="res://config/red/upgrades/unlock_noro_mutant.tres" id="25"]
+[ext_resource type="Resource" path="res://config/red/upgrades/faster_replication.tres" id="26"]
+
+[node name="HandsRoute" type="Node2D"]
+
+[node name="Walls" type="Node2D" parent="."]
+
+[node name="Top" type="StaticBody2D" parent="Walls"]
+position = Vector2(1986.0, -16)
+script = ExtResource("5")
+size = Vector2(4036, 32)
+blocks_throws = true
+
+[node name="Bottom" type="StaticBody2D" parent="Walls"]
+position = Vector2(1986.0, 736)
+script = ExtResource("5")
+size = Vector2(4036, 32)
+blocks_throws = true
+
+[node name="Left" type="StaticBody2D" parent="Walls"]
+position = Vector2(-16, 360.0)
+script = ExtResource("5")
+size = Vector2(32, 784)
+blocks_throws = true
+
+[node name="Right" type="StaticBody2D" parent="Walls"]
+position = Vector2(3988, 360.0)
+script = ExtResource("5")
+size = Vector2(32, 784)
+blocks_throws = true
+
+[node name="Edge0Upper" type="StaticBody2D" parent="Walls"]
+position = Vector2(932.0, 150.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge0Lower" type="StaticBody2D" parent="Walls"]
+position = Vector2(932.0, 570.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge1Upper" type="StaticBody2D" parent="Walls"]
+position = Vector2(1696.0, 150.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge1Lower" type="StaticBody2D" parent="Walls"]
+position = Vector2(1696.0, 570.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge2Upper" type="StaticBody2D" parent="Walls"]
+position = Vector2(2660.0, 150.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="Edge2Lower" type="StaticBody2D" parent="Walls"]
+position = Vector2(2660.0, 570.0)
+script = ExtResource("5")
+size = Vector2(64, 300)
+blocks_throws = true
+
+[node name="HandObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(260, 220)
+script = ExtResource("5")
+size = Vector2(140, 26)
+blocks_throws = false
+
+[node name="HandObstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(260, 500)
+script = ExtResource("5")
+size = Vector2(140, 26)
+blocks_throws = false
+
+[node name="HandObstacle2" type="StaticBody2D" parent="Walls"]
+position = Vector2(520, 360)
+script = ExtResource("5")
+size = Vector2(30, 140)
+blocks_throws = false
+
+[node name="MouthObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(1264, 200)
+script = ExtResource("5")
+size = Vector2(60, 40)
+blocks_throws = false
+
+[node name="MouthObstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(1294, 520)
+script = ExtResource("5")
+size = Vector2(80, 40)
+blocks_throws = false
+
+[node name="StomachObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(1878, 360)
+script = ExtResource("5")
+size = Vector2(40, 100)
+blocks_throws = false
+
+[node name="SmallintestineObstacle0" type="StaticBody2D" parent="Walls"]
+position = Vector2(3012, 180)
+script = ExtResource("5")
+size = Vector2(40, 120)
+blocks_throws = false
+
+[node name="SmallintestineObstacle1" type="StaticBody2D" parent="Walls"]
+position = Vector2(3312, 540)
+script = ExtResource("5")
+size = Vector2(40, 120)
+blocks_throws = false
+
+[node name="SmallintestineObstacle2" type="StaticBody2D" parent="Walls"]
+position = Vector2(3612, 180)
+script = ExtResource("5")
+size = Vector2(40, 120)
+blocks_throws = false
+
+[node name="Route" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("1")
+route_id = &"hands"
+display_name = "Dirty hands route (norovirus)"
+
+[node name="Regions" type="Node2D" parent="Route"]
+y_sort_enabled = true
+
+[node name="Hand" type="Node2D" parent="Route/Regions"]
+position = Vector2(0, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"hand"
+display_name = "Hand"
+size = Vector2(900, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 0
+floor_color = Color(0.96, 0.84, 0.74, 1)
+control_mode = 2
+outside_body = true
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+required_transit = 8
+exit_rect = Rect2(740, 270, 150, 180)
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Hand"]
+position = Vector2(110, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Hand"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Hand/Spawns"]
+position = Vector2(450, 24)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Hand"]
+y_sort_enabled = true
+
+[node name="Mouth" type="Node2D" parent="Route/Regions"]
+position = Vector2(964, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"mouth"
+display_name = "Mouth"
+size = Vector2(700, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 1
+floor_color = Color(0.93, 0.62, 0.64, 1)
+control_mode = 2
+outside_body = false
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+required_transit = 8
+exit_rect = Rect2(540, 280, 150, 160)
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Mouth"]
+position = Vector2(70, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Mouth"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Mouth/Spawns"]
+position = Vector2(350, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Mouth/Spawns"]
+position = Vector2(350, 696)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Mouth"]
+y_sort_enabled = true
+
+[node name="Stomach" type="Node2D" parent="Route/Regions"]
+position = Vector2(1728, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"stomach"
+display_name = "Stomach"
+size = Vector2(900, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 1
+floor_color = Color(0.95, 0.85, 0.7, 1)
+control_mode = 2
+outside_body = false
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+required_transit = 8
+exit_rect = Rect2(740, 280, 150, 160)
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Stomach"]
+position = Vector2(70, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Stomach"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Stomach/Spawns"]
+position = Vector2(450, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Stomach/Spawns"]
+position = Vector2(450, 696)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Stomach"]
+y_sort_enabled = true
+
+[node name="Smallintestine" type="Node2D" parent="Route/Regions"]
+position = Vector2(2692, 0)
+y_sort_enabled = true
+script = ExtResource("2")
+region_id = &"small_intestine"
+display_name = "Small intestine"
+size = Vector2(1280, 720)
+rules = ExtResource("3")
+is_airway = false
+resident_macrophages = 3
+floor_color = Color(0.93, 0.75, 0.66, 1)
+control_mode = 0
+outside_body = false
+good_bacteria = 0
+keep_when_captured = false
+silent_infection = false
+
+[node name="Rally" type="Marker2D" parent="Route/Regions/Smallintestine"]
+position = Vector2(70, 360)
+
+[node name="Spawns" type="Node2D" parent="Route/Regions/Smallintestine"]
+
+[node name="Vessel0" type="Marker2D" parent="Route/Regions/Smallintestine/Spawns"]
+position = Vector2(420, 24)
+script = ExtResource("23")
+
+[node name="Vessel1" type="Marker2D" parent="Route/Regions/Smallintestine/Spawns"]
+position = Vector2(820, 696)
+script = ExtResource("23")
+
+[node name="Vessel2" type="Marker2D" parent="Route/Regions/Smallintestine/Spawns"]
+position = Vector2(1250, 360)
+script = ExtResource("23")
+
+[node name="Cells" type="Node2D" parent="Route/Regions/Smallintestine"]
+y_sort_enabled = true
+
+[node name="Cell0" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(1141, 639)
+
+[node name="Cell1" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(1103, 111)
+
+[node name="Cell2" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(749, 318)
+
+[node name="Cell3" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(676, 139)
+
+[node name="Cell4" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(277, 331)
+
+[node name="Cell5" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(79, 112)
+
+[node name="Cell6" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(888, 317)
+
+[node name="Cell7" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(474, 95)
+
+[node name="Cell8" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(974, 419)
+
+[node name="Cell9" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(826, 439)
+
+[node name="Cell10" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(1195, 281)
+
+[node name="Cell11" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(947, 285)
+
+[node name="Cell12" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(725, 463)
+
+[node name="Cell13" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(421, 112)
+
+[node name="Cell14" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(808, 171)
+
+[node name="Cell15" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(261, 257)
+
+[node name="Cell16" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(1013, 179)
+
+[node name="Cell17" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(185, 120)
+
+[node name="Cell18" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(96, 228)
+
+[node name="Cell19" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(726, 561)
+
+[node name="Cell20" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(440, 285)
+
+[node name="Cell21" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(390, 246)
+
+[node name="Cell22" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(975, 491)
+
+[node name="Cell23" parent="Route/Regions/Smallintestine/Cells" instance=ExtResource("4")]
+position = Vector2(694, 620)
+
+[node name="Gates" type="Node2D" parent="Route"]
+
+[node name="Gate0" type="StaticBody2D" parent="Route/Gates"]
+position = Vector2(932.0, 360.0)
+script = ExtResource("6")
+size = Vector2(64, 120)
+from_index = 0
+
+[node name="Gate1" type="StaticBody2D" parent="Route/Gates"]
+position = Vector2(1696.0, 360.0)
+script = ExtResource("6")
+size = Vector2(64, 120)
+from_index = 1
+
+[node name="Gate2" type="StaticBody2D" parent="Route/Gates"]
+position = Vector2(2660.0, 360.0)
+script = ExtResource("6")
+size = Vector2(64, 120)
+from_index = 2
+
+[node name="Hazards" type="Node2D" parent="Route"]
+z_index = -5
+
+[node name="StomachAcid0" type="Area2D" parent="Route/Hazards"]
+position = Vector2(2028, 200)
+script = ExtResource("8")
+size = Vector2(300, 260)
+damage_per_second = 1.2
+card_id = &"acid_resistant"
+
+[node name="StomachAcid1" type="Area2D" parent="Route/Hazards"]
+position = Vector2(2028, 560)
+script = ExtResource("8")
+size = Vector2(300, 220)
+damage_per_second = 1.2
+card_id = &"acid_resistant"
+
+[node name="StomachAcid2" type="Area2D" parent="Route/Hazards"]
+position = Vector2(2328, 360)
+script = ExtResource("8")
+size = Vector2(200, 520)
+damage_per_second = 1.2
+card_id = &"acid_resistant"
+
+[node name="Events" type="Node2D" parent="Route"]
+script = ExtResource("24")
+
+[node name="Commander" parent="Route" node_paths=PackedStringArray("swarm") instance=ExtResource("9")]
+position = Vector2(90, 360)
+swarm = NodePath("../../Swarm")
+
+[node name="Combatant" parent="Route/Commander"]
+stats = ExtResource("10")
+
+[node name="Swarm" type="Node" parent="." node_paths=PackedStringArray("commander", "unit_parent")]
+script = ExtResource("11")
+config = ExtResource("12")
+unit_scene = ExtResource("13")
+commander = NodePath("../Route/Commander")
+unit_parent = NodePath("../Route")
+
+[node name="Body" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "unit_parent")]
+script = ExtResource("14")
+config = ExtResource("15")
+unit_scene = ExtResource("16")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+unit_parent = NodePath("../Route")
+
+[node name="Shop" type="Node" parent="." node_paths=PackedStringArray("swarm")]
+script = ExtResource("17")
+swarm = NodePath("../Swarm")
+upgrades = Array[ExtResource("18")]([ExtResource("25"), ExtResource("26")])
+
+[node name="Match" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "director", "commander")]
+script = ExtResource("19")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+director = NodePath("../Body")
+commander = NodePath("../Route/Commander")
+
+[node name="Teaching" type="Node" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("20")
+route = NodePath("../Route")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("swarm", "route", "shop", "director")]
+script = ExtResource("22")
+swarm = NodePath("../Swarm")
+route = NodePath("../Route")
+shop = NodePath("../Shop")
+director = NodePath("../Body")
+
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hud", "commander")]
+script = ExtResource("21")
+hud = NodePath("../HUD")
+commander = NodePath("../Route/Commander")

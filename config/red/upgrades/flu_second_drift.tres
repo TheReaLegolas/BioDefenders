@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_second_drift"
+display_name = "Second drift"
+description = "More small changes to the surface: antibodies fit you even worse (40% less damage)."
+cost = 5
+kind = 4
+tier = 3
+form = &"antibody"
+value = 0.6
+requires = Array[StringName]([&"unlock_mutant"])

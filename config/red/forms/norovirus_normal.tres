@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Norovirus"
+form = &"normal"
+microbe_type = 0
+antigen = &"noro_gii4"
+unlocked_at_start = true
+max_hp = 6.0
+immunities = Array[StringName]([&"antibiotic", &"killer_t"])
+resistances = Dictionary[StringName, float]({&"acid": 0.2})
+move_speed = 125.0
+attack_damage = 1.0
+attack_interval = 0.5
+attack_range = 6.0
+radius = 3.5
+color = Color(0.35, 0.72, 0.45, 1)

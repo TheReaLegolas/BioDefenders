@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ImmuneStats" format=3]
+
+[ext_resource type="Script" path="res://blue/immune_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Good gut bacteria"
+form = &"good_bacteria"
+microbe_type = 1
+max_hp = 10.0
+immunities = Array[StringName]([&"antibody", &"killer_t", &"phagocytosis", &"acid"])
+move_speed = 0.0
+attack_damage = 1.0
+attack_interval = 1.0
+attack_range = 6.0
+radius = 4.0
+color = Color(0.45, 0.8, 0.65, 1)
+behavior = 4
+damage_type = &"physical"
+aggro_radius = 30.0

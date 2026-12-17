@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_ns1"
+display_name = "NS1 blocker"
+description = "A flu protein that blunts interferon: infected cells can't warn their neighbors."
+cost = 8
+kind = 5
+tier = 2
+requires = Array[StringName]([&"faster_replication"])

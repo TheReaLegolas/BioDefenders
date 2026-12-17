@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "MRSA"
+form = &"normal"
+microbe_type = 1
+antigen = &"mrsa"
+unlocked_at_start = true
+immunities = Array[StringName]([&"killer_t", &"antibiotic"])
+max_hp = 8.0
+move_speed = 100.0
+attack_damage = 1.2
+attack_interval = 0.5
+attack_range = 6.0
+radius = 3.5
+color = Color(0.95, 0.8, 0.3, 1)
+coccus = true
+settles = true
+settle_delay = 2.0
+division_interval = 10.0

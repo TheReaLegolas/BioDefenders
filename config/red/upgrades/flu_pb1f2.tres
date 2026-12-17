@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_pb1f2"
+display_name = "Immune-cell killer"
+description = "Some flu strains make a protein (PB1-F2) that harms immune cells: phagocytes hurt you 25% less."
+cost = 4
+kind = 4
+tier = 2
+form = &"phagocytosis"
+value = 0.75

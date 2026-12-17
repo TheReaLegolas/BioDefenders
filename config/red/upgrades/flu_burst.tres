@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="MutationUpgrade" format=3]
+
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"flu_burst"
+display_name = "Burst copying"
+description = "Copy as fast as possible, ignoring the cell's alarms: 30% faster, but not with NS1."
+cost = 6
+kind = 1
+tier = 3
+value = 0.7
+excludes = Array[StringName]([&"flu_ns1"])

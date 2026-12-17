@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "MRSA Biofilm"
+form = &"biofilm"
+microbe_type = 1
+antigen = &"mrsa"
+unlocked_at_start = false
+immunities = Array[StringName]([&"killer_t", &"antibiotic"])
+max_hp = 40.0
+move_speed = 60.0
+attack_damage = 1.2
+attack_interval = 0.5
+attack_range = 6.0
+color = Color(0.75, 0.7, 0.45, 1)
+coccus = true
+settles = true
+settle_delay = 2.0
+resistances = Dictionary[StringName, float]({&"phagocytosis": 0.3})
+division_interval = 0.0
+is_structure = true
+shelter_radius = 60.0
+shelter_multiplier = 0.3
+control_points = 2
+radius = 7.0

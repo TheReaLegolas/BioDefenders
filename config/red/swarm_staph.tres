@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SwarmConfig" format=3]
+
+[ext_resource type="Script" path="res://red/swarm/swarm_config.gd" id="1_script"]
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="2_ext"]
+[ext_resource type="Resource" path="res://config/red/forms/staph_normal.tres" id="3_ext"]
+[ext_resource type="Resource" path="res://config/red/forms/staph_toxin.tres" id="4_ext"]
+[ext_resource type="Resource" path="res://config/red/forms/staph_biofilm.tres" id="5_ext"]
+
+[resource]
+script = ExtResource("1_script")
+form_slots = Array[ExtResource("2_ext")]([ExtResource("3_ext"), ExtResource("4_ext"), ExtResource("5_ext")])
+max_units = 100
+starting_units = PackedInt32Array(18, 0, 0)

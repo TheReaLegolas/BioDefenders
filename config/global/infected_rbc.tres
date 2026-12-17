@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="UnitStats" format=3]
+
+[ext_resource type="Script" path="res://core/unit_stats.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Infected red blood cell"
+form = &"infected_rbc"
+microbe_type = 4
+max_hp = 10.0
+immunities = Array[StringName]([&"physical", &"killer_t", &"antibiotic", &"acid", &"fever"])
+move_speed = 0.0
+radius = 5.5
+color = Color(0.7, 0.3, 0.55, 1)

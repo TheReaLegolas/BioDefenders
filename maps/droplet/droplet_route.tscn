@@ -1,0 +1,106 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://regions/route.gd" id="1"]
+[ext_resource type="Script" path="res://maps/organ/organ_map.gd" id="organ_map"]
+[ext_resource type="Script" path="res://maps/droplet/flu_layout.gd" id="flu_layout"]
+[ext_resource type="Script" path="res://regions/region.gd" id="2"]
+[ext_resource type="Resource" path="res://config/global/region_rules.tres" id="3"]
+[ext_resource type="PackedScene" path="res://regions/host_cell.tscn" id="4"]
+[ext_resource type="Script" path="res://maps/test/wall.gd" id="5"]
+[ext_resource type="Script" path="res://regions/gate.gd" id="6"]
+[ext_resource type="Script" path="res://regions/mucus_zone.gd" id="7"]
+[ext_resource type="Script" path="res://regions/damage_zone.gd" id="8"]
+[ext_resource type="PackedScene" path="res://red/commander/commander.tscn" id="9"]
+[ext_resource type="Resource" path="res://config/red/commander_flu.tres" id="10"]
+[ext_resource type="Script" path="res://red/swarm/swarm_manager.gd" id="11"]
+[ext_resource type="Resource" path="res://config/red/swarm_flu.tres" id="12"]
+[ext_resource type="PackedScene" path="res://red/units/unit.tscn" id="13"]
+[ext_resource type="Script" path="res://blue/body_director.gd" id="14"]
+[ext_resource type="Resource" path="res://config/blue/body_flu.tres" id="15"]
+[ext_resource type="PackedScene" path="res://blue/immune_unit.tscn" id="16"]
+[ext_resource type="Script" path="res://red/mutations/mutation_shop.gd" id="17"]
+[ext_resource type="Script" path="res://red/mutations/mutation_upgrade.gd" id="18"]
+[ext_resource type="Script" path="res://game/match_controller.gd" id="19"]
+[ext_resource type="Script" path="res://ui/teaching/teaching_director.gd" id="20"]
+[ext_resource type="Script" path="res://ui/teaching/tutorial_hints.gd" id="21"]
+[ext_resource type="Script" path="res://ui/hud/game_hud.gd" id="22"]
+[ext_resource type="Script" path="res://maps/droplet/blood_vessel.gd" id="23"]
+[ext_resource type="Resource" path="res://config/red/upgrades/unlock_mutant.tres" id="24"]
+[ext_resource type="Resource" path="res://config/red/upgrades/faster_replication.tres" id="25"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_neuraminidase.tres" id="flu_neuraminidase"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_ns1.tres" id="flu_ns1"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_pb1f2.tres" id="flu_pb1f2"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_quick_release.tres" id="flu_quick_release"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_second_drift.tres" id="flu_second_drift"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_deep_lung.tres" id="flu_deep_lung"]
+[ext_resource type="Resource" path="res://config/red/upgrades/flu_burst.tres" id="flu_burst"]
+
+[node name="DropletRoute" type="Node2D"]
+
+[node name="Route" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("1")
+route_id = &"droplet"
+display_name = "Droplet route (flu)"
+
+[node name="OrganMap" type="Node2D" parent="Route"]
+script = ExtResource("organ_map")
+layout = ExtResource("flu_layout")
+
+[node name="Regions" type="Node2D" parent="Route"]
+y_sort_enabled = true
+
+[node name="Gates" type="Node2D" parent="Route"]
+
+[node name="Hazards" type="Node2D" parent="Route"]
+z_index = -5
+
+[node name="Commander" parent="Route" node_paths=PackedStringArray("swarm") instance=ExtResource("9")]
+position = Vector2(100, 360)
+swarm = NodePath("../../Swarm")
+
+[node name="Combatant" parent="Route/Commander"]
+stats = ExtResource("10")
+
+[node name="Swarm" type="Node" parent="." node_paths=PackedStringArray("commander", "unit_parent")]
+script = ExtResource("11")
+config = ExtResource("12")
+unit_scene = ExtResource("13")
+commander = NodePath("../Route/Commander")
+unit_parent = NodePath("../Route")
+
+[node name="Body" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "unit_parent")]
+script = ExtResource("14")
+config = ExtResource("15")
+unit_scene = ExtResource("16")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+unit_parent = NodePath("../Route")
+
+[node name="Shop" type="Node" parent="." node_paths=PackedStringArray("swarm")]
+script = ExtResource("17")
+swarm = NodePath("../Swarm")
+upgrades = Array[ExtResource("18")]([ExtResource("24"), ExtResource("25"), ExtResource("flu_neuraminidase"), ExtResource("flu_ns1"), ExtResource("flu_pb1f2"), ExtResource("flu_quick_release"), ExtResource("flu_second_drift"), ExtResource("flu_deep_lung"), ExtResource("flu_burst")])
+
+[node name="Match" type="Node" parent="." node_paths=PackedStringArray("route", "swarm", "director", "commander")]
+script = ExtResource("19")
+route = NodePath("../Route")
+swarm = NodePath("../Swarm")
+director = NodePath("../Body")
+commander = NodePath("../Route/Commander")
+
+[node name="Teaching" type="Node" parent="." node_paths=PackedStringArray("route")]
+script = ExtResource("20")
+route = NodePath("../Route")
+
+[node name="HUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("swarm", "route", "shop", "director")]
+script = ExtResource("22")
+swarm = NodePath("../Swarm")
+route = NodePath("../Route")
+shop = NodePath("../Shop")
+director = NodePath("../Body")
+
+[node name="Tutorial" type="Node" parent="." node_paths=PackedStringArray("hud", "commander")]
+script = ExtResource("21")
+hud = NodePath("../HUD")
+commander = NodePath("../Route/Commander")

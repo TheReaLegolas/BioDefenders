@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="CommanderStats" format=3]
+
+[ext_resource type="Script" path="res://red/commander/commander_stats.gd" id="1_script"]
+[ext_resource type="Resource" path="res://config/red/forms/staph_biofilm.tres" id="2_ext"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "Staph commander"
+form = &"commander"
+microbe_type = 1
+antigen = &"staph"
+immunities = Array[StringName]([&"killer_t"])
+max_hp = 70.0
+move_speed = 95.0
+radius = 7.0
+color = Color(1.0, 0.82, 0.35, 1)
+coccus = true
+melee_damage = 6.0
+melee_range = 22.0
+melee_arc_degrees = 100.0
+melee_cooldown = 0.35
+special = 1
+special_cooldown = 25.0
+special_unit_cost = 3
+special_form = ExtResource("2_ext")

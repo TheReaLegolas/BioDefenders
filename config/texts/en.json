@@ -1,0 +1,375 @@
+{
+	"_review": "DRAFT: every text here must be checked by the biology teacher before testing (design doc 12). Keep them short.",
+	"cards": {
+		"virus": {
+			"title": "Virus",
+			"text": "Can't reproduce on its own. It has to get inside a host cell and use it as a factory."
+		},
+		"infected_cell": {
+			"title": "Infected cell",
+			"text": "A virus took over this cell. Now it builds new viruses instead of doing its job."
+		},
+		"macrophage": {
+			"title": "Macrophage",
+			"text": "A big eater. It swallows pathogens whole: that's called phagocytosis."
+		},
+		"neutrophil": {
+			"title": "Neutrophil",
+			"text": "The first to rush from the blood to an infection. Fast, but it doesn't live long."
+		},
+		"mucus": {
+			"title": "Mucus and cilia",
+			"text": "Sticky mucus traps pathogens, and tiny hairs called cilia sweep it out of the airways."
+		},
+		"cough": {
+			"title": "Cough",
+			"text": "A reflex that blasts pathogens out of the airways... and into the air, toward the next person."
+		},
+		"fever": {
+			"title": "Fever",
+			"text": "The body heats up. Many pathogens multiply more slowly when it's hot."
+		},
+		"adaptive": {
+			"title": "Adaptive immunity",
+			"text": "After a few days the body builds defenses made for exactly this enemy."
+		},
+		"killer_t": {
+			"title": "Killer T cell",
+			"text": "Arrives after a few days. It's the only cell that destroys infected cells, the virus factories."
+		},
+		"b_cell": {
+			"title": "B cell",
+			"text": "Fires antibodies that fit one microbe's shape. It takes a few days to make the right ones."
+		},
+		"helper_t": {
+			"title": "Helper T cell",
+			"text": "Doesn't fight. It coordinates and boosts the immune cells around it."
+		},
+		"mutant": {
+			"title": "Mutant virus",
+			"text": "A small change in its surface shape. Antibodies made for the old shape don't fit it."
+		},
+		"vaccine": {
+			"title": "Vaccinated",
+			"text": "Ali's body already knows this virus's shape. Antibodies are ready from day one."
+		},
+		"bacteria": {
+			"title": "Bacterium",
+			"text": "A living cell of its own. It doesn't need a host cell: it settles and splits in two, again and again."
+		},
+		"colony": {
+			"title": "Settled colony",
+			"text": "Left alone, bacteria settle and divide. One becomes two, two become four..."
+		},
+		"acid": {
+			"title": "Stomach acid",
+			"text": "Strong acid in the stomach kills many microbes that are swallowed. Cross it fast."
+		},
+		"good_bacteria": {
+			"title": "Good gut bacteria",
+			"text": "Billions of helpful bacteria already live in the gut and take up the space a pathogen needs."
+		},
+		"antibiotic": {
+			"title": "Antibiotic",
+			"text": "Medicine that kills bacteria, including the good ones in the gut. It does nothing to viruses."
+		},
+		"biofilm": {
+			"title": "Biofilm",
+			"text": "Bacteria stuck together in slime. Immune cells and antibiotics have a hard time getting through."
+		},
+		"flagellated": {
+			"title": "Flagellum",
+			"text": "A spinning tail that lets a bacterium swim fast."
+		},
+		"encapsulated": {
+			"title": "Capsule",
+			"text": "A slippery outer layer. Macrophages find it hard to swallow."
+		},
+		"toxin": {
+			"title": "Toxin",
+			"text": "A poison some bacteria release. It damages the body's cells around them."
+		},
+		"face_touch": {
+			"title": "Touching your face",
+			"text": "People touch their face many times an hour. Germs on the hands get a free ride to the mouth, nose and eyes."
+		},
+		"hand_washing": {
+			"title": "Hand washing",
+			"text": "Soap and water wash most germs off the hands. It's one of the best ways to stop infections."
+		},
+		"norovirus": {
+			"title": "Norovirus",
+			"text": "Causes stomach flu. Just a few virus particles are enough to make someone sick."
+		},
+		"acid_resistant": {
+			"title": "Acid-proof",
+			"text": "Norovirus survives stomach acid well, so it gets through to the intestine."
+		},
+		"clotting": {
+			"title": "Blood clot",
+			"text": "Platelets and fibrin plug a cut within minutes. Once it's sealed, germs can't get in that way."
+		},
+		"staph": {
+			"title": "Staphylococcus",
+			"text": "Round bacteria that grow in grape-like clusters. Many people carry them on their skin harmlessly."
+		},
+		"plasmodium": {
+			"title": "Malaria parasite",
+			"text": "Plasmodium is a single-celled parasite. A mosquito bite puts it into the blood."
+		},
+		"sporozoite": {
+			"title": "Sporozoite",
+			"text": "The form a mosquito injects. It rushes through the blood to the liver."
+		},
+		"liver_stage": {
+			"title": "Liver stage",
+			"text": "Hidden inside liver cells, the parasite multiplies for about a week. No symptoms yet."
+		},
+		"merozoite": {
+			"title": "Merozoite",
+			"text": "Bursts out of the liver by the thousands and invades red blood cells."
+		},
+		"rbc_burst": {
+			"title": "Bursting red blood cells",
+			"text": "Infected red blood cells burst open together. That's when malaria fevers and chills hit."
+		},
+		"no_mhc": {
+			"title": "Hiding in red blood cells",
+			"text": "Red blood cells can't show killer T cells what's inside them. The spleen filters infected ones instead."
+		},
+		"blood_flow": {
+			"title": "Blood flow",
+			"text": "Blood carries everything along with it, fast."
+		},
+		"defense": {
+			"title": "Defense mode",
+			"text": "Now you're Ali's immune system. Clear every last microbe before it takes the whole route."
+		},
+		"defense_fever": {
+			"title": "Fever",
+			"text": "A higher temperature slows many microbes down, but it wears the body out. Use it wisely."
+		},
+		"resistance": {
+			"title": "Antibiotic resistance",
+			"text": "Each dose kills the weakest bacteria first. The tough survivors multiply, so the next dose works less."
+		},
+		"tb": {
+			"title": "Tuberculosis",
+			"text": "A slow-growing bacterium with a waxy coat. It spreads through coughs and settles deep in the lungs."
+		},
+		"tb_hiding": {
+			"title": "Hiding inside macrophages",
+			"text": "Macrophages swallow TB but can't digest it. It multiplies inside them, safe from the rest of the immune system."
+		},
+		"rabies": {
+			"title": "Rabies virus",
+			"text": "Spreads through animal bites. It travels slowly along nerves to the brain, hidden from most immune cells."
+		},
+		"nerve": {
+			"title": "Nerves",
+			"text": "Long wires from the body to the spinal cord. Most immune cells can't get inside them."
+		},
+		"rabies_vaccine": {
+			"title": "Rabies shots",
+			"text": "Given right after a bite, the vaccine makes antibodies that stop the virus before it reaches the nerves."
+		},
+		"mrsa": {
+			"title": "MRSA",
+			"text": "A staph that common antibiotics can't kill. Superbugs spread where antibiotics are overused."
+		},
+		"sepsis": {
+			"title": "Sepsis",
+			"text": "When an infection gets into the blood, the whole body can overreact and organs start to fail. It's an emergency."
+		},
+		"nose_hairs": {
+			"title": "Nose hairs",
+			"text": "Short stiff hairs just inside the nostril catch dust and droplets before they get deeper."
+		},
+		"turbinates": {
+			"title": "Turbinates",
+			"text": "Three curled ridges inside the nose. They warm and moisten the air, and their mucus traps what comes in."
+		},
+		"interferon": {
+			"title": "Interferon",
+			"text": "An infected cell sends out interferon, a warning signal. Neighboring cells get ready and are harder to infect for a while."
+		},
+		"escalator": {
+			"title": "Mucus escalator",
+			"text": "Tiny hairs called cilia line the windpipe. They beat together and carry mucus, and anything stuck in it, up to the throat."
+		},
+		"larynx": {
+			"title": "Voice box",
+			"text": "The narrow voice box sits on top of the windpipe. The vocal folds inside it make your voice."
+		},
+		"right_bronchus": {
+			"title": "Bronchi",
+			"text": "The windpipe splits into two bronchi, one for each lung. The right one is wider and steeper, so inhaled things go there more often."
+		},
+		"alveoli": {
+			"title": "Air sacs (alveoli)",
+			"text": "Millions of tiny air sacs where oxygen enters the blood. Special macrophages guard them."
+		}
+	},
+	"news": {
+		"start_droplet": "Someone sneezed near Ali on the bus. A droplet lands in Ali's nose.",
+		"vaccinated": "Ali got a flu shot this year.",
+		"day": "Day {day}.",
+		"fever_started": "Ali's temperature: 38.5°C.",
+		"fever_ended": "Ali's fever is down. For now.",
+		"cough": "Ali is coughing.",
+		"adaptive": "Ali's body is learning to recognize you.",
+		"retreat": "Ali feels a little better.",
+		"captured_nose": "Ali's nose is stuffy.",
+		"captured_throat": "Ali's throat is sore.",
+		"captured_lungs": "Ali is in bed with the flu.",
+		"antibiotic_virus": "Doctor prescribed Ali antibiotics... but you're a virus. Nothing happens.",
+		"start_food": "Ali ate a chicken sandwich that sat in the sun all day.",
+		"antibiotic_bacteria": "Doctor prescribed Ali antibiotics. Bacteria everywhere are dying, the good ones too.",
+		"captured_mouth": "Ali swallowed. Down you go.",
+		"captured_stomach": "You made it through the stomach acid.",
+		"captured_small_intestine": "Ali has stomach cramps.",
+		"captured_large_intestine": "Ali has food poisoning.",
+		"start_hands": "Ali held the bus handrail. You hitched a ride on his hand.",
+		"face_touch": "Ali touched his mouth.",
+		"wash_warning": "Ali is heading to the sink...",
+		"wash": "Ali is washing his hands with soap!",
+		"captured_hand": "Ali bit his nails. You're in.",
+		"captured_small_intestine_hands": "Ali is throwing up: stomach flu.",
+		"start_wound": "Ali scraped his knee on the playground.",
+		"clotting": "The cut on Ali's knee is starting to close.",
+		"captured_skin": "You slipped in before the cut sealed.",
+		"captured_subcutaneous": "Ali's knee is red, warm and swollen.",
+		"captured_lymph_node": "Ali has a skin infection: the lymph node is swollen.",
+		"start_mosquito": "A mosquito bit Ali at dusk.",
+		"captured_blood": "The parasites reached Ali's liver.",
+		"captured_liver": "Liver cells burst open. Ali still feels fine...",
+		"captured_red_blood_cells": "Ali has malaria: high fever, chills and sweating.",
+		"rbc_burst": "Ali has chills and a sudden fever.",
+		"defense_start_droplet": "Ali breathed in flu droplets. The infection has started in his nose.",
+		"defense_start_food": "Salmonella made it past Ali's stomach. It's settling in his intestine.",
+		"defense_vaccinated": "Ali had his vaccine: B cells are ready from day one.",
+		"defense_pushed_back": "You pushed the infection out of the {region}.",
+		"defense_entry_cleared": "The infection's starting point is cleared!",
+		"defense_fever_broke": "Ali is exhausted: the fever broke.",
+		"defense_antibiotic": "Doctor prescribed antibiotics. Bacteria everywhere are dying, the good ones too.",
+		"defense_resistance": "More antibiotics... the surviving bacteria are tougher now.",
+		"defense_antibiotic_virus": "Antibiotics given... but this is a virus. Nothing happens.",
+		"start_tuberculosis": "Someone with TB coughed on the bus. Ali breathed it in.",
+		"captured_nose_tuberculosis": "You're past the nose.",
+		"captured_throat_tuberculosis": "Deeper into the airways...",
+		"captured_lungs_tuberculosis": "Ali has tuberculosis: a long cough and night sweats.",
+		"start_rabies": "A stray dog bit Ali's hand.",
+		"rabies_vaccine": "Ali's doctor gave him rabies shots after the bite.",
+		"captured_bite": "The virus reached a nerve ending.",
+		"captured_nerve": "Into the spinal cord. The shots can't reach you here.",
+		"captured_spinal_cord": "Heading for the brain...",
+		"captured_brain": "Ali was rushed to hospital: rabies reached his brain.",
+		"start_superbug": "Ali scraped his knee. This staph has seen a lot of antibiotics.",
+		"captured_nostril": "Ali sneezes. Something got in.",
+		"captured_nasal_cavity": "Ali's nose is stuffy.",
+		"captured_nasopharynx": "Ali's nose is running.",
+		"captured_pharynx": "Ali's throat is sore.",
+		"captured_larynx": "Ali's voice is hoarse.",
+		"captured_trachea": "Ali has a dry cough.",
+		"captured_bronchi": "Ali's chest feels tight.",
+		"captured_bronchioles": "Ali is short of breath.",
+		"captured_alveoli": "Ali is in bed with the flu."
+	},
+	"radio": {
+		"macrophage": "Macrophage incoming!",
+		"neutrophil": "Neutrophils rushing in!",
+		"killer_t": "Killer T cells! Guard the factories!",
+		"b_cell": "Antibodies! Try another form!",
+		"helper_t": "Helper T cell: they're getting organized!",
+		"captured": "Region captured!",
+		"fever": "Fever! We're slowing down!",
+		"mucus": "Mucus! Push through!",
+		"good_bacteria": "Good bacteria everywhere! Clear some space!",
+		"antibiotic": "Antibiotics! Hold on!",
+		"acid": "Acid! Move, move!",
+		"face_touch": "Now! Into the mouth!",
+		"wash_warning": "Water incoming! Brace!",
+		"clotting": "The cut is closing! Hurry!",
+		"blood_flow": "Ride the current!",
+		"defense_region_lost": "They took another region!",
+		"tb_hiding": "They swallowed us... perfect.",
+		"nerve": "Slow going. Nobody can follow us here.",
+		"escalator": "The cilia are pushing us back up!"
+	},
+	"defeat": {
+		"killer_t": "Killer T cells destroyed your factories: infected cells are their targets.",
+		"phagocytosis": "Macrophages and neutrophils swallowed your army: phagocytosis is the body's first defense.",
+		"antibody": "Antibodies locked onto your viruses: they fit one shape. A changed shape could have slipped past.",
+		"physical": "The body cleared the infection before it could spread.",
+		"cleared": "The body cleared the infection. Ali didn't even notice.",
+		"win": "Ali has the flu.",
+		"acid": "Stomach acid dissolved your army: the stomach is one of the body's first barriers.",
+		"antibiotic": "Antibiotics wiped out your bacteria. They work on bacteria, not on viruses.",
+		"wash": "Ali washed his hands with soap: that's how most germs on the hands are removed.",
+		"clotting": "The cut clotted shut before you got in: a clot is the body's first barrier.",
+		"sepsis": "Ali was taken to intensive care: sepsis.",
+		"defense_overrun": "The infection reached the end of the route: Ali is sick.",
+		"defense_cleared": "Every microbe is gone. Ali is healthy again!"
+	},
+	"report": {
+		"title": "Doctor's report",
+		"won": "Ali got sick in {days} days.",
+		"lost": "Ali stayed healthy: the infection was stopped in the {region}.",
+		"adaptive_seen": "By day {day}, antibodies and T cells made for this exact microbe had arrived. That takes a few days.",
+		"adaptive_not_seen": "It ended before antibodies and T cells were ready: adaptive immunity needs a few days.",
+		"vaccinated_mutant": "Ali was vaccinated, but your mutants had a new shape the antibodies didn't fit. That's why flu shots change every year.",
+		"vaccinated": "Ali was vaccinated, so antibodies were ready from day one.",
+		"prevention_droplet": "Flu spreads in droplets: masks and covering coughs stop it before it starts.",
+		"won_food": "Ali got food poisoning: salmonella reached the large intestine in {days} days.",
+		"prevention_food": "Cook food properly and keep it cold: salmonella grows in food left out in the warmth.",
+		"antibiotic_note": "Antibiotics hit every bacterium in the gut, good ones too. Taking them when you don't need them helps resistant bacteria win.",
+		"won_droplet": "Ali got sick: the virus made it all the way to the lungs in {days} days.",
+		"won_hands": "Ali got stomach flu: norovirus reached his intestine in {days} days.",
+		"prevention_hands": "Wash hands with soap and water, especially before eating. Alcohol gel alone doesn't kill norovirus well.",
+		"won_wound": "Ali got a skin infection: staph reached the lymph node in {days} days.",
+		"prevention_wound": "Clean cuts with water and keep them covered.",
+		"sepsis": "The bacteria got into Ali's blood. He needed a hospital right away.",
+		"sepsis_real": "Sepsis is a real emergency: an infection in the blood, and the body's reaction to it, can harm organs.",
+		"won_mosquito": "Ali got malaria: the parasite reached his red blood cells in {days} days.",
+		"prevention_mosquito": "Bed nets, repellent and covering up at dusk stop mosquito bites. Travellers can take preventive medicine.",
+		"defense_won": "Ali's immune system cleared the infection in {days} days.",
+		"defense_lost": "The infection got through. In real life, rest and a doctor's help give the body time.",
+		"defense_antibiotic_misuse": "Antibiotics were given for a virus. They never help against viruses, and using them for nothing helps resistant bacteria spread.",
+		"defense_resistance": "Antibiotics were given {doses} times: each dose left tougher, more resistant bacteria behind.",
+		"defense_adaptive": "Killer T and B cells only joined after a few days: the adaptive immune system needs time to learn a new microbe.",
+		"won_tuberculosis": "Ali got tuberculosis: it settled in his lungs in {days} days.",
+		"prevention_tuberculosis": "TB spreads through coughs. Covering coughs and the BCG vaccine help; treatment takes months of antibiotics.",
+		"won_rabies": "Rabies reached Ali's brain in {days} days. Once symptoms start, it's almost always deadly.",
+		"prevention_rabies": "After any animal bite, wash the wound and see a doctor the same day: rabies shots work if given early.",
+		"won_superbug": "MRSA infected Ali in {days} days, and the antibiotics didn't help.",
+		"prevention_superbug": "Only take antibiotics when a doctor prescribes them, and finish the course: overuse breeds superbugs."
+	},
+	"entry": {
+		"droplet": "A sneeze! You ride a droplet into Ali's nose.",
+		"food": "Ali takes a bite of the warm chicken sandwich...",
+		"hands": "Ali grabs the bus handrail. You hop on.",
+		"wound": "Ali falls and scrapes his knee. An opening!",
+		"mosquito": "A mosquito bites Ali. You're in his blood.",
+		"tuberculosis": "A cough on the bus. You drift into Ali's nose.",
+		"rabies": "A dog bites Ali's hand. Into the wound!",
+		"superbug": "Ali scrapes his knee. Time for a tough one.",
+		"defense_droplet": "Flu viruses landed in Ali's nose. Defend him!",
+		"defense_food": "Salmonella got past the stomach. Defend Ali's gut!"
+	},
+	"acts": {
+		"droplet": {
+			"1": {
+				"title": "The nose",
+				"news": "A droplet from a sneeze landed in Ali's nose."
+			},
+			"2": {
+				"title": "The throat",
+				"news": "The infection is moving down into Ali's throat."
+			},
+			"3": {
+				"title": "The lungs",
+				"news": "The virus is heading for Ali's lungs. His body is fighting back hard now."
+			}
+		}
+	}
+}
